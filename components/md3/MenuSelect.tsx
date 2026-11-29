@@ -467,7 +467,7 @@ export default function MenuSelect<T extends string>({
     placement = "bottom-start",
     submenuPlacement = "right-down",
     pageMargin = 64,
-    menuGap = 4,
+    menuGap = 8,
     closeOnSelect = true,
 }: MenuSelectProps<T>) {
     const [isOpen, setIsOpen] = useState(false);

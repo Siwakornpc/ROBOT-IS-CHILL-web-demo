@@ -1489,8 +1489,9 @@ hr {
     width: min(240px, calc(100vw - 24px));
     min-width: 180px;
     height: max-content;
-    padding-block: 4px;
-    border-radius: 16px;
+    /* padding-block: 4px; */
+    padding: 8px 4px;
+    border-radius: 20px;
     background: rgb(var(--md-color-surface-container-low));
     box-shadow: var(--elevation-3);
     transform: scale(.95);
@@ -1613,6 +1614,7 @@ hr {
     height: var(--menu-item-height);
     padding: 12px;
     border-radius: 4px;
+    transition: 200ms var(--easing-standard);
 }
 .menu-option-wrapper:hover > .menu-option {
     cursor: pointer;
@@ -1620,11 +1622,12 @@ hr {
 }
 .menu-option-wrapper:active > .menu-option {
     background: var(--surface-pressed);
+    border-radius: 12px;
 }
 .menu-option-wrapper > .menu-option.selected {
     border-radius: 12px;
-    color: rgb(var(--md-color-on-tertiary-container));
-    background: rgb(var(--md-color-tertiary-container));
+    color: rgb(var(--md-color-on-secondary-container));
+    background: rgb(var(--md-color-secondary-container));
 }
 .menu-option-wrapper:first-child > .menu-option {
     border-top-left-radius: 12px;
@@ -1647,7 +1650,7 @@ hr {
     color: var(--description);
 }
 .menu-option.selected > div > .menu-option-desc {
-    color: rgb(var(--md-color-on-tertiary-container));
+    color: rgb(var(--md-color-on-secondary-container));
 }
 
 .menu-option > .icon {
@@ -1659,7 +1662,7 @@ hr {
     color: var(--variant);
 }
 .menu-option.selected > .icon {
-    color: rgb(var(--md-color-on-tertiary-container));
+    color: rgb(var(--md-color-on-secondary-container));
 }
 .menu-option-menu-icon {
     margin-inline-start: auto;
@@ -1975,12 +1978,14 @@ main.ascroll-y .main-body {
     padding: 8px;
     padding-right: 14px;
     border-radius: 20px;
+    transition: 200ms var(--easing-standard);
 }
 .header-link:hover {
     background: var(--surface-hovered);
 }
 .header-link:active {
     background: var(--surface-pressed);
+    border-radius: 12px;
 }
 
 .header-link > .icon {
@@ -3737,6 +3742,7 @@ a.row-group {
     padding: 12px;
     border-radius: 12px;
     background: rgb(var(--md-color-surface-container-low));
+    transition: 200ms var(--easing-standard);
 }
 .menu-trigger-small {
     min-height: 32px;
@@ -3754,14 +3760,15 @@ a.row-group {
     background: rgb(var(--md-color-surface-container))
 }
 .dropdown-trigger:active {
-    background: rgb(var(--md-color-surface-container-high))
+    background: rgb(var(--md-color-surface-container-high));
+    border-radius: 6px;
 }
 
 .dropdown-trigger::after {
     content: "arrow_drop_down";
     font-family: "Material Symbols Rounded";
     font-size: 24px;
-    transition: 200ms var(--easing-default);
+    transition: var(--easing-default);
 }
 .dropdown-trigger.clicked::after {
     rotate: 180deg;
