@@ -767,7 +767,7 @@ export default function SearchResults({
                     ? <div className="before-results">
                         {filteredEntries.length === 0 &&
                             <span className="search-loading" role="status">
-                                <div className="search-loading-spinner" aria-hidden="true" />
+                                <div className="search-loading-spinner icon" aria-hidden="true">progress_activity</div>
                                 <span>Loading</span>
                             </span>
                         }

@@ -854,7 +854,7 @@ export default function Body() {
                     // Info
                 }
                 
-                <h4 className="text-label font-bold">About</h4>
+                <h2 className="text-label font-bold">About</h2>
 
                 <div className="box-hole">
                     <div className="row-group long">

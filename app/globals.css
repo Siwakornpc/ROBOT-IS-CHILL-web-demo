@@ -3625,11 +3625,8 @@ tr:nth-child(odd) td {
     animation: sit-loading 1s linear infinite;
 }
 .search-loading-spinner {
-    width: 1rem;
-    height: 1rem;
-    border: 2px solid currentColor;
-    border-top-color: transparent;
-    border-radius: 50%;
+    --icon-opsz: calc(1rem / 1px);
+    color: rgb(var(--md-color-secondary));
     animation: search-loading-spin 0.7s linear infinite;
 }
 
