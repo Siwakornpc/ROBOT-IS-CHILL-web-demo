@@ -1489,16 +1489,17 @@ hr {
     width: min(240px, calc(100vw - 24px));
     min-width: 180px;
     height: max-content;
-    /* padding-block: 4px; */
-    padding: 8px 4px;
+    padding-block: 4px;
+    /* padding: 8px 4px; */
     border-radius: 20px;
-    background: rgb(var(--md-color-surface-container-low));
+    background: rgb(var(--md-color-surface-container-low), 0.75);
     box-shadow: var(--elevation-3);
     transform: scale(.95);
     opacity: 0;
     z-index: 86 !important;
     transition: all .2s, top, left;
     color: var(--normal);
+    backdrop-filter: blur(10px);
 }
 .menu-size-small {
     --menu-item-height: 36px;
@@ -1622,20 +1623,20 @@ hr {
 }
 .menu-option-wrapper:active > .menu-option {
     background: var(--surface-pressed);
-    border-radius: 12px;
+    border-radius: 16px;
 }
 .menu-option-wrapper > .menu-option.selected {
-    border-radius: 12px;
+    border-radius: 16px;
     color: rgb(var(--md-color-on-secondary-container));
     background: rgb(var(--md-color-secondary-container));
 }
 .menu-option-wrapper:first-child > .menu-option {
-    border-top-left-radius: 12px;
-    border-top-right-radius: 12px;
+    border-top-left-radius: 16px;
+    border-top-right-radius: 16px;
 }
 .menu-option-wrapper:last-child > .menu-option {
-    border-bottom-left-radius: 12px;
-    border-bottom-right-radius: 12px;
+    border-bottom-left-radius: 16px;
+    border-bottom-right-radius: 16px;
 }
 
 .menu-option-label {

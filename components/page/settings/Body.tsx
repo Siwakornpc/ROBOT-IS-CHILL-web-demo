@@ -879,7 +879,7 @@ export default function Body() {
                                 fontSize: "2rem",
                                 color: "rgb(var(--md-color-on-tertiary-container))",
                                 zIndex: 1,
-                            }}>v0.124.4</div>
+                            }}>v0.124.4.1</div>
                             {/* Version */}
                         </div>
                         
