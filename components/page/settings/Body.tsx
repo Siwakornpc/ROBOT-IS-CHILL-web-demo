@@ -843,7 +843,7 @@ export default function Body() {
         ]\\[load\\/x\\][/
         ] /[/
     ]][/
-]`}
+]]`}
                             />
                             <div className="search-details-detailbox macro">
                                 <span className="flag-name">-f</span>=
