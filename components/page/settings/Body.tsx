@@ -249,6 +249,16 @@ export default function Body() {
             : [...editorSettings.whitespaceIcons, icon];
         updateEditorSettings({ whitespaceIcons });
     };
+    const isEditorSettingsDefault =
+        editorSettings.showLineNumbers === DEFAULT_EDITOR_SETTINGS.showLineNumbers &&
+        editorSettings.showWhitespace === DEFAULT_EDITOR_SETTINGS.showWhitespace &&
+        WHITESPACE_ICON_OPTIONS.every(({ value }) =>
+            editorSettings.whitespaceIcons.includes(value) === DEFAULT_EDITOR_SETTINGS.whitespaceIcons.includes(value)
+        ) &&
+        editorSettings.whitespaceOnlyWhenSelected === DEFAULT_EDITOR_SETTINGS.whitespaceOnlyWhenSelected &&
+        editorSettings.showIndentGuides === DEFAULT_EDITOR_SETTINGS.showIndentGuides &&
+        editorSettings.tabSize === DEFAULT_EDITOR_SETTINGS.tabSize;
+    const handleDefaultEditorSettings = () => updateEditorSettings(DEFAULT_EDITOR_SETTINGS);
 
     const isSyntaxHighlightDefault = (key: SyntaxHighlightKey) =>
         syntaxHighlight[key].toLowerCase() === DEFAULT_SYNTAX_HIGHLIGHT[key].toLowerCase() &&
@@ -488,8 +498,6 @@ export default function Body() {
                 {
                     // Reset Defalt for Theme
                 }
-                
-                <hr />
 
                 <button
                     type="button"
@@ -497,6 +505,8 @@ export default function Body() {
                     onClick={handleDefaultTheme}
                 ><i className="icon">settings_backup_restore</i>Reset
                 </button>
+                
+                <hr />
 
                 {
                     // Fonts Section
@@ -601,12 +611,15 @@ export default function Body() {
                 {
                     // Reset Defalt for Fonts
                 }
+
                 <button
                     type="button"
                     className="btn medium primary !w-48 !justify-center mb-[8px]"
                     onClick={handleDefaultFont}
                 ><i className="icon">settings_backup_restore</i>Reset
                 </button>
+
+                <hr />
 
                 <h4 className="text-label font-bold">Code Editor</h4>
 
@@ -647,7 +660,7 @@ export default function Body() {
                     >
                         <div
                             data-auto-size-transition="height"
-                            className="row-group items-center"
+                            className="row-group"
                         >
                             <div className="cbtn-group small" role="group" aria-label="Whitespace icons">
                                 {WHITESPACE_ICON_OPTIONS.map(({ value, icon, label }) => (
@@ -666,19 +679,21 @@ export default function Body() {
                                 ))}
                             </div>
                         </div>
+                        <label
+                            data-auto-size-transition="height"
+                            className="row-group section-toggle"
+                        >
+                            <span className="text-main-name">Only show spaces when selected</span>
+                            <input
+                                type="checkbox"
+                                className="switch"
+                                checked={editorSettings.whitespaceOnlyWhenSelected}
+                                onChange={(event) => updateEditorSettings({
+                                    whitespaceOnlyWhenSelected: event.target.checked,
+                                })}
+                            />
+                        </label>
                     </div>
-                    <label className="row-group section-toggle">
-                        <span className="text-main-name">
-                            <i className="icon">keyboard_tab</i>
-                            <p>Indent Guides</p>
-                        </span>
-                        <input
-                            type="checkbox"
-                            className="switch"
-                            checked={editorSettings.showIndentGuides}
-                            onChange={(event) => updateEditorSettings({ showIndentGuides: event.target.checked })}
-                        />
-                    </label>
                     <button
                         className="row-group section-collapsable"
                         aria-expanded={isTabSizeOpen}
@@ -710,6 +725,14 @@ export default function Body() {
                         </div>
                     </div>
                 </div>
+
+                <button
+                    type="button"
+                    className="btn medium primary !w-48 !justify-center mb-[8px]"
+                    onClick={handleDefaultEditorSettings}
+                    disabled={isEditorSettingsDefault}
+                ><i className="icon">settings_backup_restore</i>Reset
+                </button>
 
                 <div className="box-hole">
                     <button
@@ -879,7 +902,7 @@ export default function Body() {
                                 fontSize: "2rem",
                                 color: "rgb(var(--md-color-on-tertiary-container))",
                                 zIndex: 1,
-                            }}>v0.124.4.1</div>
+                            }}>v0.124.5</div>
                             {/* Version */}
                         </div>
                         
@@ -923,7 +946,7 @@ export default function Body() {
                             handleDefaultFont();
                             handleDefaultTheme();
                             handleDefaultSyntaxHighlight();
-                            updateEditorSettings(DEFAULT_EDITOR_SETTINGS);
+                            handleDefaultEditorSettings();
                         }}
                     ><i className="icon">settings_backup_restore</i>Reset All
                     </button>

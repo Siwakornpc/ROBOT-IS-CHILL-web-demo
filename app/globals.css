@@ -1490,8 +1490,7 @@ hr {
     min-width: 180px;
     height: max-content;
     padding-block: 4px;
-    /* padding: 8px 4px; */
-    border-radius: 20px;
+    border-radius: 16px;
     background: rgb(var(--md-color-surface-container-low), 0.75);
     box-shadow: var(--elevation-3);
     transform: scale(.95);
@@ -1501,15 +1500,15 @@ hr {
     color: var(--normal);
     backdrop-filter: blur(10px);
 }
-.menu-size-small {
+.menu.small {
     --menu-item-height: 36px;
     --menu-title-height: 28px;
 }
-.menu-size-medium {
+.menu.medium {
     --menu-item-height: 44px;
     --menu-title-height: 32px;
 }
-.menu-size-large {
+.menu.large {
     --menu-item-height: 52px;
     --menu-title-height: 36px;
 }
@@ -1615,7 +1614,7 @@ hr {
     height: var(--menu-item-height);
     padding: 12px;
     border-radius: 4px;
-    transition: 200ms var(--easing-standard);
+    transition: border-radius var(--easing-fast-ex), var(--easing-fast-ex-effect);
 }
 .menu-option-wrapper:hover > .menu-option {
     cursor: pointer;
@@ -1623,20 +1622,19 @@ hr {
 }
 .menu-option-wrapper:active > .menu-option {
     background: var(--surface-pressed);
-    border-radius: 16px;
 }
 .menu-option-wrapper > .menu-option.selected {
-    border-radius: 16px;
-    color: rgb(var(--md-color-on-secondary-container));
-    background: rgb(var(--md-color-secondary-container));
+    border-radius: 12px;
+    color: rgb(var(--md-color-on-tertiary-container));
+    background: rgb(var(--md-color-tertiary-container));
 }
 .menu-option-wrapper:first-child > .menu-option {
-    border-top-left-radius: 16px;
-    border-top-right-radius: 16px;
+    border-top-left-radius: 12px;
+    border-top-right-radius: 12px;
 }
 .menu-option-wrapper:last-child > .menu-option {
-    border-bottom-left-radius: 16px;
-    border-bottom-right-radius: 16px;
+    border-bottom-left-radius: 12px;
+    border-bottom-right-radius: 12px;
 }
 
 .menu-option-label {
@@ -2306,6 +2304,20 @@ main.ascroll-y .main-body {
 }
 .editor-show-whitespace-space .editor-whitespace-space::after,
 .editor-show-whitespace-tab .editor-whitespace-tab::after {
+    opacity: 0.65;
+}
+.editor-whitespace-only-when-selected .editor-whitespace-space::after,
+.editor-whitespace-only-when-selected .editor-whitespace-tab::after,
+.editor-whitespace-only-when-selected .editor-show-whitespace-line-break .editor-line:not(:last-child,:has(.br)):after,
+.editor-whitespace-only-when-selected .editor-show-whitespace-line-break .editor-line:has(.br):not(:last-child):before {
+    opacity: 0;
+}
+.editor-whitespace-only-when-selected.has-text-selection .editor-whitespace-space.is-selected::after,
+.editor-whitespace-only-when-selected.has-text-selection .editor-whitespace-tab.is-selected::after {
+    opacity: 0.65;
+}
+.editor-whitespace-only-when-selected.has-text-selection .editor-show-whitespace-line-break .editor-line.selected-line-break:not(:last-child,:has(.br)):after,
+.editor-whitespace-only-when-selected.has-text-selection .editor-show-whitespace-line-break .editor-line.selected-line-break:has(.br):not(:last-child):before {
     opacity: 0.65;
 }
 .editor-indent-guides .editor-line {
@@ -3762,7 +3774,6 @@ a.row-group {
 }
 .dropdown-trigger:active {
     background: rgb(var(--md-color-surface-container-high));
-    border-radius: 6px;
 }
 
 .dropdown-trigger::after {

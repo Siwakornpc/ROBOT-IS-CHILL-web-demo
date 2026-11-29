@@ -74,6 +74,7 @@ export function EditorScreen({
                             ...(editorSettings.showWhitespace
                                 ? editorSettings.whitespaceIcons.map((icon) => `editor-show-whitespace-${icon}`)
                                 : []),
+                            editorSettings.whitespaceOnlyWhenSelected && "editor-whitespace-only-when-selected",
                             editorSettings.showIndentGuides && "editor-indent-guides",
                         ].filter(Boolean).join(" ")}
                         style={{ "--editor-tab-size": editorSettings.tabSize } as React.CSSProperties}

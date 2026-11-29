@@ -9,6 +9,7 @@ export type EditorSettings = {
     showLineNumbers: boolean;
     showWhitespace: boolean;
     whitespaceIcons: WhitespaceIcon[];
+    whitespaceOnlyWhenSelected: boolean;
     showIndentGuides: boolean;
     tabSize: number;
 };
@@ -17,6 +18,7 @@ export const DEFAULT_EDITOR_SETTINGS: EditorSettings = {
     showLineNumbers: true,
     showWhitespace: false,
     whitespaceIcons: [...WHITESPACE_ICONS],
+    whitespaceOnlyWhenSelected: false,
     showIndentGuides: true,
     tabSize: 4,
 };
@@ -52,6 +54,9 @@ function readStoredSettings(): EditorSettings {
                 : Array.isArray(storedWhitespace)
                     ? WHITESPACE_ICONS.filter((icon) => storedWhitespace.includes(icon))
                     : [...WHITESPACE_ICONS],
+            whitespaceOnlyWhenSelected: typeof value.whitespaceOnlyWhenSelected === "boolean"
+                ? value.whitespaceOnlyWhenSelected
+                : DEFAULT_EDITOR_SETTINGS.whitespaceOnlyWhenSelected,
             showIndentGuides: typeof value.showIndentGuides === "boolean"
                 ? value.showIndentGuides
                 : DEFAULT_EDITOR_SETTINGS.showIndentGuides,

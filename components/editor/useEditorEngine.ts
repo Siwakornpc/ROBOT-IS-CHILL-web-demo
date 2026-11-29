@@ -143,6 +143,43 @@ export function useEditorEngine({
 
         const handleSelectionChange = createSelectionChangeHandler({ win, editorArea, gutterEl, state });
 
+        const handleWhitespaceSelectionChange = () => {
+            const selection = window.getSelection();
+            const hasEditorTextSelection = Boolean(
+                selection &&
+                !selection.isCollapsed &&
+                selection.anchorNode &&
+                selection.focusNode &&
+                editorArea.contains(selection.anchorNode) &&
+                editorArea.contains(selection.focusNode)
+            );
+            editorArea.classList.toggle("has-text-selection", hasEditorTextSelection);
+
+            const range = hasEditorTextSelection ? selection?.getRangeAt(0) : undefined;
+            editorArea.querySelectorAll(".editor-whitespace-space, .editor-whitespace-tab").forEach((marker) => {
+                marker.classList.toggle("is-selected", Boolean(range?.intersectsNode(marker)));
+            });
+
+            const lines = Array.from(editorArea.children);
+            lines.forEach((line) => line.classList.remove("selected-line-break"));
+            if (!range) return;
+
+            const startLine = range.startContainer instanceof Element
+                ? range.startContainer.closest(".editor-line")
+                : range.startContainer.parentElement?.closest(".editor-line");
+            const endLine = range.endContainer instanceof Element
+                ? range.endContainer.closest(".editor-line")
+                : range.endContainer.parentElement?.closest(".editor-line");
+            const startIndex = lines.indexOf(startLine as Element);
+            const endIndex = lines.indexOf(endLine as Element);
+
+            if (startIndex >= 0 && endIndex > startIndex) {
+                for (let index = startIndex; index < endIndex; index++) {
+                    lines[index].classList.add("selected-line-break");
+                }
+            }
+        };
+
         let isMacroReferenceActive = false;
         let isVariableReferenceActive = false;
 
@@ -273,6 +310,7 @@ export function useEditorEngine({
         };
 
         const handleSelectionChangeWithScroll = () => {
+            handleWhitespaceSelectionChange();
             if (document.activeElement !== editorArea) return;
 
             handleSelectionChange();
