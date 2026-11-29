@@ -2287,10 +2287,16 @@ main.ascroll-y .main-body {
     text-align: center;
 }
 .editor-whitespace-space::after {
+    font-family: var(--font-family-code);
     content: "·";
 }
-.editor-whitespace-tab::after {
+/* .editor-whitespace-tab::after {
     content: "→";
+} */
+.editor-whitespace-tab:after {
+    content: "arrow_right_alt";
+    font-family: Material Symbols Outlined;
+    font-size: 1em;
 }
 .editor-show-whitespace-space .editor-whitespace-space::after,
 .editor-show-whitespace-tab .editor-whitespace-tab::after {
