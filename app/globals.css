@@ -1388,7 +1388,7 @@ hr {
     transition: all .2s var(--easing-decelerate), opacity var(--easing-fast-ex-effect);
     z-index: 20;
 }
-.slider-container:hover:not(.disabled) .slider-handle::after {
+.slider-container:is(:hover, :active):not(.disabled) .slider-handle::after {
     bottom: calc(100% + 4px);
     scale: 1;
     opacity: 1;
