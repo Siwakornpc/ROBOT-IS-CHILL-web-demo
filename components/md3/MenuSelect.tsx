@@ -6,13 +6,14 @@ import {
     MouseEvent as ReactMouseEvent,
     ReactNode,
     cloneElement,
+    isValidElement,
+    useCallback,
     useEffect,
+    useId,
     useLayoutEffect,
     useMemo,
     useRef,
     useState,
-    useId,
-    isValidElement,
 } from "react";
 import {createPortal} from "react-dom";
 
@@ -45,220 +46,182 @@ export interface MenuOption<T extends string = string> {
     children?: MenuOption<T>[];
 }
 
-interface PositionOptions {
-    placement: MenuPlacement;
-    margin: number;
-    gap: number;
-}
+type Side = "top" | "bottom" | "left" | "right";
+type ElementRef = { readonly current: HTMLElement | null };
 
-interface PositionResult {
+interface PlacedMenu {
     left: number;
     top: number;
     maxHeight: number;
-    actualPlacement: MenuPlacement;
+    placement: MenuPlacement;
 }
 
-/* ------------
-    Pointer
------------- */
+const MIN_MENU_HEIGHT = 60;
+const OPPOSITE: Record<Side, Side> = {top: "bottom", bottom: "top", left: "right", right: "left"};
 
-function useIsCoarsePointer() {
-    const [isCoarse, setIsCoarse] = useState(false);
-
-    useEffect(() => {
-        const mediaQuery = window.matchMedia("(pointer: coarse)");
-        const update = () => setIsCoarse(mediaQuery.matches);
-
-        update();
-        mediaQuery.addEventListener("change", update);
-
-        return () => mediaQuery.removeEventListener("change", update)
-    }, []);
-
-    return isCoarse;
-}
+const clamp = (value: number, min: number, max: number) => Math.max(min, Math.min(value, max));
 
 /* ----------------
     Measurement
 ---------------- */
 
-function measureElement(element: HTMLElement): DOMRect {
-    const previousVisibility = element.style.visibility;
-    const previousDisplay = element.style.display;
+// Natural size of the menu, ignoring any max-height and any open/close transform.
+function measureNaturalSize(element: HTMLElement) {
+    const {visibility, display, maxHeight} = element.style;
     element.style.visibility = "hidden";
     element.style.display = "block";
-    const rect = element.getBoundingClientRect();
-    element.style.visibility = previousVisibility;
-    element.style.display = previousDisplay;
-    return rect;
+    element.style.maxHeight = "none";
+    const size = {width: element.offsetWidth, height: element.offsetHeight};
+    element.style.visibility = visibility;
+    element.style.display = display;
+    element.style.maxHeight = maxHeight;
+    return size;
 }
 
 /* ----------------
     Positioning
 ---------------- */
 
-function calculateMenuPosition(
-    boxRect: DOMRect,
-    elementRect: DOMRect,
-    {
-        placement,
-        margin,
-        gap,
-    }: PositionOptions
-): PositionResult {
+// Same idea as the HTML: try the preferred spot, flip if it doesn't fit, then clamp to the viewport.
+function placeMenu(
+    anchor: DOMRect,
+    width: number,
+    height: number,
+    placement: MenuPlacement,
+    margin: number,
+    gap: number
+): PlacedMenu {
     const viewportWidth = window.innerWidth;
     const viewportHeight = window.innerHeight;
+    const isRtl = getComputedStyle(document.documentElement).direction === "rtl";
 
-    const boxWidth = boxRect.width;
-    const boxHeight = boxRect.height;
+    const [preferredSide, align] = placement.split("-") as [Side, string];
+    let side = preferredSide;
 
-    const elementWidth = elementRect.width;
-    const elementHeight = elementRect.height;
+    const room: Record<Side, number> = {
+        top: anchor.top - gap - margin,
+        bottom: viewportHeight - anchor.bottom - gap - margin,
+        left: anchor.left - gap - margin,
+        right: viewportWidth - anchor.right - gap - margin,
+    };
 
-    const spaceAbove = boxRect.top - margin - gap;
-    const spaceBelow = viewportHeight - boxRect.bottom - margin - gap;
+    const needed = side === "top" || side === "bottom" ? height : width;
+    if (room[side] < needed && room[OPPOSITE[side]] > room[side]) side = OPPOSITE[side];
 
-    const spaceLeft = boxRect.left - margin - gap;
-    const spaceRight = viewportWidth - boxRect.right - margin - gap;
+    let left: number;
+    let top: number;
+    let maxHeight: number;
 
-    let actualPlacement = placement;
+    if (side === "top" || side === "bottom") {
+        maxHeight = Math.max(MIN_MENU_HEIGHT, room[side]);
+        const visibleHeight = Math.min(height, maxHeight);
+        top = side === "bottom" ? anchor.bottom + gap : anchor.top - gap - visibleHeight;
 
-    const shouldFlipUp =
-        placement.startsWith("bottom")
-        && spaceBelow < elementHeight
-        && spaceAbove > spaceBelow;
+        const alignEnd =
+            align === "right"
+            || (align === "end" && !isRtl)
+            || (align === "start" && isRtl);
 
-    const shouldFlipDown =
-        placement.startsWith("top")
-        && spaceAbove < elementHeight
-        && spaceBelow > spaceAbove;
-
-    const shouldFlipRight =
-        placement.startsWith("left")
-        && spaceLeft < elementWidth
-        && spaceRight > spaceLeft;
-
-    const shouldFlipLeft =
-        placement.startsWith("right")
-        && spaceRight < elementWidth
-        && spaceLeft > spaceRight;
-
-    if (shouldFlipUp)
-        actualPlacement = placement.replace("bottom", "top") as MenuPlacement;
-    else if (shouldFlipDown)
-        actualPlacement = placement.replace("top", "bottom") as MenuPlacement;
-    else if (shouldFlipRight)
-        actualPlacement = placement.replace("left", "right") as MenuPlacement;
-    else if (shouldFlipLeft)
-        actualPlacement = placement.replace("right", "left") as MenuPlacement;
-
-    let top = boxRect.bottom + gap;
-    let left = boxRect.left;
-    let maxHeight = Math.max(60, spaceBelow);
-    
-    const isRtl = window.getComputedStyle(document.documentElement).direction === "rtl";
-
-    const topGap = gap + 16;
-
-    switch (actualPlacement) {
-        case "bottom-left":
-            top = boxRect.bottom + gap;
-            left = boxRect.left;
-            maxHeight = Math.max(60, spaceBelow);
-            break;
-
-        case "bottom-right":
-            top = boxRect.bottom + gap;
-            left = boxRect.right - elementWidth;
-            maxHeight = Math.max(60, spaceBelow);
-            break;
-
-        case "bottom-center":
-            top = boxRect.bottom + gap;
-            left = boxRect.left + (boxWidth - elementWidth) / 2;
-            maxHeight = Math.max(60, spaceBelow);
-            break;
-
-        case "bottom-start":
-            top = boxRect.bottom + gap;
-            left = boxRect.left;
-            if (isRtl) left = boxRect.right - elementWidth;
-            maxHeight = Math.max(60, spaceBelow);
-            break;
-
-        case "bottom-end":
-            top = boxRect.bottom + gap;
-            left = boxRect.right - elementWidth;
-            if (isRtl) left = boxRect.left;
-            maxHeight = Math.max(60, spaceBelow);
-            break;
-
-        case "top-left":
-            top = boxRect.top - elementHeight + topGap;
-            left = boxRect.left;
-            maxHeight = Math.max(60, spaceAbove);
-            break;
-
-        case "top-right":
-            top = boxRect.top - elementHeight - topGap;
-            left = boxRect.right - elementWidth;
-            maxHeight = Math.max(60, spaceAbove);
-            break;
-
-        case "top-center":
-            top = boxRect.top - elementHeight - topGap;
-            left = boxRect.left + (boxWidth - elementWidth) / 2;
-            maxHeight = Math.max(60, spaceAbove);
-            break;
-
-        case "top-start":
-            top = boxRect.top - elementHeight - topGap;
-            left = boxRect.left;
-            if (isRtl) left = boxRect.right - elementWidth;
-            maxHeight = Math.max(60, spaceAbove);
-            break;
-
-        case "top-end":
-            top = boxRect.top - elementHeight - topGap;
-            left = boxRect.right - elementWidth;
-            if (isRtl) left = boxRect.left;
-            maxHeight = Math.max(60, spaceAbove);
-            break;
-
-        case "right-down":
-            top = boxRect.top;
-            left = boxRect.right + gap;
-            maxHeight = Math.max(60, viewportHeight - boxRect.top - margin);
-            break;
-
-        case "right-center":
-            top = boxRect.top + (boxHeight - elementHeight) / 2;
-            left = boxRect.right + gap;
-            maxHeight = Math.max(60, viewportHeight - margin * 2);
-            break;
-
-        case "left-down":
-            top = boxRect.top;
-            left = boxRect.left - elementWidth - gap;
-            maxHeight = Math.max(60, viewportHeight - boxRect.top - margin);
-            break;
-
-        case "left-center":
-            top = boxRect.top + (boxHeight - elementHeight) / 2;
-            left = boxRect.left - elementWidth - gap;
-            maxHeight = Math.max(60, viewportHeight - margin * 2);
-            break;
+        if (align === "center") {
+            left = anchor.left + (anchor.width - width) / 2;
+        } else if (alignEnd) {
+            left = anchor.right - width;
+            if (left < margin) left = anchor.left;
+        } else {
+            left = anchor.left;
+            if (left + width > viewportWidth - margin) left = anchor.right - width;
+        }
+    } else {
+        maxHeight = Math.max(MIN_MENU_HEIGHT, viewportHeight - margin * 2);
+        const visibleHeight = Math.min(height, maxHeight);
+        left = side === "right" ? anchor.right + gap : anchor.left - gap - width;
+        top = align === "center" ? anchor.top + (anchor.height - visibleHeight) / 2 : anchor.top;
     }
 
-    left = Math.max(margin, Math.min(left, viewportWidth - elementWidth - margin));
-    top = Math.max(margin, Math.min(top, viewportHeight - elementHeight - margin));
+    const visibleHeight = Math.min(height, maxHeight);
+    left = clamp(left, margin, viewportWidth - width - margin);
+    top = clamp(top, margin, viewportHeight - visibleHeight - margin);
 
     return {
         left: Math.round(left),
         top: Math.round(top),
-        maxHeight: Math.max(60, Math.round(maxHeight)),
-        actualPlacement,
+        maxHeight: Math.round(maxHeight),
+        placement: `${side}-${align}` as MenuPlacement,
     };
+}
+
+function anchorClassFor(placement: MenuPlacement) {
+    const [side, align] = placement.split("-");
+    if (side === "top") return align === "start" ? "anchor-st" : align === "end" ? "anchor-et" : "anchor-t";
+    if (side === "bottom") return align === "start" ? "anchor-sb" : align === "end" ? "anchor-eb" : "anchor-b";
+    if (side === "left") return align === "down" ? "anchor-tl" : "anchor-l";
+    return align === "down" ? "anchor-tr" : "anchor-r";
+}
+
+// Shared by the root menu and every submenu.
+function useFloatingMenu(
+    open: boolean,
+    anchorRef: ElementRef,
+    menuRef: ElementRef,
+    placement: MenuPlacement,
+    margin: number,
+    gap: number
+) {
+    const [style, setStyle] = useState<CSSProperties>({position: "fixed", visibility: "hidden"});
+    const [anchorClass, setAnchorClass] = useState(() => anchorClassFor(placement));
+
+    useLayoutEffect(() => {
+        if (!open) {
+            setStyle((prev) => ({...prev, visibility: "hidden"}));
+            return;
+        }
+
+        const update = () => {
+            const anchor = anchorRef.current;
+            const menu = menuRef.current;
+            if (!anchor || !menu) return;
+
+            const {width, height} = measureNaturalSize(menu);
+            const result = placeMenu(anchor.getBoundingClientRect(), width, height, placement, margin, gap);
+
+            setAnchorClass(anchorClassFor(result.placement));
+            setStyle({
+                position: "fixed",
+                left: result.left,
+                top: result.top,
+                maxHeight: result.maxHeight,
+                visibility: "visible",
+            });
+        };
+
+        let frame = 0;
+        const schedule = (event?: Event) => {
+            // Scrolling inside this menu shouldn't move it.
+            if (
+                event?.type === "scroll"
+                && event.target instanceof Node
+                && menuRef.current?.contains(event.target)
+            ) return;
+            cancelAnimationFrame(frame);
+            frame = requestAnimationFrame(update);
+        };
+
+        update();
+        schedule(); // second pass once fonts / icons have laid out
+
+        window.addEventListener("load", schedule);
+        window.addEventListener("resize", schedule);
+        window.addEventListener("scroll", schedule, {passive: true, capture: true});
+
+        return () => {
+            cancelAnimationFrame(frame);
+            window.removeEventListener("load", schedule);
+            window.removeEventListener("resize", schedule);
+            window.removeEventListener("scroll", schedule, {capture: true});
+        };
+    }, [open, anchorRef, menuRef, placement, margin, gap]);
+
+    return {style, anchorClass};
 }
 
 /* ------------
@@ -266,12 +229,12 @@ function calculateMenuPosition(
 ------------ */
 
 function findNestedOption<T extends string>(
-    options: readonly MenuOption<T>[] | MenuOption<T>[],
+    options: readonly MenuOption<T>[],
     value: T
 ): MenuOption<T> | null {
     for (const option of options) {
         if (option.value === value) return option;
-        if (option.children && option.children.length > 0) {
+        if (option.children?.length) {
             const found = findNestedOption(option.children, value);
             if (found) return found;
         }
@@ -279,287 +242,190 @@ function findNestedOption<T extends string>(
     return null;
 }
 
-/* -------------
-    MenuItem
-------------- */
+function renderOptionIcon<T extends string>(
+    option: MenuOption<T>,
+    isSelected: boolean,
+    optionIcon?: (option: MenuOption<T>) => ReactNode
+) {
+    if (isSelected) return <i className="icon menu-option-icon">check</i>;
 
-interface MenuItemProps<T extends string> {
-    item: MenuOption<T>;
-    selectedValue: T;
-    onChange: (value: T) => void;
-    onCloseAll: () => void;
-    closeSignal: number;
-    optionIcon?: (option: MenuOption<T>) => ReactNode;
-    submenuPlacement?: MenuPlacement;
-    pageMargin?: number;
-    menuGap?: number;
-    instanceId: string;
-    closeOnSelect?: boolean;
-    className?: string;
+    const icon = optionIcon ? optionIcon(option) : option.icon;
+    if (!icon) return null;
+    if (typeof icon === "string") return <i className="icon menu-option-icon">{icon}</i>;
+    if (isValidElement<{className?: string}>(icon)) {
+        return cloneElement(icon, {
+            className: [icon.props.className, "menu-option-icon"].filter(Boolean).join(" "),
+        });
+    }
+    return icon;
 }
 
-function MenuItem<T extends string>({
-    item,
-    selectedValue,
-    onChange,
-    onCloseAll,
-    closeSignal,
-    optionIcon,
-    submenuPlacement = "right-down",
-    pageMargin = 12,
-    menuGap = 4,
-    instanceId,
-    closeOnSelect = true,
-    className = "",
-}: MenuItemProps<T>) {
-    const [isSubmenuOpen, setIsSubmenuOpen] = useState(false);
-    const [submenuStyle, setSubmenuStyle] = useState<CSSProperties>({
-        position: "fixed",
-        visibility: "hidden",
-    });
-    const [placementClass, setPlacementClass] = useState("anchor-tr");
-    const triggerRef = useRef<HTMLDivElement>(null);
-    const submenuRef = useRef<HTMLDivElement>(null);
-    const frameRef = useRef<number | null>(null);
-    const isCoarsePointer = useIsCoarsePointer();
-    const hasChildren = Boolean(item.children?.length);
-    const isSelected = item.value === selectedValue;
-    const rawIcon = optionIcon ? optionIcon(item) : item.icon;
+/* ------------------
+    Menu context
+------------------ */
 
-    const [isMounted, setIsMounted] = useState(false);
-    
-    useEffect(() => setIsMounted(true), []);
+interface MenuContext<T extends string> {
+    selectedValue: T;
+    select: (value: T) => void;
+    optionIcon?: (option: MenuOption<T>) => ReactNode;
+    submenuPlacement: MenuPlacement;
+    margin: number;
+    gap: number;
+    instanceId: string;
+    itemClassName?: string;
+}
 
-    const closeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+/* --------------
+    MenuItems
+-------------- */
 
-    const clearCloseTimer = () => {
-        if (closeTimerRef.current) {
-            clearTimeout(closeTimerRef.current);
-            closeTimerRef.current = null;
-        }
-    };
+// One level of a menu. Like the HTML, each level owns at most one open submenu.
+function MenuItems<T extends string>({
+    options,
+    ctx,
+    open = true,
+}: {
+    options: readonly MenuOption<T>[];
+    ctx: MenuContext<T>;
+    open?: boolean;
+}) {
+    const [active, setActive] = useState<{value: T; anchor: HTMLElement} | null>(null);
 
-    const scheduleClose = (delay = 200) => {
-        clearCloseTimer();
-        closeTimerRef.current = setTimeout(() => {
-            setIsSubmenuOpen(false);
-            closeTimerRef.current = null;
-        }, delay);
-    };
+    useEffect(() => {
+        if (!open) setActive(null);
+    }, [open]);
 
-    useEffect(() => () => clearCloseTimer(), []);
+    const activeOption = active ? options.find((option) => option.value === active.value) : undefined;
 
-    /* ------------------------
-        Submenu positioning
-    ------------------------ */
+    return (<>
+        {options.map((option) => {
+            const hasChildren = Boolean(option.children?.length);
+            const isSelected = option.value === ctx.selectedValue;
+            const isExpanded = active?.value === option.value;
 
-    const updateSubmenuPosition = () => {
-        const box = triggerRef.current;
-        const submenu = submenuRef.current;
+            // Hovering an item with children opens its submenu;
+            // hovering anything else closes this level's submenu.
+            const hover = (element: HTMLElement) => {
+                if (option.disabled || !hasChildren) {
+                    setActive(null);
+                    return;
+                }
+                setActive((prev) =>
+                    prev?.value === option.value ? prev : {value: option.value, anchor: element}
+                );
+            };
 
-        if (!box || !submenu) return null;
+            const activate = (element: HTMLElement) => {
+                if (option.disabled) return;
+                if (hasChildren) hover(element);
+                else ctx.select(option.value);
+            };
 
-        const boxRect = box.getBoundingClientRect();
-        const elementRect = measureElement(submenu);
-        const position = calculateMenuPosition(boxRect, elementRect, {
-            placement: submenuPlacement,
-            margin: pageMargin,
-            gap: menuGap,
-        });
-
-        if (position.actualPlacement.startsWith("left"))
-            if (position.actualPlacement.endsWith("down"))
-                setPlacementClass("anchor-tl");
-            else
-                setPlacementClass("anchor-l");
-        else if (position.actualPlacement.startsWith("right"))
-            if (position.actualPlacement.endsWith("down"))
-                setPlacementClass("anchor-tr");
-            else
-                setPlacementClass("anchor-r");
-
-        setSubmenuStyle({
-            position: "fixed",
-            left: position.left,
-            top: position.top,
-            maxHeight: position.maxHeight,
-            visibility: "visible",
-        });
-    };
-
-    useLayoutEffect(() => {
-        if (!isSubmenuOpen) {
-            setSubmenuStyle((prev) => ({...prev, visibility: "hidden"}));
-            return;
-        }
-
-        const schedulePositionUpdate = () => {
-            if (frameRef.current !== null) {
-                cancelAnimationFrame(frameRef.current);
-            }
-            frameRef.current = requestAnimationFrame(updateSubmenuPosition);
-        };
-
-        const handleLoad = () => schedulePositionUpdate();
-
-        updateSubmenuPosition();
-        schedulePositionUpdate();
-        window.addEventListener("load", handleLoad);
-
-        let animationFrame = 0;
-        const update = (e: Event) => {
-            if (e.type === "scroll") {
-                const target = e.target as Node | null;
-                if (target && submenuRef.current?.contains(target)) return;
-            }
-            cancelAnimationFrame(animationFrame);
-            animationFrame = requestAnimationFrame(updateSubmenuPosition);
-        };
-
-        window.addEventListener("resize", update);
-        window.addEventListener("scroll", update, { passive: true, capture: true });
-
-        return () => {
-            window.removeEventListener("load", handleLoad);
-            window.removeEventListener("resize", update);
-            window.removeEventListener("scroll", update, true);
-            cancelAnimationFrame(animationFrame);
-            if (frameRef.current !== null) {
-                cancelAnimationFrame(frameRef.current);
-            }
-            frameRef.current = null;
-        };
-    }, [isSubmenuOpen, submenuPlacement, pageMargin, menuGap]);
-
-    useLayoutEffect(() => {
-        setIsSubmenuOpen(false);
-        clearCloseTimer();
-    }, [closeSignal]);
-
-    /* -----------
-        Events
-    ----------- */
-
-    const handleItemClick = (event: ReactMouseEvent) => {
-        event.preventDefault();
-        event.stopPropagation();
-
-        if (item.disabled) return;
-
-        if (hasChildren) {
-            if (isCoarsePointer) {
-                setIsSubmenuOpen((open) => !open);
-            } else {
-                clearCloseTimer();
-                setIsSubmenuOpen(true);
-            }
-            return;
-        }
-        onChange(item.value);
-        if (closeOnSelect) onCloseAll();
-    };
-
-    const renderIcon = () => {
-        if (isSelected) return <i className="icon menu-option-icon">check</i>;
-        if (!rawIcon) return null;
-        if (typeof rawIcon === "string") return <i className="icon menu-option-icon">{rawIcon}</i>;
-        return cloneElement(rawIcon as any, {
-            className: [
-                (rawIcon as any).props?.className,
-                "menu-option-icon",
-            ].filter(Boolean).join(" "),
-        });
-    };
-
-    return (
-        <div
-            ref={triggerRef}
-            className={`menu-option-wrapper ${className}`}
-            onMouseEnter={() => {
-                if (isCoarsePointer || !hasChildren) return;
-                clearCloseTimer();
-                setIsSubmenuOpen(true);
-            }}
-            onMouseLeave={(event) => {
-                if (isCoarsePointer || !hasChildren) return;
-                const relatedTarget = event.relatedTarget as Node | null;
-                if (
-                    submenuRef.current &&
-                    relatedTarget &&
-                    submenuRef.current.contains(relatedTarget)
-                ) return;
-                scheduleClose();
-            }}
-        >
-            <div
-                role={hasChildren ? "menuitem" : "menuitemradio"}
-                aria-haspopup={hasChildren || undefined}
-                aria-expanded={hasChildren ? isSubmenuOpen : undefined}
-                aria-checked={!hasChildren ? isSelected : undefined}
-                aria-disabled={item.disabled || undefined}
-                tabIndex={item.disabled ? -1 : 0}
-                onMouseDown={(event) => event.preventDefault()}
-                onClick={handleItemClick}
-                className={[
-                    "menu-option",
-                    isSelected ? "selected" : "",
-                    isSubmenuOpen ? "hover-active" : "",
-                    item.disabled ? "disabled" : "",
-                ].filter(Boolean).join(" ")}
-            >
-                {renderIcon()}
-                <div>
-                    <div className="menu-option-label">{item.label}</div>
-                    {item.description && <div className="menu-option-desc">{item.description}</div>}
-                </div>
-                {hasChildren && <i className="icon menu-option-menu-icon">arrow_right</i>}
-            </div>
-
-            {hasChildren && isMounted && createPortal(
+            return (
                 <div
-                    ref={submenuRef}
-                    role="menu"
-                    data-menu-instance={instanceId}
-                    className={[
-                        "menu",
-                        "submenu-popout",
-                        placementClass,
-                        "ascroll-y",
-                        "inset-scrollbar",
-                        isSubmenuOpen ? "visible" : "",
-                    ].filter(Boolean).join(" ")}
-                    style={submenuStyle}
-                    onMouseEnter={clearCloseTimer}
-                    onMouseLeave={(event) => {
-                        if (isCoarsePointer) return;
-                        const relatedTarget = event.relatedTarget as Node | null;
-                        if (
-                            triggerRef.current &&
-                            relatedTarget &&
-                            triggerRef.current.contains(relatedTarget)
-                        ) return;
-                        scheduleClose();
-                    }}
+                    key={option.value}
+                    className={["menu-option-wrapper", ctx.itemClassName].filter(Boolean).join(" ")}
                 >
-                    {item.children!.map((child) => (
-                        <MenuItem<T>
-                            key={child.value}
-                            item={child}
-                            selectedValue={selectedValue}
-                            onChange={onChange}
-                            onCloseAll={onCloseAll}
-                            closeSignal={closeSignal}
-                            optionIcon={optionIcon}
-                            submenuPlacement={submenuPlacement}
-                            pageMargin={pageMargin}
-                            menuGap={menuGap}
-                            instanceId={instanceId}
-                            closeOnSelect={closeOnSelect}
-                        />
-                    ))}
-                </div>, document.body
-            )}
-        </div>
+                    <div
+                        role={hasChildren ? "menuitem" : "menuitemradio"}
+                        aria-haspopup={hasChildren || undefined}
+                        aria-expanded={hasChildren ? isExpanded : undefined}
+                        aria-checked={!hasChildren ? isSelected : undefined}
+                        aria-disabled={option.disabled || undefined}
+                        tabIndex={option.disabled ? -1 : 0}
+                        className={[
+                            "menu-option",
+                            isSelected ? "selected" : "",
+                            isExpanded ? "hover-active" : "",
+                            option.disabled ? "disabled" : "",
+                        ].filter(Boolean).join(" ")}
+                        onPointerOver={(event) => {
+                            const from = event.relatedTarget;
+                            if (from instanceof Node && event.currentTarget.contains(from)) return;
+                            hover(event.currentTarget);
+                        }}
+                        onMouseDown={(event) => event.preventDefault()}
+                        onClick={(event) => {
+                            event.preventDefault();
+                            event.stopPropagation();
+                            activate(event.currentTarget);
+                        }}
+                        onKeyDown={(event) => {
+                            if (event.key !== "Enter" && event.key !== " ") return;
+                            event.preventDefault();
+                            activate(event.currentTarget);
+                        }}
+                    >
+                        {renderOptionIcon(option, isSelected, ctx.optionIcon)}
+                        <div>
+                            <div className="menu-option-label">{option.label}</div>
+                            {option.description && <div className="menu-option-desc">{option.description}</div>}
+                        </div>
+                        {hasChildren && <i className="icon menu-option-menu-icon">arrow_right</i>}
+                    </div>
+                </div>
+            );
+        })}
+
+        {active && activeOption?.children?.length ? (
+            <Submenu
+                key={activeOption.value}
+                option={activeOption}
+                anchor={active.anchor}
+                ctx={ctx}
+            />
+        ) : null}
+    </>);
+}
+
+/* ------------
+    Submenu
+------------ */
+
+function Submenu<T extends string>({
+    option,
+    anchor,
+    ctx,
+}: {
+    option: MenuOption<T>;
+    anchor: HTMLElement;
+    ctx: MenuContext<T>;
+}) {
+    const menuRef = useRef<HTMLDivElement>(null);
+    const anchorRef = useMemo(() => ({current: anchor}), [anchor]);
+    const [shown, setShown] = useState(false);
+
+    const {style, anchorClass} = useFloatingMenu(
+        true, anchorRef, menuRef, ctx.submenuPlacement, ctx.margin, ctx.gap
+    );
+
+    // Add "visible" a frame after mount so CSS enter transitions can run.
+    useEffect(() => {
+        const frame = requestAnimationFrame(() => setShown(true));
+        return () => cancelAnimationFrame(frame);
+    }, []);
+
+    const childCtx = useMemo(() => ({...ctx, itemClassName: undefined}), [ctx]);
+
+    return createPortal(
+        <div
+            ref={menuRef}
+            role="menu"
+            data-menu-instance={ctx.instanceId}
+            className={[
+                "menu",
+                "submenu-popout",
+                anchorClass,
+                "ascroll-y",
+                "inset-scrollbar",
+                shown ? "visible" : "",
+            ].filter(Boolean).join(" ")}
+            style={style}
+            onMouseDown={(event) => event.stopPropagation()}
+        >
+            <MenuItems options={option.children!} ctx={childCtx} />
+        </div>,
+        document.body
     );
 }
 
@@ -571,7 +437,7 @@ interface MenuSelectProps<T extends string> {
     id?: string;
     title?: string;
     value: T;
-    options: readonly MenuOption<T>[] | MenuOption<T>[];
+    options: readonly MenuOption<T>[];
     content?: ReactNode;
     onChange: (value: T) => void;
     triggerValue?: (selectedOption: MenuOption<T>) => ReactNode;
@@ -600,133 +466,57 @@ export default function MenuSelect<T extends string>({
     style,
     placement = "bottom-start",
     submenuPlacement = "right-down",
-    pageMargin = 12,
+    pageMargin = 64,
     menuGap = 4,
     closeOnSelect = true,
 }: MenuSelectProps<T>) {
     const [isOpen, setIsOpen] = useState(false);
     const [isMounted, setIsMounted] = useState(false);
-    const [menuStyle, setMenuStyle] = useState<CSSProperties>({
-        position: "fixed",
-        visibility: "hidden",
-    });
-
-    const [placementClass, setPlacementClass] = useState("anchor-bl");
-    const [closeSignal, setCloseSignal] = useState(0);
     const menuRef = useRef<HTMLDivElement>(null);
-    const triggerRef = useRef<HTMLElement>(null);
-    const frameRef = useRef<number | null>(null);
+    const triggerRef = useRef<HTMLElement | null>(null);
     const instanceId = useId();
 
-    /* ---------------------
-        Menu positioning
-    --------------------- */
+    const {style: menuStyle, anchorClass} = useFloatingMenu(
+        isOpen, triggerRef, menuRef, placement, pageMargin, menuGap
+    );
 
-    const updateMenuPosition = () => {
-        const box = triggerRef.current;
-        const menu = menuRef.current;
-        if (!box || !menu) return;
-
-        const boxRect = box.getBoundingClientRect();
-        const elementRect = measureElement(menu);
-        const position = calculateMenuPosition(boxRect, elementRect, {
-            placement,
-            margin: pageMargin,
-            gap: menuGap,
-        });
-
-        if (position.actualPlacement.startsWith("top"))
-            if (position.actualPlacement.endsWith("start"))
-                setPlacementClass("anchor-st");
-            else if (position.actualPlacement.endsWith("end"))
-                setPlacementClass("anchor-et");
-            else
-                setPlacementClass("anchor-t");
-        else if (position.actualPlacement.startsWith("bottom"))
-            if (position.actualPlacement.endsWith("start"))
-                setPlacementClass("anchor-sb");
-            else if (position.actualPlacement.endsWith("end"))
-                setPlacementClass("anchor-eb");
-            else
-                setPlacementClass("anchor-b");
-        else if (position.actualPlacement.startsWith("left"))
-            if (position.actualPlacement.endsWith("down"))
-                setPlacementClass("anchor-tl");
-            else
-                setPlacementClass("anchor-l");
-        else if (position.actualPlacement.startsWith("right"))
-            if (position.actualPlacement.endsWith("down"))
-                setPlacementClass("anchor-tr");
-            else
-                setPlacementClass("anchor-r");
-
-        setMenuStyle({
-            position: "fixed",
-            left: position.left,
-            top: position.top,
-            maxHeight: position.maxHeight,
-            visibility: "visible",
-        });
-    };
-
-    useLayoutEffect(() => {
-        if (!isOpen) {
-            setMenuStyle((prev) => ({...prev, visibility: "hidden"}));
-            // return;
-        }
-
-        const schedulePositionUpdate = () => {
-            if (frameRef.current !== null) {
-                cancelAnimationFrame(frameRef.current);
-            }
-            frameRef.current = requestAnimationFrame(updateMenuPosition);
-        };
-
-        const handleLoad = () => schedulePositionUpdate();
-
-        updateMenuPosition();
-        schedulePositionUpdate();
-        window.addEventListener("load", handleLoad);
-
-        let animationFrame = 0;
-        const update = (e: Event) => {
-            if (e.type === "scroll") {
-                const target = e.target as Node | null;
-                if (target && menuRef.current?.contains(target)) return;
-            }
-            cancelAnimationFrame(animationFrame);
-            animationFrame = requestAnimationFrame(updateMenuPosition);
-        };
-
-        window.addEventListener("resize", update);
-        window.addEventListener("scroll", update, { passive: true, capture: true });
-        return () => {
-            window.removeEventListener("load", handleLoad);
-            window.removeEventListener("resize", update);
-            window.removeEventListener("scroll", update, true);
-            cancelAnimationFrame(animationFrame);
-            if (frameRef.current !== null) {
-                cancelAnimationFrame(frameRef.current);
-            }
-            frameRef.current = null;
-        };
-    }, [isOpen, placement, pageMargin, menuGap]);
+    useEffect(() => setIsMounted(true), []);
 
     /* -----------------
         Open / close
     ----------------- */
 
-    const closeMenu = () => {
-        setIsOpen(false);
-        setCloseSignal((signal) => signal + 1);
-    };
-    const openMenu = () => {
-        setIsOpen(true);
-    };
-    const toggleMenu = () => {
-        if (isOpen) closeMenu();
-        else openMenu();
-    };
+    const openMenu = useCallback(() => setIsOpen(true), []);
+    const closeMenu = useCallback(() => setIsOpen(false), []);
+    const toggleMenu = useCallback(() => setIsOpen((open) => !open), []);
+
+    const select = useCallback((next: T) => {
+        onChange(next);
+        if (closeOnSelect) closeMenu();
+    }, [onChange, closeOnSelect, closeMenu]);
+
+    // Outside click (any menu level of this instance counts as inside) + Escape.
+    useEffect(() => {
+        if (!isOpen) return;
+
+        const handlePointerDown = (event: PointerEvent) => {
+            const target = event.target;
+            if (!(target instanceof Element)) return;
+            if (triggerRef.current?.contains(target)) return;
+            if (target.closest(`[data-menu-instance="${instanceId}"]`)) return;
+            closeMenu();
+        };
+        const handleKeyDown = (event: KeyboardEvent) => {
+            if (event.key === "Escape") closeMenu();
+        };
+
+        document.addEventListener("pointerdown", handlePointerDown);
+        document.addEventListener("keydown", handleKeyDown);
+        return () => {
+            document.removeEventListener("pointerdown", handlePointerDown);
+            document.removeEventListener("keydown", handleKeyDown);
+        };
+    }, [isOpen, instanceId, closeMenu]);
 
     /* --------------------
         Selected option
@@ -741,64 +531,31 @@ export default function MenuSelect<T extends string>({
         Trigger props
     ------------------ */
 
-    const getInputProps = useMemo(() => {
-        return (customProps: Record<string, any> = {}) => {
-            const {
-                onFocus,
-                onClick,
-                ref,
-                style: customStyle,
-                ...rest
-            } = customProps;
+    const getInputProps = useCallback((customProps: Record<string, any> = {}) => {
+        const {onFocus, onClick, ref, style: customStyle, ...rest} = customProps;
 
-            return {
-                ...rest,
-                ref: (node: HTMLElement | null) => {
-                    if (node) triggerRef.current = node;
-                    
-                    if (typeof ref === "function")
-                        ref(node);
-                    else if (ref && typeof ref === "object")
-                        (ref as React.RefObject<any>).current = node;
-                },
-                style: { ...customStyle },
-                onFocus: (event: FocusEvent<HTMLInputElement>) => {
-                    openMenu();
-                    onFocus?.(event);
-                },
-                onClick: (event: ReactMouseEvent<HTMLInputElement>) => {
-                    openMenu();
-                    onClick?.(event);
-                },
-            };
+        return {
+            ...rest,
+            ref: (node: HTMLElement | null) => {
+                if (node) triggerRef.current = node;
+                if (typeof ref === "function") ref(node);
+                else if (ref && typeof ref === "object") ref.current = node;
+            },
+            style: {...customStyle},
+            onFocus: (event: FocusEvent<HTMLInputElement>) => {
+                openMenu();
+                onFocus?.(event);
+            },
+            onClick: (event: ReactMouseEvent<HTMLInputElement>) => {
+                openMenu();
+                onClick?.(event);
+            },
         };
-    }, []); 
+    }, [openMenu]);
 
-    /* --------------------------
-        Mount + outside click
-    -------------------------- */
-
-    useEffect(() => setIsMounted(true), []);
-
-    useEffect(() => {
-        if (!isOpen) return;
-        const handlePointerDown = (event: PointerEvent) => {
-            const target = event.target as Node;
-            if (menuRef.current?.contains(target)) return;
-            if (triggerRef.current?.contains(target)) return;
-            if (
-                target instanceof Element &&
-                target.closest(`[data-menu-instance="${instanceId}"]`)
-            ) return;
-            closeMenu();
-        };
-        document.addEventListener("pointerdown", handlePointerDown);
-        return () => document.removeEventListener("pointerdown", handlePointerDown);
-    }, [isOpen]);
-
-    /* -----------
-        Render
-    ----------- */
+    /* ------------
+        Trigger
+    ------------ */
 
     const triggerElement = trigger
         ? trigger({
@@ -806,15 +563,12 @@ export default function MenuSelect<T extends string>({
             toggle: toggleMenu,
             open: openMenu,
             close: closeMenu,
-            setIsOpen: (open: boolean) => {
-                if (open) openMenu();
-                else closeMenu();
-            },
+            setIsOpen: (open: boolean) => (open ? openMenu() : closeMenu()),
             selectedOption,
             getInputProps,
         })
         : <button
-            ref={triggerRef as React.RefObject<HTMLButtonElement>}
+            ref={(node) => { triggerRef.current = node; }}
             type="button"
             aria-haspopup="menu"
             aria-expanded={isOpen}
@@ -826,15 +580,34 @@ export default function MenuSelect<T extends string>({
             ].filter(Boolean).join(" ")}
             onClick={toggleMenu}
             style={style}
-        >{triggerValue ? triggerValue(selectedOption) : <span>{selectedOption.label}</span>}
-        </button>
+        >
+            {triggerValue ? triggerValue(selectedOption) : <span>{selectedOption.label}</span>}
+        </button>;
 
-        const triggerElementProps = (isValidElement(triggerElement) 
-            ? (triggerElement.props as { className?: string }) 
-            : null);
-        const triggerClassArray = triggerElementProps?.className 
-            ? triggerElementProps.className.trim().split(" ") 
-            : [];
+    const triggerClasses = isValidElement<{className?: string}>(triggerElement)
+        ? (triggerElement.props.className ?? "").trim().split(/\s+/)
+        : [];
+    const isFab = triggerClasses.includes("fab");
+    const fabItemClass = !isFab ? undefined
+        : triggerClasses.some((c) => c.includes("primary")) ? "primary-container"
+        : triggerClasses.some((c) => c.includes("secondary")) ? "secondary-container"
+        : triggerClasses.some((c) => c.includes("tertiary")) ? "tertiary-container"
+        : undefined;
+
+    const ctx = useMemo<MenuContext<T>>(() => ({
+        selectedValue: value,
+        select,
+        optionIcon,
+        submenuPlacement,
+        margin: pageMargin,
+        gap: menuGap,
+        instanceId,
+        itemClassName: fabItemClass,
+    }), [value, select, optionIcon, submenuPlacement, pageMargin, menuGap, instanceId, fabItemClass]);
+
+    /* -----------
+        Render
+    ----------- */
 
     return (<>
         {triggerElement}
@@ -845,8 +618,8 @@ export default function MenuSelect<T extends string>({
                 data-menu-instance={instanceId}
                 className={[
                     "menu",
-                    triggerClassArray.includes("fab") ? "fab-menu" : "",
-                    placementClass,
+                    isFab ? "fab-menu" : "",
+                    anchorClass,
                     "ascroll-y",
                     "inset-scrollbar",
                     isOpen ? "visible" : "",
@@ -856,28 +629,7 @@ export default function MenuSelect<T extends string>({
                 onMouseDown={(event) => event.stopPropagation()}
             >
                 {title && <div className="menu-title">{title}</div>}
-                {content ?? options.map((item) =>
-                    <MenuItem<T>
-                        key={item.value}
-                        item={item}
-                        selectedValue={value}
-                        onChange={onChange}
-                        onCloseAll={closeMenu}
-                        closeSignal={closeSignal}
-                        optionIcon={optionIcon}
-                        submenuPlacement={submenuPlacement}
-                        pageMargin={pageMargin}
-                        menuGap={menuGap}
-                        instanceId={instanceId}
-                        closeOnSelect={closeOnSelect}
-                        className={triggerClassArray.includes("fab") ? (() => {
-                            if (triggerClassArray.some(c => c.includes("primary"))) return "primary-container";
-                            if (triggerClassArray.some(c => c.includes("secondary"))) return "secondary-container";
-                            if (triggerClassArray.some(c => c.includes("tertiary"))) return "tertiary-container";
-                            return "";
-                        })() : ""}
-                    />
-                )}
+                {content ?? <MenuItems options={options} ctx={ctx} open={isOpen} />}
             </div>,
             document.body
         )}
