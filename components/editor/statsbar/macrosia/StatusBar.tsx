@@ -31,10 +31,7 @@ export function StatusBar({
                 value=""
                 options={[]}
                 content={
-                    <div
-                        className="flex flex-col ps-[4px]"
-                        style={{ color: "rgb(var(--md-color-outline))" }}
-                    >
+                    <div className="flex flex-col ps-[4px]">
                         <div className="flex gap-[8px] items-center p-[12px]">
                             <i className="icon menu-option-icon">directions_walk</i>
                             <div><span className="status-value" id="status-steps">0</span></div>
