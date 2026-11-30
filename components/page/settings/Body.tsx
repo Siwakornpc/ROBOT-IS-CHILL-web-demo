@@ -720,6 +720,7 @@ export default function Body() {
                                 min={1}
                                 max={8}
                                 step={1}
+                                showTicks
                                 onChange={(value) => updateEditorSettings({ tabSize: value })}
                             />
                         </div>
