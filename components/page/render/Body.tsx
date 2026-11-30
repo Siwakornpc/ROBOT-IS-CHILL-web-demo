@@ -491,20 +491,7 @@ export default function Body({
                         <p className="text-label">Output</p>
 
                         <div className="flex gap-[4px]">
-                            {isMounted && isSideBySideSupported && activeSplitscreen === "left-right" && (
-                                <div className="status-bar splitscreen">
-                                    <button
-                                        type="button"
-                                        className="status status-btn"
-                                        onClick={handleOnClick}
-                                    >
-                                        <span className="icon">
-                                            splitscreen_bottom
-                                        </span>
-                                    </button>
-                                </div>
-                            )}
-                            {scene.trim() && renderedImageUrl && renderedImageDownloadName && (
+                            {scene.trim() && renderedImageUrl && renderedImageDownloadName &&
                                 <div className="status-bar">
                                     <a
                                         className="status status-btn"
@@ -516,7 +503,20 @@ export default function Body({
                                         <i className="icon">download</i>
                                     </a>
                                 </div>
-                            )}
+                            }
+                            {isMounted && isSideBySideSupported && activeSplitscreen === "left-right" &&
+                                <div className="status-bar splitscreen">
+                                    <button
+                                        type="button"
+                                        className="status status-btn"
+                                        onClick={handleOnClick}
+                                    >
+                                        <span className="icon">
+                                            splitscreen_bottom
+                                        </span>
+                                    </button>
+                                </div>
+                            }
                         </div>
                     </div>
                     <RenderScreen

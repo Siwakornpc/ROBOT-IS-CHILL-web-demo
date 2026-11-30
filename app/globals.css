@@ -2542,6 +2542,8 @@ main.ascroll-y .main-body {
 
     user-select: none;
     pointer-events: none;
+    
+    backdrop-filter: blur(8px);
 }
 
 .display-text p {
@@ -2584,6 +2586,10 @@ main.ascroll-y .main-body {
     margin-right: 0px;
     border-radius: 4px;
     background: rgb(var(--md-color-surface-container-high));
+    transition:
+        padding var(--easing-fast-ex),
+        border-radius var(--easing-fast-ex),
+        var(--easing-fast-ex-effect);
 }
 .status.status:first-child {
     border-start-start-radius: 12px;
@@ -2592,6 +2598,9 @@ main.ascroll-y .main-body {
 .status.status:last-child {
     border-start-end-radius: 12px;
     border-end-end-radius: 12px;
+}
+.status-label {
+    text-wrap: nowrap;
 }
 .status-label.emph {
     color: rgb(var(--md-color-tertiary));
@@ -2636,6 +2645,9 @@ main.ascroll-y .main-body {
 }
 .status-btn:hover {
     border-radius: 8px;
+}
+.status-btn:active {
+    border-radius: 12px;
 }
 
 /*
