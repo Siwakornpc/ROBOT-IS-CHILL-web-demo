@@ -1984,7 +1984,7 @@ main.ascroll-y .main-body {
 }
 .header-link:active {
     background: var(--surface-pressed);
-    border-radius: 12px;
+    border-radius: 8px;
 }
 
 .header-link > .icon {
