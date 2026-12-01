@@ -432,7 +432,7 @@ export function Details({ selected, allResults }: DetailsProps) {
                             ? <div className="flex p-[8px] w-full h-full">
                                 <button
                                     type="button"
-                                    className="btn ibtn medium btn-text narrow !justify-center"
+                                    className="btn ibtn medium btn-text narrow justify-center!"
                                     onClick={() => setTilingFrame((frame) => (frame - 1 + imageMap.length) % imageMap.length)}
                                 ><i className="icon">chevron_left</i>
                                 </button>
@@ -445,7 +445,7 @@ export function Details({ selected, allResults }: DetailsProps) {
                                 </div>
                                 <button
                                     type="button"
-                                    className="btn ibtn medium btn-text narrow !justify-center"
+                                    className="btn ibtn medium btn-text narrow justify-center!"
                                     onClick={() => setTilingFrame((frame) => (frame + 1) % imageMap.length)}
                                 ><i className="icon">chevron_right</i>
                                 </button>

@@ -501,7 +501,7 @@ export default function Body() {
 
                 <button
                     type="button"
-                    className="btn medium primary !w-48 !justify-center mb-[8px]"
+                    className="btn medium primary w-48! justify-center! mb-[8px]"
                     onClick={handleDefaultTheme}
                 ><i className="icon">settings_backup_restore</i>Reset
                 </button>
@@ -614,7 +614,7 @@ export default function Body() {
 
                 <button
                     type="button"
-                    className="btn medium primary !w-48 !justify-center mb-[8px]"
+                    className="btn medium primary w-48! justify-center! mb-[8px]"
                     onClick={handleDefaultFont}
                 ><i className="icon">settings_backup_restore</i>Reset
                 </button>
@@ -729,7 +729,7 @@ export default function Body() {
 
                 <button
                     type="button"
-                    className="btn medium primary !w-48 !justify-center mb-[8px]"
+                    className="btn medium primary w-48! justify-center! mb-[8px]"
                     onClick={handleDefaultEditorSettings}
                     disabled={isEditorSettingsDefault}
                 ><i className="icon">settings_backup_restore</i>Reset
@@ -867,7 +867,7 @@ export default function Body() {
 
                 <button
                     type="button"
-                    className="btn medium primary !w-48 !justify-center mb-[8px]"
+                    className="btn medium primary w-48! justify-center! mb-[8px]"
                     onClick={handleDefaultSyntaxHighlight}
                 ><i className="icon">settings_backup_restore</i>Reset
                 </button>
