@@ -15,21 +15,33 @@ function isInsideHoverMedia(rule) {
 const mobileActiveStyles = {
   postcssPlugin: "mobile-active-styles",
   Once(root) {
-    root.walkRules((rule) => {
+    const rules = [];
+    root.walkRules((rule) => rules.push(rule));
+
+    for (const rule of rules) {
       if (!rule.selector.includes(":hover") || isInsideHoverMedia(rule)) {
-        return;
+        continue;
       }
 
+      const hoverRule = rule.clone();
       const activeRule = rule.clone({
         selector: rule.selector.replace(/:hover\b/g, ":active"),
       });
-      rule.parent.insertAfter(rule, {
-        type: "atrule",
-        name: "media",
-        params: "(hover: none)",
-        nodes: [activeRule],
-      });
-    });
+      rule.replaceWith(
+        {
+          type: "atrule",
+          name: "media",
+          params: "(hover: hover)",
+          nodes: [hoverRule],
+        },
+        {
+          type: "atrule",
+          name: "media",
+          params: "(hover: none)",
+          nodes: [activeRule],
+        },
+      );
+    }
   },
 };
 
