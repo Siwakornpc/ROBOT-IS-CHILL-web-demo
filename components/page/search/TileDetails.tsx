@@ -432,7 +432,7 @@ export function Details({ selected, allResults }: DetailsProps) {
                             ? <div className="flex p-[8px] w-full h-full">
                                 <button
                                     type="button"
-                                    className="btn ibtn medium btn-text narrow justify-center!"
+                                    className="btn ibtn medium plain narrow justify-center!"
                                     onClick={() => setTilingFrame((frame) => (frame - 1 + imageMap.length) % imageMap.length)}
                                 ><i className="icon">chevron_left</i>
                                 </button>
@@ -445,7 +445,7 @@ export function Details({ selected, allResults }: DetailsProps) {
                                 </div>
                                 <button
                                     type="button"
-                                    className="btn ibtn medium btn-text narrow justify-center!"
+                                    className="btn ibtn medium plain narrow justify-center!"
                                     onClick={() => setTilingFrame((frame) => (frame + 1) % imageMap.length)}
                                 ><i className="icon">chevron_right</i>
                                 </button>
@@ -482,7 +482,7 @@ export function Details({ selected, allResults }: DetailsProps) {
                     >
                         <button
                             type="button"
-                            className={`cbtn ${select === "one_tile" ? "selected" : ""}`}
+                            className={`btn cbtn ${select === "one_tile" ? "selected" : ""}`}
                             data-tab_action="one_tile"
                             onClick={handleSelect}
                         >One Tile
@@ -490,7 +490,7 @@ export function Details({ selected, allResults }: DetailsProps) {
 
                         <button
                             type="button"
-                            className={`cbtn ${select === "full_tiling" ? "selected" : ""}`}
+                            className={`btn cbtn ${select === "full_tiling" ? "selected" : ""}`}
                             data-tab_action="full_tiling"
                             onClick={handleSelect}
                         >Full Tiling

@@ -39,8 +39,8 @@ export function Header() {
             const n1 = title_element.querySelector("#name-1");
             const n2 = title_element.querySelector("#name-2");
 
-            if (n1) n1.textContent = (window.innerWidth < 400) ? "RIC" : "ROBOT IS CHILL";
-            if (n2) n2.textContent = (window.innerWidth < 270) ? "wd" : "web demo";
+            if (n1) n1.textContent = (window.innerWidth < 600) ? "RIC" : "ROBOT IS CHILL";
+            if (n2) n2.textContent = (window.innerWidth < 440) ? "wd" : "web demo";
         };
         handleResize();
         window.addEventListener("resize", handleResize);

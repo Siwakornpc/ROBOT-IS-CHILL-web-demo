@@ -210,14 +210,14 @@ export function FilterPanel({
                     <div className="cbtn-group small">
                         <button
                             type="button"
-                            className={`cbtn ${value === "true" ? "selected" : ""}`}
+                            className={`btn cbtn ${value === "true" ? "selected" : ""}`}
                             onClick={() => handleValueChange(type, index, "true")}
                         >Builtin
                         </button>
                         
                         <button
                             type="button"
-                            className={`cbtn ${value === "false" ? "selected" : ""}`}
+                            className={`btn cbtn ${value === "false" ? "selected" : ""}`}
                             onClick={() => handleValueChange(type, index, "false")}
                         >Custom
                         </button>
@@ -339,14 +339,14 @@ export function FilterPanel({
                     <div className="cbtn-group small">
                         <button
                             type="button"
-                            className={`cbtn ${value === "true" ? "selected" : ""}`}
+                            className={`btn cbtn ${value === "true" ? "selected" : ""}`}
                             onClick={() => handleValueChange(type, index, "true")}
                         >Absolute
                         </button>
                         
                         <button
                             type="button"
-                            className={`cbtn ${value === "false" ? "selected" : ""}`}
+                            className={`btn cbtn ${value === "false" ? "selected" : ""}`}
                             onClick={() => handleValueChange(type, index, "false")}
                         >Relative
                         </button>
@@ -361,21 +361,21 @@ export function FilterPanel({
                         <div className="cbtn-group small">
                             <button
                                 type="button"
-                                className={`cbtn ${dateMode === "before" ? "selected" : ""}`}
+                                className={`btn cbtn ${dateMode === "before" ? "selected" : ""}`}
                                 data-tab_action="before"
                                 onClick={() => handleValueChange(type, index, `${"before"};${dateValue}`)}
                             >Before
                             </button>
                             <button
                                 type="button"
-                                className={`cbtn ${dateMode === "on" ? "selected" : ""}`}
+                                className={`btn cbtn ${dateMode === "on" ? "selected" : ""}`}
                                 data-tab_action="on"
                                 onClick={() => handleValueChange(type, index, `${"on"};${dateValue}`)}
                             >On
                             </button>
                             <button
                                 type="button"
-                                className={`cbtn ${dateMode === "after" ? "selected" : ""}`}
+                                className={`btn cbtn ${dateMode === "after" ? "selected" : ""}`}
                                 data-tab_action="after"
                                 onClick={() => handleValueChange(type, index, `${"after"};${dateValue}`)}
                             >After
@@ -440,7 +440,7 @@ export function FilterPanel({
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8 }}>
                 <button
                     type="button"
-                    className="btn ibtn small btn-text"
+                    className="btn ibtn small plain"
                     onClick={onToggleFilter}
                 ><span className="icon">arrow_back</span>
                 </button>
@@ -460,7 +460,7 @@ export function FilterPanel({
                                     <span className="filter-title">{getFilterTitle(type)}</span>
                                     <button
                                         type="button"
-                                        className="btn ibtn xsmall btn-text"
+                                        className="btn ibtn xsmall plain"
                                         onClick={() => handleRemoveFilter(type, index)}
                                     ><i className="icon">remove</i>
                                     </button>
@@ -513,7 +513,7 @@ export default function Body({
         <main style={{ width: "stretch" }}>
             <div className="main-body">
                 <div className="flex justify-between items-center gap-[4px]">
-                    <label className="btn ibtn medium btn-text search-menu-btn">
+                    <label className="btn ibtn medium plain search-menu-btn">
                         <input
                             type="checkbox"
                             className="hidden"
@@ -531,7 +531,7 @@ export default function Body({
                             value={searchQuery}
                             onChange={(e) => onSearchQueryChange(e.target.value)}
                         />
-                        <label className="btn ibtn small btn-text search-btn">
+                        <label className="btn ibtn small plain search-btn">
                             <input
                                 type="checkbox"
                                 className="hidden"

@@ -147,7 +147,7 @@ export default function Home() {
             {selected !== null &&
                 <RightBarSearch>
                     <button
-                        className="btn ibtn small btn-text search-close-btn"
+                        className="btn ibtn small plain search-close-btn"
                         onClick={handleCloseDetails}
                     ><i className="icon">close</i>
                     </button>

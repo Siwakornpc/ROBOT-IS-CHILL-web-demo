@@ -667,7 +667,7 @@ export default function Body() {
                                     <button
                                         key={value}
                                         type="button"
-                                        className={`cbtn ${editorSettings.whitespaceIcons.includes(value) ? "selected" : ""}`}
+                                        className={`btn cbtn ${editorSettings.whitespaceIcons.includes(value) ? "selected" : ""}`}
                                         aria-label={label}
                                         aria-pressed={editorSettings.whitespaceIcons.includes(value)}
                                         title={label}
@@ -814,7 +814,7 @@ export default function Body() {
 
                                     <button
                                         type="button"
-                                        className={`btn ibtn small btn-text ${isSyntaxHighlightDefault(key) ? "disabled" : ""}`}
+                                        className={`btn ibtn small plain ${isSyntaxHighlightDefault(key) ? "disabled" : ""}`}
                                         aria-label={`Reset ${label} color`}
                                         title={`Reset ${label}`}
                                         disabled={isSyntaxHighlightDefault(key)}
@@ -903,7 +903,7 @@ export default function Body() {
                                 fontSize: "2rem",
                                 color: "rgb(var(--md-color-on-tertiary-container))",
                                 zIndex: 1,
-                            }}>v0.124.6</div>
+                            }}>v0.124.7</div>
                             {/* Version */}
                         </div>
                         
@@ -927,7 +927,7 @@ export default function Body() {
                     accept=".json,application/json"
                     onChange={handleImportSettings}
                 />
-                <div className="btn-group">
+                <div className="btn-group settings-actions">
                     <button
                         type="button"
                         className="btn medium primary"

@@ -668,8 +668,14 @@ hr {
 }
 .btn.disabled {
     color: rgb(var(--md-color-on-surface), .38) !important;
-    background: rgb(var(--md-color-on-surface), .1) !important;
     cursor: default;
+}
+.btn-full {
+    width: stretch;
+    justify-content: center;
+}
+.btn.disabled:not(.plain) {
+    background: rgb(var(--md-color-on-surface), .1) !important;
 }
 .btn-false, .btn-true {
     display: contents;
@@ -685,7 +691,7 @@ hr {
     --icon-FILL: 0;
 }
 
-.btn.xsmall {
+.btn.xsmall, .cbtn-group.xsmall > .cbtn {
     gap: 4px;
     font-size: calc(14 / 16 * var(--font-size));
     font-weight: 500;
@@ -716,9 +722,9 @@ hr {
     border-radius: 16px;
 }
 .btn-group > .btn.xsmall {
-    margin-inline: 9px;
+    margin: 9px;
 }
-.btn.small {
+.btn.small, .cbtn-group.small > .cbtn {
     gap: 8px;
     font-size: calc(14 / 16 * var(--font-size));
     font-weight: 500;
@@ -752,9 +758,9 @@ hr {
     border-radius: 20px;
 }
 .btn-group > .btn.small {
-    margin-inline: 6px;
+    margin: 6px;
 }
-.btn.medium {
+.btn.medium, .cbtn-group.medium > .cbtn {
     gap: 8px;
     font-size: calc(16 / 16 * var(--font-size));
     font-weight: 500;
@@ -785,9 +791,9 @@ hr {
     border-radius: 28px;
 }
 .btn-group > .btn.medium {
-    margin-inline: 4px;
+    margin: 4px;
 }
-.btn.large {
+.btn.large, .cbtn-group.large > .cbtn {
     gap: 12px;
     font-size: calc(24 / 16 * var(--font-size));
     line-height: calc(32 / 16 * var(--font-size));
@@ -817,9 +823,9 @@ hr {
     border-radius: 48px;
 }
 .btn-group > .btn.large {
-    margin-inline: 4px;
+    margin: 4px;
 }
-.btn.xlarge {
+.btn.xlarge, .cbtn-group.xlarge > .cbtn {
     gap: 16px;
     font-size: calc(32 / 16 * var(--font-size));
     line-height: calc(40 / 16 * var(--font-size));
@@ -849,7 +855,7 @@ hr {
     border-radius: 68px;
 }
 .btn-group > .btn.xlarge {
-    margin-inline: 4px;
+    margin: 4px;
 }
 
 .btn.primary:has(input[type="checkbox"]:not(:checked)) {
@@ -872,23 +878,23 @@ hr {
     background: rgb(var(--md-color-inverse-surface));
     box-shadow: none;
 }
-.btn-text, .ibtn.btn-text:has(input[type="checkbox"]:checked),
-.btn-text.selected .icon {
+.btn.plain, .ibtn.plain:has(input[type="checkbox"]:checked),
+.btn.plain.selected .icon {
     color: rgb(var(--md-color-primary));
 }
-.btn-text:hover, .ibtn.btn-text:has(input[type="checkbox"]:checked):hover {
+.btn.plain:not(.disabled):hover, .ibtn.plain:has(input[type="checkbox"]:checked):not(.disabled):hover {
     background: rgb(var(--md-color-primary), .08);
 }
-.btn-text:active, .ibtn.btn-text:has(input[type="checkbox"]:checked):active {
+.btn.plain:not(.disabled):active, .ibtn.plain:has(input[type="checkbox"]:checked):not(.disabled):active {
     background: rgb(var(--md-color-primary), .1);
 }
-.btn-text:has(input[type="checkbox"]:not(:checked)), .ibtn.btn-text {
+.btn.plain:has(input[type="checkbox"]:not(:checked)), .ibtn.plain {
     color: rgb(var(--md-color-on-surface-variant));
 }
-.btn-text:has(input[type="checkbox"]:not(:checked)):hover, .ibtn.btn-text:hover {
+.btn.plain:has(input[type="checkbox"]:not(:checked)):not(.disabled):hover, .ibtn.plain:not(.disabled):hover {
     background: rgb(var(--md-color-on-surface-variant), .08);
 }
-.btn-text:has(input[type="checkbox"]:not(:checked)):active, .ibtn.btn-text:active {
+.btn.plain:has(input[type="checkbox"]:not(:checked)):not(.disabled):active, .ibtn.plain:not(.disabled):active {
     background: rgb(var(--md-color-on-surface-variant), .1);
 }
 .btn-group {
@@ -901,6 +907,26 @@ hr {
 .btn-group > .btn:last-child {
     margin-inline-end: 0;
 }
+.btn-group.vert {
+    flex-direction: column;
+}
+.btn-group > .btn {
+    margin-block: 0;
+}
+.btn-group.vert > .btn {
+    margin: 4px;
+}
+@media (max-width: 639px) {
+    .btn-group.settings-actions {
+        flex-direction: column;
+        align-items: stretch;
+    }
+    .btn-group.settings-actions > .btn {
+        justify-content: center;
+        width: stretch;
+        margin: 4px;
+    }
+}
 
 .cbtn-group {
     display: flex;
@@ -908,26 +934,12 @@ hr {
     width: stretch;
     transition: width 400ms var(--easing-standard);
 }
-.cbtn-group.xsmall {
-    height: 32px;
-}
-.cbtn-group.small {
-    height: 40px;
-}
-.cbtn-group.medium {
-    height: 56px;
-}
-.cbtn-group.large {
-    height: 96px;
-}
-.cbtn-group.xlarge {
-    height: 136px;
-}
 .cbtn {
     display: flex;
     justify-content: center;
     align-items: center;
     width: stretch;
+    min-width: 48px;
     height: stretch;
     text-align: center;
     align-content: center;
@@ -945,77 +957,74 @@ hr {
     background: rgb(var(--md-color-secondary));
 }
 .cbtn-group.xsmall .cbtn {
-    gap: 4px;
-    font-size: 14px;
-    font-weight: 500;
-    line-height: 20px;
     border-radius: 4px;
 }
-.cbtn-group.xsmall:not(.square) .cbtn.cbtn:first-child, .cbtn-group.xsmall .cbtn.selected {
-    border-top-left-radius: 16px;
-    border-bottom-left-radius: 16px;
+.cbtn-group.xsmall .cbtn.cbtn:active {
+    border-radius: 2px;
 }
-.cbtn-group.xsmall:not(.square) .cbtn.cbtn:last-child, .cbtn-group.xsmall .cbtn.selected {
-    border-top-right-radius: 16px;
-    border-bottom-right-radius: 16px;
+.cbtn-group.xsmall:not(.square) .cbtn:first-child, .cbtn-group.xsmall .cbtn.selected {
+    border-start-start-radius: calc(20 / 16 * var(--font-size) / 2 + 6px);
+    border-end-start-radius: calc(20 / 16 * var(--font-size) / 2 + 6px);
+}
+.cbtn-group.xsmall:not(.square) .cbtn:last-child, .cbtn-group.xsmall .cbtn.selected {
+    border-start-end-radius: calc(20 / 16 * var(--font-size) / 2 + 6px);
+    border-end-end-radius: calc(20 / 16 * var(--font-size) / 2 + 6px);
 }
 .cbtn-group.small .cbtn {
-    gap: 8px;
-    font-size: 14px;
-    font-weight: 500;
-    line-height: 20px;
     border-radius: 8px;
 }
-.cbtn-group.small:not(.square) .cbtn.cbtn:first-child, .cbtn-group.small .cbtn.selected {
-    border-top-left-radius: 20px;
-    border-bottom-left-radius: 20px;
+.cbtn-group.small .cbtn.cbtn:active {
+    border-radius: 4px;
 }
-.cbtn-group.small:not(.square) .cbtn.cbtn:last-child, .cbtn-group.small .cbtn.selected {
-    border-top-right-radius: 20px;
-    border-bottom-right-radius: 20px;
+.cbtn-group.small:not(.square) .cbtn:first-child, .cbtn-group.small .cbtn.selected {
+    border-start-start-radius: calc(20 / 16 * var(--font-size) / 2 + 10px);
+    border-end-start-radius: calc(20 / 16 * var(--font-size) / 2 + 10px);
+}
+.cbtn-group.small:not(.square) .cbtn:last-child, .cbtn-group.small .cbtn.selected {
+    border-start-end-radius: calc(20 / 16 * var(--font-size) / 2 + 10px);
+    border-end-end-radius: calc(20 / 16 * var(--font-size) / 2 + 10px);
 }
 .cbtn-group.medium .cbtn {
-    gap: 8px;
-    font-size: 16px;
-    font-weight: 500;
-    line-height: 24px;
     border-radius: 8px;
 }
-.cbtn-group.medium:not(.square) .cbtn.cbtn:first-child, .cbtn-group.medium .cbtn.selected {
-    border-top-left-radius: 28px;
-    border-bottom-left-radius: 28px;
+.cbtn-group.medium .cbtn.cbtn:active {
+    border-radius: 4px;
 }
-.cbtn-group.medium:not(.square) .cbtn.cbtn:last-child, .cbtn-group.medium .cbtn.selected {
-    border-top-right-radius: 28px;
-    border-bottom-right-radius: 28px;
+.cbtn-group.medium:not(.square) .cbtn:first-child, .cbtn-group.medium .cbtn.selected {
+    border-start-start-radius: calc(24 / 16 * var(--font-size) / 2 + 16px);
+    border-end-start-radius: calc(24 / 16 * var(--font-size) / 2 + 16px);
+}
+.cbtn-group.medium:not(.square) .cbtn:last-child, .cbtn-group.medium .cbtn.selected {
+    border-start-end-radius: calc(24 / 16 * var(--font-size) / 2 + 16px);
+    border-end-end-radius: calc(24 / 16 * var(--font-size) / 2 + 16px);
 }
 .cbtn-group.large .cbtn {
-    gap: 12px;
-    font-size: 24px;
-    line-height: 32px;
     border-radius: 16px;
 }
-.cbtn-group.large:not(.square) .cbtn.cbtn:first-child, .cbtn-group.large .cbtn.selected {
-    border-top-left-radius: 48px;
-    border-bottom-left-radius: 48px;
+.cbtn-group.large .cbtn.cbtn:active {
+    border-radius: 8px;
 }
-.cbtn-group.large:not(.square) .cbtn.cbtn:last-child, .cbtn-group.large .cbtn.selected {
-    border-top-right-radius: 48px;
-    border-bottom-right-radius: 48px;
+.cbtn-group.large:not(.square) .cbtn:first-child, .cbtn-group.large .cbtn.selected {
+    border-start-start-radius: calc(32 / 16 * var(--font-size) / 2 + 32px);
+    border-end-start-radius: calc(32 / 16 * var(--font-size) / 2 + 32px);
+}
+.cbtn-group.large:not(.square) .cbtn:last-child, .cbtn-group.large .cbtn.selected {
+    border-start-end-radius: calc(32 / 16 * var(--font-size) / 2 + 32px);
+    border-end-end-radius: calc(32 / 16 * var(--font-size) / 2 + 32px);
 }
 .cbtn-group.xlarge .cbtn {
-    gap: 16px;
-    font-size: 32px;
-    line-height: 40px;
     border-radius: 20px;
 }
-.cbtn-group.xlarge:not(.square) .cbtn.cbtn:first-child, .cbtn-group.xlarge .cbtn.selected {
-    border-top-left-radius: 68px;
-    border-bottom-left-radius: 68px;
+.cbtn-group.xlarge .cbtn.cbtn:active {
+    border-radius: 8px;
 }
-.cbtn-group.xlarge:not(.square) .cbtn.cbtn:last-child, .cbtn-group.xlarge .cbtn.selected {
-    border-top-right-radius: 68px;
-    border-bottom-right-radius: 68px;
+.cbtn-group.xlarge:not(.square) .cbtn:first-child, .cbtn-group.xlarge .cbtn.selected {
+    border-start-start-radius: calc(40 / 16 * var(--font-size) / 2 + 48px);
+    border-end-start-radius: calc(40 / 16 * var(--font-size) / 2 + 48px);
+}
+.cbtn-group.xlarge:not(.square) .cbtn:last-child, .cbtn-group.xlarge .cbtn.selected {
+    border-start-end-radius: calc(40 / 16 * var(--font-size) / 2 + 48px);
+    border-end-end-radius: calc(40 / 16 * var(--font-size) / 2 + 48px);
 }
 
 .fab {
