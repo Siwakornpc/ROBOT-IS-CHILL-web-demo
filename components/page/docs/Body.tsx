@@ -76,7 +76,7 @@ export default function Body() {
     return (
         <main className="flex w-full">
             {files !== null &&
-                <div className="bg-[rgb(var(--md-color-surface-container))] h-full box-content ascroll-y h-[40px]">
+                <div className="bg-[rgb(var(--md-color-surface-container))] h-full box-content ascroll-y w-[200px]">
                     <div className="flex flex-col">
                         {files.map(file => 
                             <button

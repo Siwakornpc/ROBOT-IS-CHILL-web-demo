@@ -82,6 +82,8 @@ export function Details({ selected, allResults }: DetailsProps) {
     });
 
     const [longPressedColor, setLongPressedColor] = useState<{ x: number; y: number } | null>(null);
+    const [pressedPaletteColor, setPressedPaletteColor] = useState<{ x: number; y: number } | null>(null);
+    const [viewedPaletteColor, setViewedPaletteColor] = useState<{ name: string; x: number; y: number } | null>(null);
     const holdTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
     const holdStartRef = useRef<{ x: number; y: number } | null>(null);
     const isPaletteHoldActiveRef = useRef(false);
@@ -101,6 +103,17 @@ export function Details({ selected, allResults }: DetailsProps) {
         }
     };
 
+    const resetMobilePaletteGesture = () => {
+        if (holdTimerRef.current) clearTimeout(holdTimerRef.current);
+        holdTimerRef.current = null;
+        holdStartRef.current = null;
+        isThisPaletteColorStillOnTouch.current = false;
+        isPaletteHoldActiveRef.current = false;
+        setLongPressedColor(null);
+        setPressedPaletteColor(null);
+        setPaletteColorSelectionValue("hex");
+    };
+
     const handleCopyPaletteMobileOnPointerDown = (event: React.PointerEvent<HTMLDivElement>, i: number, j: number, color: string | null) => {
         if (!thisColorElementRef.current || thisColorElementRef.current !== event.currentTarget) {
             thisColorElementRef.current = event.currentTarget;
@@ -111,6 +124,8 @@ export function Details({ selected, allResults }: DetailsProps) {
         isCopiedMobileRef.current = false;
         isThisPaletteColorStillOnTouch.current = false;
         isPaletteHoldActiveRef.current = false;
+        setPressedPaletteColor({ x: j, y: i });
+        setViewedPaletteColor(color == null ? null : { name: selected.name, x: j, y: i });
         setPaletteColorSelectionValue("hex");
 
         if (color == null) {
@@ -118,8 +133,7 @@ export function Details({ selected, allResults }: DetailsProps) {
             if (paletteTimeoutRef.current) clearTimeout(paletteTimeoutRef.current);
             holdTimerRef.current = null;
             paletteTimeoutRef.current = null;
-            holdStartRef.current = null;
-            setLongPressedColor(null);
+            resetMobilePaletteGesture();
             return;
         }
 
@@ -141,17 +155,11 @@ export function Details({ selected, allResults }: DetailsProps) {
             y: event.clientY,
         };
 
-        paletteTimeoutRef.current = setTimeout(() => {
+        holdTimerRef.current = setTimeout(() => {
             isThisPaletteColorStillOnTouch.current = true;
             isPaletteHoldActiveRef.current = true;
             setLongPressedColor({ x: j, y: i });
-        }, 1000);
-
-        holdTimerRef.current = setTimeout(() => {
-            if (holdStartRef.current) {
-                setLongPressedColor({ x: j, y: i });
-            }
-        }, 1000);
+        }, 600);
 
         event.currentTarget.setPointerCapture(event.pointerId);
     };
@@ -166,12 +174,12 @@ export function Details({ selected, allResults }: DetailsProps) {
 
             if (dx > 12 || dy > 12) {
                 if (holdTimerRef.current) clearTimeout(holdTimerRef.current);
-                if (paletteTimeoutRef.current) clearTimeout(paletteTimeoutRef.current);
                 holdTimerRef.current = null;
-                paletteTimeoutRef.current = null;
                 holdStartRef.current = null;
+                isThisPaletteColorStillOnTouch.current = false;
                 isPaletteHoldActiveRef.current = false;
                 setLongPressedColor(null);
+                setPressedPaletteColor(null);
                 setPaletteColorSelectionValue("hex");
                 return;
             }
@@ -189,7 +197,12 @@ export function Details({ selected, allResults }: DetailsProps) {
         );
     };
 
+    const handleCopyPaletteMobileOnPointerCancel = () => {
+        resetMobilePaletteGesture();
+    };
+
     const handleCopyPaletteMobileOnPointerUp = async (text: string | null, x: number, y: number) => {
+        const wasLongPress = isThisPaletteColorStillOnTouch.current;
         if (holdTimerRef.current) {
             clearTimeout(holdTimerRef.current);
             holdTimerRef.current = null;
@@ -201,10 +214,12 @@ export function Details({ selected, allResults }: DetailsProps) {
 
         setCopiedPalette(null);
         setLongPressedColor(null);
+        setPressedPaletteColor(null);
         holdStartRef.current = null;
+        isThisPaletteColorStillOnTouch.current = false;
         isPaletteHoldActiveRef.current = false;
 
-        if (isThisPaletteColorStillOnTouch.current) {
+        if (wasLongPress) {
             try {
                 if (text) {
                     await navigator.clipboard.writeText(text);
@@ -219,7 +234,6 @@ export function Details({ selected, allResults }: DetailsProps) {
                     paletteTimeoutRef.current = null;
                 }, 1500);
 
-                isThisPaletteColorStillOnTouch.current = false;
                 setPaletteColorSelectionValue("hex");
             }
         }
@@ -783,9 +797,18 @@ export function Details({ selected, allResults }: DetailsProps) {
                 <span className="search-details-subname">{` (${selected.palette.source})`}</span>
             </p>
 
-            <div className="search-details-palette-wrapper ascroll-x ascroll-y">
+            <div
+                className="search-details-palette-wrapper ascroll-x ascroll-y"
+                onPointerDown={isMobile ? (event) => {
+                    if (!(event.target instanceof Element) || !event.target.closest(".search-details-palette-this-color")) {
+                        setViewedPaletteColor(null);
+                    }
+                } : undefined}
+            >
                 <div className="search-details-palette-wrapper-asize">
-                    <div className="search-details-palette-element">
+                    <div className={`search-details-palette-element ${
+                        pressedPaletteColor || viewedPaletteColor?.name === selected.name ? "has-selection" : ""
+                    }`}>
                         {selected.palette.colors.map((row, i) =>
                             <div
                                 key={`palette-${selected.name}-row-${i}`}
@@ -794,7 +817,9 @@ export function Details({ selected, allResults }: DetailsProps) {
                                 {row.map((color, j) => <>
                                     <div
                                         key={`palette-${selected.name}-row-${i}-column-${j}-color-${color}`}
-                                        className="search-details-palette-this-color"
+                                        className={`search-details-palette-this-color ${
+                                            pressedPaletteColor?.x === j && pressedPaletteColor.y === i ? "is-pressed" : ""
+                                        } ${viewedPaletteColor?.name === selected.name && viewedPaletteColor.x === j && viewedPaletteColor.y === i ? "is-selected" : ""}`}
                                         {...!isMobile
                                             ? {
                                                 onClick: (event: React.MouseEvent<HTMLDivElement>) => {
@@ -815,6 +840,7 @@ export function Details({ selected, allResults }: DetailsProps) {
                                                 onPointerMove: (event: React.PointerEvent<HTMLDivElement>) => {
                                                     handleCopyPaletteMobileOnPointerMove(event)
                                                 },
+                                                onPointerCancel: handleCopyPaletteMobileOnPointerCancel,
                                                 onPointerUp: (event: React.PointerEvent<HTMLDivElement>) => {
                                                     const rgb = hexToRgb(color);
                                                     const text = color && paletteColorSelectionValue === "rgb" && rgb
@@ -833,12 +859,12 @@ export function Details({ selected, allResults }: DetailsProps) {
                                             <div
                                                 className={`${color ?? "hidden"} search-details-palette-this-color-switch ${
                                                     longPressedColor?.x === j && longPressedColor.y === i ? "ison" : ""
-                                                } ${paletteColorSelectionValue}`}
+                                                } ${longPressedColor?.x === j && longPressedColor.y === i ? "icon" : ""} ${paletteColorSelectionValue}`}
                                                 style={{
                                                     "--this-palette-color": color,
                                                     position: "absolute",
                                                     inset: 0,
-                                                    zIndex: 0,
+                                                    zIndex: longPressedColor?.x === j && longPressedColor.y === i ? 10 : 0,
                                                     "--switch-contrast": getContrastColor(color)
                                                 } as React.CSSProperties}
                                             >

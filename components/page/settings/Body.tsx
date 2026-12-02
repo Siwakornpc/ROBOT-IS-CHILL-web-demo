@@ -37,6 +37,7 @@ import MaterialShape from "@/components/md3/MaterialShape";
 import entry from "next/dist/server/typescript/rules/entry";
 import { createSettingsOverrides, parseSettingsOverrides } from "./settingsTransfer";
 import type { SettingsOverrides } from "./settingsTransfer";
+import Link from "next/link";
 
 type CollapsibleSectionId = string;
 
@@ -883,30 +884,38 @@ export default function Body() {
                 <div className="box-hole">
                     <div className="row-group long">
                         <h3 className="text-main-name">Version</h3>
-                        <div className="stack" style={{
-                            alignItems: "center",
-                            justifyItems: "center",
-                        }}>
-                            <MaterialShape
-                                name="12-sided_cookie"
-                                background="rgb(var(--md-color-tertiary-container))"
-                                size="12rem"
-                            />
-                            <MaterialShape
-                                name="arrow"
-                                outlined
-                                background="rgb(var(--md-color-tertiary))"
-                                size="12rem"
-                            />
-                            <div style={{
-                                fontWeight: 600,
-                                fontSize: "2rem",
-                                color: "rgb(var(--md-color-on-tertiary-container))",
-                                zIndex: 1,
-                            }}>v0.124.7</div>
-                            {/* Version */}
+                        <div className="flex flex-col gap-[8px]">
+                            <div className="stack" style={{
+                                alignItems: "center",
+                                justifyItems: "center",
+                            }}>
+                                <MaterialShape
+                                    name="12-sided_cookie"
+                                    background="rgb(var(--md-color-tertiary-container))"
+                                    size="12rem"
+                                />
+                                <MaterialShape
+                                    name="arrow"
+                                    outlined
+                                    background="rgb(var(--md-color-tertiary))"
+                                    size="12rem"
+                                />
+                                <div style={{
+                                    fontWeight: 600,
+                                    fontSize: "2rem",
+                                    color: "rgb(var(--md-color-on-tertiary-container))",
+                                    zIndex: 1,
+                                }}>v0.124.8</div>
+                                {/* Version */}
+                            </div>
+                            <Link
+                                href="/settings/logs"
+                                className="btn medium secondary-container w-100% justify-stretch!"
+                                style={{ width: "stretch" }}
+                            >
+                                <i className="icon">history</i><span className="w-full text-center">Logs</span>
+                            </Link>
                         </div>
-                        
                     </div>
                     <a className="row-group" href="https://github.com/Siwakornpc/ROBOT-IS-CHILL-web-demo" rel="noopener noreferrer" target="_blank">
                         <h4 className="text-main-name">Github</h4>

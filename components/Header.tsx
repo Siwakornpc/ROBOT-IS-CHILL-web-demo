@@ -39,6 +39,14 @@ export function Header() {
             const n1 = title_element.querySelector("#name-1");
             const n2 = title_element.querySelector("#name-2");
 
+            const n1_r = n1?.getBoundingClientRect();
+            const n2_r = n2?.getBoundingClientRect();
+
+            if (!n1_r || !n2_r) return;
+
+            const total_width = n1_r.width + n2_r.width;
+            console.log("test");
+
             if (n1) n1.textContent = (window.innerWidth < 600) ? "RIC" : "ROBOT IS CHILL";
             if (n2) n2.textContent = (window.innerWidth < 440) ? "wd" : "web demo";
         };
