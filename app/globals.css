@@ -1096,6 +1096,43 @@ hr {
     margin-top: -56px;
 }
 
+.chip {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    box-sizing: border-box;
+    height: fit-content;
+    font-size: calc(14 / 16 * var(--font-size));
+    font-weight: 500;
+    letter-spacing: 0.1px;
+    line-height: calc(20 / 16 * var(--font-size));
+    --icon-opsz: calc(18 / 16px * var(--font-size));
+    padding: 5px 15px;
+    border-radius: 8px;
+    border: 1px solid rgb(var(--md-color-outline-variant));
+    box-shadow: inset 0 0 0 calc(20 / 16 * var(--font-size) / 2 + 6px) transparent;
+    transition: background var(--easing-fast-ex-effect), box-shadow var(--easing-fast-ex-effect);
+}
+.chip:has(.icon) {
+    padding-inline-start: 8px;
+}
+.chip:not(.disabled):is(:hover, :focus) {
+    background: rgb(var(--md-color-surface));
+    box-shadow: inset 0 0 0 calc(20 / 16 * var(--font-size) / 2 + 6px) var(--surface-hovered);
+}
+.chip:not(.disabled):active {
+    box-shadow: inset 0 0 0 calc(20 / 16 * var(--font-size) / 2 + 6px) var(--surface-pressed);
+}
+.chip.disabled {
+    color: rgb(var(--md-color-on-surface), .38);
+    border-color: var(--surface-pressed);
+    pointer-events: none;
+}
+.chip .icon {
+    color: rgb(var(--md-color-primary));
+}
+
 /*
     checkbox
 */
@@ -3993,42 +4030,57 @@ button.section-color-label {
     logs
 */
 
-.commit-id {
+
+/*
+    logs things
+*/
+
+.commit-row-group {
+    padding: 4px;
+    background: rgb(var(--md-color-surface-container-low));
+    border-radius: 4px;
     display: flex;
-    justify-content: space-between;
+    flex-direction: column;
+    gap: 4px;
+}
+.commit-row-group:first-child {
+    border-start-start-radius: 16px;
+    border-start-end-radius: 16px;
+}
+.commit-row-group:last-child {
+    border-end-start-radius: 16px;
+    border-end-end-radius: 16px;
+}
+.commit-label {
+    display: flex;
     align-items: center;
+    justify-content: center;
     gap: 8px;
-    box-sizing: border-box;
-    width: calc(80 / 16 * var(--font-size) + 32px);
-    height: fit-content;
+    font-family: var(--font-family-code);
     font-size: calc(14 / 16 * var(--font-size));
     font-weight: 500;
-    letter-spacing: 0.1px;
     line-height: calc(20 / 16 * var(--font-size));
-    --icon-opsz: calc(20 / 16px * var(--font-size));
-    padding: 5px 15px;
-    border-radius: 8px;
-    border: 1px solid rgb(var(--md-color-outline-variant));
-    box-shadow: inset 0 0 0 calc(20 / 16 * var(--font-size) / 2 + 6px) transparent;
-    transition: background var(--easing-fast-ex-effect), box-shadow var(--easing-fast-ex-effect);
-}
-.commit-id:has(.icon) {
-    padding-inline-start: 8px;
-}
-a.commit-id:not(.disabled):is(:hover, :focus) {
-    background: rgb(var(--md-color-surface));
-    box-shadow: inset 0 0 0 calc(20 / 16 * var(--font-size) / 2 + 6px) var(--surface-hovered);
-}
-a.commit-id:not(.disabled):active {
-    box-shadow: inset 0 0 0 calc(20 / 16 * var(--font-size) / 2 + 6px) var(--surface-pressed);
-}
-a.commit-id.disabled {
-    color: rgb(var(--md-color-on-surface), .38);
-    border-color: var(--surface-pressed);
-    pointer-events: none;
-}
-.commit-id .icon {
+    --icon-opsz: calc(18 / 16px * var(--font-size));
+    padding: 4px 12px 4px 8px;
+    border-radius: 4px;
     color: rgb(var(--md-color-primary));
+    transition: var(--easing-fast-ex-effect);
+}
+.commit-row-group:first-child .commit-label {
+    border-start-start-radius: 12px;
+}
+.commit-label:is(:hover, :focus) {
+    background: var(--surface-hovered);
+}
+.commit-label:active {
+    background: var(--surface-pressed);
+}
+.commit-label .icon {
+    color: rgb(var(--md-color-primary));
+}
+
+a.committer:hover {
+    text-decoration: underline;
 }
 
 /*

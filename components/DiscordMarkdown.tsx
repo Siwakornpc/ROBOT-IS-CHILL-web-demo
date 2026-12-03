@@ -77,6 +77,7 @@ type DiscordTokenStore = DiscordToken[];
 
 export type DiscordMarkdownProps = {
     children: string;
+    className?: string;
 
     /**
      * Resolve Discord IDs to names.
@@ -2150,6 +2151,7 @@ export function DiscordMarkdown({
     resolveChannel,
     resolveEmojiUrl,
     locale = "en-US",
+    className,
 }: DiscordMarkdownProps) {
     const { tree, tokens } = parseMarkdown(children);
 

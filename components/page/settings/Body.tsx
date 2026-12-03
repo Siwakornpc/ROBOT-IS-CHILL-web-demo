@@ -902,7 +902,7 @@ export default function Body() {
                                     background="rgb(var(--md-color-tertiary))"
                                     size="12rem"
                                 />
-                                <div className="emph z-1 text-[2rem] text-[rgb(var(--md-color-on-tertiary-container))]!">v0.124.9</div>
+                                <div className="emph z-1 text-[2rem] text-[rgb(var(--md-color-on-tertiary-container))]!">v0.124.11</div>
                                 {/* Version */}
                             </Link>
                         </div>
