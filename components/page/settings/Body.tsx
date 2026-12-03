@@ -383,18 +383,6 @@ export default function Body() {
         }
     };
 
-    const [mshape_1_name, set_mshape_1_name] = useState("12-sided_cookie");
-    const [mshape_2_name, set_mshape_2_name] = useState("arrow");
-
-    const handleVersionShapePointerOver = () => {
-        set_mshape_1_name("soft_boom");
-        set_mshape_2_name("pentagon");
-    }
-    const handleVersionShapePointerOut = () => {
-        set_mshape_1_name("12-sided_cookie");
-        set_mshape_2_name("arrow");
-    }
-
     return (
         <main
             className="ascroll-y"
@@ -950,11 +938,7 @@ export default function Body() {
                 <div className="box-hole">
                     <div className="row-group long">
                         <h3 className="text-main-name">Version</h3>
-                        <div
-                            className="flex flex-col gap-[8px]"
-                            onPointerOver={handleVersionShapePointerOver}
-                            onPointerOut={handleVersionShapePointerOut}
-                        >
+                        <div className="mshape-hover flex flex-col gap-[8px]">
                             <Link
                                 href="/settings/logs"
                                 className="stack" style={{
@@ -963,12 +947,13 @@ export default function Body() {
                                 }}
                             >
                                 <MaterialShape
-                                    shape={mshape_1_name}
+                                    shape="12-sided_cookie"
+                                    className="mshape-1"
                                     background="rgb(var(--md-color-tertiary-container))"
                                     size="12rem"
                                 />
                                 <MaterialShape
-                                    shape={mshape_2_name}
+                                    shape="arrow"
                                     outlined
                                     background="rgb(var(--md-color-tertiary))"
                                     size="12rem"

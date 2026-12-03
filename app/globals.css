@@ -3392,6 +3392,7 @@ main.ascroll-y .main-body {
     left: 1rem;
     font-size: 3rem;
     opacity: 0.5;
+    z-index: -1;
 }
 
 .tiling-index-label {
@@ -3980,7 +3981,8 @@ button.section-color-label {
 }
 
 .mshape-hover:hover .stack .mshape-1 {
-    transform: rotate(-22deg) !important;
+    scale: 1.1;
+    animation: mshape-1-spin 6s linear infinite;
 }
 
 .mshape-hover:hover .stack .mshape-2 {
@@ -3990,6 +3992,11 @@ button.section-color-label {
 .mshape-1,
 .mshape-2 {
     transition: var(--easing-default);
+}
+
+@keyframes mshape-1-spin {
+    from { transform: rotate(-22deg); }
+    to { transform: rotate(338deg); }
 }
 
 /*
