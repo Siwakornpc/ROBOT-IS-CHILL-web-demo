@@ -3772,6 +3772,8 @@ a.row-group {
     align-items: center;
     gap: 12px;
     flex-shrink: 0;
+}
+.row-group.long .text-main-name {
     width: 200px;
 }
 .row-group:not(:is(button:is(:hover, :active), a:is(:hover, :active), .section-toggle:is(:hover, :active), .section-toggle:has(.switch:checked))) .text-main-name .icon {
