@@ -472,7 +472,7 @@ export default function Body() {
                             <i className="icon">light_mode</i>
                             <p>Lightness</p>
                         </span>
-                        <div className="btn-group w-max">
+                        <div className="btn-group w-[stretch]">
                             <button
                                 type="button"
                                 className="btn ibtn xsmall plain"
