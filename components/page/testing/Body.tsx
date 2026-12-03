@@ -7,6 +7,7 @@ import MenuSelect, { MenuOption } from "@/components/md3/MenuSelect";
 import { updateVariantStaticHighlight } from "@/components/highlight/metadata-hightlight.js"
 import Slider from "@/components/md3/slider";
 import MaterialShape from "@/components/md3/MaterialShape";
+import LoadingIndicator from "@/components/md3/LoadingIndicator";
 
 const materialShapeNames = [
     "4-leaf_clover",
@@ -348,7 +349,7 @@ export default function Body() {
                                     style={{ width: "100%" }}
                                     trigger={({ getInputProps }) => (
                                         <label className="text-field">
-                                            <span className="text-field-label">test thing idk</span>
+                                            <span className="text-field-label">Shape Name or SVG Path</span>
                                             <textarea
                                                 {...getInputProps({
                                                     value: searchQueryB,
@@ -432,6 +433,8 @@ export default function Body() {
                             </label>
                         </div>
                     </div>
+
+                    <LoadingIndicator contained />
                 </div>
             </div>
         </main>

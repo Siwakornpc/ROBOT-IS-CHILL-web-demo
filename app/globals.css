@@ -1906,6 +1906,63 @@ hr {
 }
 
 /*
+    loading spinner
+*/
+.loading-indicator {
+    position: relative;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    justify-self: center;
+    align-self: center;
+    border-radius: 50%;
+}
+.loading-indicator-clip {
+    position: absolute;
+    inset: -22%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    overflow: clip;
+}
+.loading-indicator-shape {
+    animation: loading-indicator-rotate 5s linear infinite;
+}
+.logs-loading {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    opacity: 1;
+    transform: translateY(0);
+    transition:
+        opacity 220ms var(--easing-em-decelerate),
+        transform 220ms var(--easing-em-decelerate);
+}
+.logs-loading .loading-indicator {
+    transition:
+        opacity 220ms var(--easing-em-decelerate),
+        transform 220ms var(--easing-em-decelerate);
+}
+.logs-loading-exiting {
+    opacity: 0;
+    transform: translateY(-4px);
+}
+.logs-loading-exiting .loading-indicator {
+    opacity: 0;
+    transform: scale(0);
+}
+@media (prefers-reduced-motion: reduce) {
+    .logs-loading,
+    .logs-loading .loading-indicator {
+        transition: none;
+    }
+}
+@keyframes loading-indicator-rotate {
+    from { rotate: 0deg; }
+    to { rotate: 360deg; }
+}
+
+/*
     scrolling
 */
 

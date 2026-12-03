@@ -9,6 +9,7 @@ import { loadUpstream, getOverlays, type Overlay } from "@/data/ric_metadata";
 import { type Palette } from "@/data/palette_colors";
 import { fetchDiscordUser } from "@/components/DiscordUser";
 import { type DiscordUser as DiscordUserData } from "@/lib/discord-client";
+import LoadingIndicator from "@/components/md3/LoadingIndicator";
 
 const BATCH_SIZE = 32;
 const IMAGE_SUCCESS_DELAY = 150;
@@ -767,8 +768,7 @@ export default function SearchResults({
                     ? <div className="before-results">
                         {filteredEntries.length === 0 &&
                             <span className="search-loading" role="status">
-                                <div className="search-loading-spinner icon" aria-hidden="true">progress_activity</div>
-                                <span>Loading</span>
+                                <LoadingIndicator />
                             </span>
                         }
                     </div>

@@ -3,6 +3,7 @@
 
 import { useEffect, useState } from "react";
 import { DiscordMarkdown } from "../../../DiscordMarkdown";
+import LoadingIndicator from "@/components/md3/LoadingIndicator";
 
 type Commit = {
     sha: string;
@@ -215,6 +216,7 @@ function getVersionInfo(version: string): VersionInfo {
 export default function Body() {
     const [groups, setGroups] = useState<VersionGroup[]>([]);
     const [loading, setLoading] = useState(true);
+    const [showLoading, setShowLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
 
     useEffect(() => {
@@ -226,6 +228,15 @@ export default function Body() {
             })
             .finally(() => setLoading(false));
     }, []);
+
+    useEffect(() => {
+        if (loading) return;
+
+        const delay = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 220;
+        const timeoutId = window.setTimeout(() => setShowLoading(false), delay);
+
+        return () => window.clearTimeout(timeoutId);
+    }, [loading]);
 
     return (
         <main className="ascroll-y w-full">
@@ -239,8 +250,14 @@ hr:not(:first-child, :nth-child(2)) {
             <div className="main-body">
                 <h1 className="text-label font-bold">Logs</h1>
 
-                {loading ?
-                    <p>Loading commits...</p>
+                {showLoading ?
+                    <div
+                        className={`logs-loading${loading ? "" : " logs-loading-exiting"}`}
+                        aria-hidden={!loading}
+                    >
+                        <LoadingIndicator />
+                        <p>Loading commits...</p>
+                    </div>
                 : error ?
                     <p className="error">{error}</p>
                 : groups.map((group, index) => (

@@ -1,0 +1,110 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import MaterialShape from "@/components/md3/MaterialShape";
+
+interface LoadingIndicatorProps extends React.HTMLAttributes<HTMLDivElement> {
+    shapes?: string[];
+    size?: number | string;
+    contained?: boolean;
+}
+
+const defaultShapes = ["soft_burst", "9-sided_cookie", "pentagon", "pill", "sunny", "4-sided_cookie", "oval"];
+
+export default function LoadingIndicator({
+    shapes = defaultShapes,
+    size = 48,
+    contained = false,
+}: LoadingIndicatorProps) {
+    const [shapeIndex, setShapeIndex] = useState(0);
+    const shapeAnimationRef = useRef<HTMLDivElement>(null);
+
+    // Handle shape swapping every 800ms
+    useEffect(() => {
+        if (shapes.length < 2) return;
+
+        const intervalId = window.setInterval(() => {
+            setShapeIndex((currentIndex) => (currentIndex + 1) % shapes.length);
+        }, 700);
+
+        return () => window.clearInterval(intervalId);
+    }, [shapes.length]);
+
+    useEffect(() => {
+        const element = shapeAnimationRef.current;
+        if (!element || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+        const totalSteps = 7;
+        const stepAngle = 720 / totalSteps;
+        const keyframes = [];
+
+        for (let i = 0; i < totalSteps; i++) {
+            const startAngle = i * stepAngle;
+            const endAngle = (i + 1) * stepAngle;
+
+            if (i === 0) {
+                keyframes.push({
+                    rotate: `${startAngle}deg`,
+                    scale: 1,
+                    easing: "cubic-bezier(.42, 1.67, .21, .9)",
+                    offset: i / totalSteps,
+                });
+            }
+            keyframes.push({
+                scale: .95,
+                easing: "cubic-bezier(.42, 1.67, .21, .9)",
+                offset: (i + .1) / totalSteps,
+            });
+            keyframes.push({
+                scale: 1.05,
+                offset: (i + .3) / totalSteps,
+            });
+            keyframes.push({
+                scale: 1,
+                offset: (i + .5) / totalSteps,
+            });
+            keyframes.push({
+                rotate: `${endAngle}deg`,
+                easing: i < totalSteps - 1 ? "cubic-bezier(.42, 1.67, .21, .9)" : "linear",
+                offset: (i + 1) / totalSteps,
+            });
+        }
+
+        const animation = element.animate(keyframes, {
+            duration: 4900,
+            iterations: Infinity,
+        });
+
+        return () => animation.cancel();
+    }, []);
+
+    const shape = shapes.length > 0
+        ? shapes[shapeIndex % shapes.length]
+        : defaultShapes[0];
+
+    return (
+        <div
+            className="loading-indicator"
+            style={{
+                width: size,
+                height: size,
+                background: contained ? "rgb(var(--md-color-primary-container))" : "transparent",
+            }}
+        >
+            <div className="loading-indicator-clip">
+                <div className="loading-indicator-shape">
+                    <div ref={shapeAnimationRef}>
+                        <MaterialShape
+                            shape={shape}
+                            size={typeof size === "number"
+                                ? size * 38 / 48
+                                : `calc(${size} * 38 / 48)`
+                            }
+                            background={contained ? "rgb(var(--md-color-on-primary-container))" : "rgb(var(--md-color-primary))"}
+                        />
+                    </div>
+                </div>
+            </div>
+        </div>
+    );
+}
