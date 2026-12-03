@@ -1665,6 +1665,7 @@ hr {
     border-radius: 12px;
     color: rgb(var(--md-color-on-tertiary-container));
     background: rgb(var(--md-color-tertiary-container));
+    scroll-margin-block: 4px;
 }
 .menu-option-wrapper:first-child > .menu-option {
     border-top-left-radius: 12px;

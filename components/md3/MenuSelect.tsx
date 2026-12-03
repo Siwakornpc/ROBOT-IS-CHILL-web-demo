@@ -527,6 +527,18 @@ export default function MenuSelect<T extends string>({
         [options, value]
     );
 
+    useEffect(() => {
+        if (!isOpen) return;
+
+        const frame = requestAnimationFrame(() => {
+            menuRef.current
+                ?.querySelector<HTMLElement>(".menu-option.selected")
+                ?.scrollIntoView({block: "nearest"});
+        });
+
+        return () => cancelAnimationFrame(frame);
+    }, [isOpen, value]);
+
     /* ------------------
         Trigger props
     ------------------ */

@@ -185,6 +185,11 @@ function getVersionInfo(version: string): VersionInfo {
 `- Updated Logs UI
 - Updated the handling on title name when a different font affects the width of the element.`,
         },
+        "v0.124.14": {
+            description:
+`- Added the "Scroll To Selected" in MenuSelect.
+- Changed to Shape morphing in Version; Material Design Shapes.`,
+        },
     };
 
     return info[version] ?? {};

@@ -384,6 +384,18 @@ export default function Body() {
         }
     };
 
+    const [mshape_1_name, set_mshape_1_name] = useState("12-sided_cookie");
+    const [mshape_2_name, set_mshape_2_name] = useState("arrow");
+
+    const handleVersionShapePointerOver = () => {
+        set_mshape_1_name("soft_burst");
+        set_mshape_2_name("clamshell");
+    }
+    const handleVersionShapePointerOut = () => {
+        set_mshape_1_name("12-sided_cookie");
+        set_mshape_2_name("arrow");
+    }
+
     return (
         <main
             className="ascroll-y"
@@ -935,7 +947,11 @@ export default function Body() {
                 <div className="box-hole">
                     <div className="row-group long">
                         <h3 className="text-main-name">Version</h3>
-                        <div className="flex flex-col gap-[8px] mshape-hover">
+                        <div
+                            className="flex flex-col gap-[8px]"
+                            onPointerOver={handleVersionShapePointerOver}
+                            onPointerOut={handleVersionShapePointerOut}
+                        >
                             <Link
                                 href="/settings/logs"
                                 className="stack" style={{
@@ -944,20 +960,19 @@ export default function Body() {
                                 }}
                             >
                                 <MaterialShape
-                                    name="12-sided_cookie"
+                                    name={mshape_1_name}
+                                    morphDuration={200}
                                     background="rgb(var(--md-color-tertiary-container))"
                                     size="12rem"
-                                    className="mshape-1"
                                 />
                                 <MaterialShape
-                                    name="arrow"
+                                    name={mshape_2_name}
                                     outlined
                                     background="rgb(var(--md-color-tertiary))"
                                     size="12rem"
-                                    className="mshape-2"
                                 />
                                 <div className="emph z-1 text-[2rem] text-[rgb(var(--md-color-on-tertiary-container))]! pointer-events-none">
-                                    v0.124.13
+                                    v0.124.14
                                 </div>
                                 {/* Version */}
                             </Link>
