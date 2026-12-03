@@ -1,8 +1,8 @@
 @import "tailwindcss";
 
 :root {
-    --font-family-sans: var(--font-nunito-sans);
-    --font-family-code: var(--font-ibm-plex-mono);
+    --font-family-sans: var(--font-google-sans-flex);
+    --font-family-code: var(--font-cascadia-code);
     --font-size: 16px;
 
     --body: rgb(var(--md-color-surface));

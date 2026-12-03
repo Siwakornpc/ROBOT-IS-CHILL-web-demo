@@ -107,11 +107,11 @@ export default function RootLayout({children}: Readonly<{children: React.ReactNo
             lang="en"
             className={`${[
                 // sans
+                googleSansFlex,
                 nunitoSans,
                 ibmPlexSans,
                 inter,
                 robotoFlex,
-                googleSansFlex,
                 notoSans,
                 geist,
 
@@ -119,9 +119,9 @@ export default function RootLayout({children}: Readonly<{children: React.ReactNo
                 bytesized,
 
                 // mono
+                cascadiaCode,
                 ibmPlexMono,
                 jetBrainsMono,
-                cascadiaCode,
                 sourceCodePro,
                 courierPrime,
                 notoSansMono,
