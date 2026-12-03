@@ -182,48 +182,39 @@ hr:not(:first-child, :nth-child(2)) {
 `}
             </style>
             <div className="main-body">
-                <h2 className="text-label font-bold">Logs</h2>
-                <hr />
+                <h1 className="text-label font-bold">Logs</h1>
 
-                {loading ? (
+                {loading ?
                     <p>Loading commits...</p>
-                ) : error ? (
-                    <p>{error}</p>
-                ) : (
-                    groups.map((group, index) => (
-                        <section key={`${group.version}-${index}`}>
-                            <h3 className="text-label font-bold">
-                                {group.version}
-                            </h3>
-                            <div className="flex flex-col gap-2">
-                                {group.description && (
-                                    <DiscordMarkdown>
-                                        {group.description}
-                                    </DiscordMarkdown>
-                                )}
-                                {group.commits.map((commit) => (
-                                    <div key={commit.sha} className="flex gap-[8px]">
-                                        <a
-                                            href={`https://github.com/Siwakornpc/ROBOT-IS-CHILL-web-demo/commit/${commit.sha}`}
-                                            target="_blank"
-                                            rel="noopener noreferrer"
-                                            className="text-xs text-[rgb(var(--md-color-surface-variant))] hover:underline hover:text-[var(--variant)] w-[106px] min-w-[106px] bg-[rgb(var(--md-color-surface-container-low))] hover:bg-[rgb(var(--md-color-surface-container))] rounded-[8px] flex items-center justify-center"
-                                        >
-                                            Commit {commit.sha.slice(0, 7)}
-                                        </a>
-                                        <span className="text-[var(--variant)] text-sm">
-                                            {commit.message
-                                                .split("\n")
-                                                .map((line) => `${line}`)
-                                                .join("\n")
-                                            }
-                                        </span>
-                                    </div>
-                                ))}
-                            </div>
-                            <hr />
-                        </section>
-                    ))
+                : error ?
+                    <p className="error">{error}</p>
+                : groups.map((group, index) =>
+                    <section key={`${group.version}-${index}`}>
+                        <h3 className="text-label font-bold">{group.version}</h3>
+                        <div className="flex flex-col gap-2">
+                            {group.description && <DiscordMarkdown>{group.description}</DiscordMarkdown>}
+                            {group.commits.map((commit) =>
+                                <div key={commit.sha} className="flex gap-[8px]">
+                                    <a
+                                        href={`https://github.com/Siwakornpc/ROBOT-IS-CHILL-web-demo/commit/${commit.sha}`}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        className="commit-id"
+                                    >
+                                        <i className="icon">commit</i><span>{commit.sha.slice(0, 7)}</span>
+                                    </a>
+                                    <span style={{ color: `rgb(var(--variant))`, padding: `calc(-4 / 32 * var(--font-size) + 6px)` }}>
+                                        {commit.message
+                                            .split("\n")
+                                            .map((line) => `${line}`)
+                                            .join("\n")
+                                        }
+                                    </span>
+                                </div>
+                            )}
+                        </div>
+                        <hr />
+                    </section>
                 )}
             </div>
         </main>

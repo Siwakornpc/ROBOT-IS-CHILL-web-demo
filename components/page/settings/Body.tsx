@@ -506,8 +506,6 @@ export default function Body() {
                     onClick={handleDefaultTheme}
                 ><i className="icon">settings_backup_restore</i>Reset
                 </button>
-                
-                <hr />
 
                 {
                     // Fonts Section
@@ -619,8 +617,6 @@ export default function Body() {
                     onClick={handleDefaultFont}
                 ><i className="icon">settings_backup_restore</i>Reset
                 </button>
-
-                <hr />
 
                 <h4 className="text-label font-bold">Code Editor</h4>
 
@@ -815,7 +811,7 @@ export default function Body() {
 
                                     <button
                                         type="button"
-                                        className={`btn ibtn small plain ${isSyntaxHighlightDefault(key) ? "disabled" : ""}`}
+                                        className={`btn ibtn small secondary-container ${isSyntaxHighlightDefault(key) ? "disabled" : ""}`}
                                         aria-label={`Reset ${label} color`}
                                         title={`Reset ${label}`}
                                         disabled={isSyntaxHighlightDefault(key)}
@@ -830,7 +826,10 @@ export default function Body() {
 
                 <div className="box-hole">
                     <div className="row-group long">
-                        <p className="text-main-name">Code Preview</p>
+                        <span className="text-main-name">
+                            <i className="icon">visibility</i>
+                            <p>Code Preview</p>
+                        </span>
                         <div className="flex flex-col gap-[8px]">
                             <EditorScreen className="h-fit"
                                 defaultCode={`[store/x/0][unescape/[repeat/10/\\[store\\/x\\/\\[add\\/\\[load\\/x\\]\\/1\\]\\]\\[load\\/x\\]/ ]]
@@ -885,10 +884,13 @@ export default function Body() {
                     <div className="row-group long">
                         <h3 className="text-main-name">Version</h3>
                         <div className="flex flex-col gap-[8px]">
-                            <div className="stack" style={{
-                                alignItems: "center",
-                                justifyItems: "center",
-                            }}>
+                            <Link
+                                href="/settings/logs"
+                                className="stack" style={{
+                                    alignItems: "center",
+                                    justifyItems: "center",
+                                }}
+                            >
                                 <MaterialShape
                                     name="12-sided_cookie"
                                     background="rgb(var(--md-color-tertiary-container))"
@@ -900,20 +902,8 @@ export default function Body() {
                                     background="rgb(var(--md-color-tertiary))"
                                     size="12rem"
                                 />
-                                <div style={{
-                                    fontWeight: 600,
-                                    fontSize: "2rem",
-                                    color: "rgb(var(--md-color-on-tertiary-container))",
-                                    zIndex: 1,
-                                }}>v0.124.8</div>
+                                <div className="emph z-1 text-[2rem] text-[rgb(var(--md-color-on-tertiary-container))]!">v0.124.9</div>
                                 {/* Version */}
-                            </div>
-                            <Link
-                                href="/settings/logs"
-                                className="btn medium secondary-container w-100% justify-stretch!"
-                                style={{ width: "stretch" }}
-                            >
-                                <i className="icon">history</i><span className="w-full text-center">Logs</span>
                             </Link>
                         </div>
                     </div>
