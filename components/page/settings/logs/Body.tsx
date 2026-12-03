@@ -274,17 +274,19 @@ hr:not(:first-child, :nth-child(2)) {
                                         </div>
 
                                         <div className="flex flex-col min-w-0 flex-1">
-                                            <span className="text-[var(--variant)] text-sm ml-[1rem]">
+                                            <span className="text-[var(--variant)] ml-[1rem]">
                                                 {commit.message}
                                             </span>
 
-                                            <span className="text-[rgb(var(--md-color-primary))] text-sm ml-[1rem]">
-                                                {commit.description && (
-                                                    <DiscordMarkdown>
-                                                        {commit.description}
-                                                    </DiscordMarkdown>
-                                                )}
-                                            </span>
+                                            {commit.description && (<>
+                                                <hr className="mt-[8px] mb-[8px]" />
+                                                <span className="text-[rgb(var(--md-color-primary))] text-sm ml-[1rem]">
+                                                    
+                                                        <DiscordMarkdown>
+                                                            {commit.description}
+                                                        </DiscordMarkdown>
+                                                </span>
+                                            </>)}
                                         </div>
                                     </div>
                                 ))}
