@@ -71,9 +71,13 @@ function resolveUnknownVersions(
     let previousVersion = "Unknown";
 
     const resolved = chronological.map((commit) => {
-        const version = commit.version === "Unknown"
-            ? previousVersion
-            : commit.version;
+        let version = commit.version;
+
+        if (version === "Unknown") {
+            version = previousVersion;
+        } else if (isOnePatchVersionBehind(version, previousVersion)) {
+            version = previousVersion;
+        }
 
         previousVersion = version;
 
@@ -84,6 +88,19 @@ function resolveUnknownVersions(
     });
 
     return resolved.reverse();
+}
+
+function isOnePatchVersionBehind(version: string, previousVersion: string): boolean {
+    const currentMatch = version.match(/^v(\d+)\.(\d+)\.(\d+)$/);
+    const previousMatch = previousVersion.match(/^v(\d+)\.(\d+)\.(\d+)$/);
+
+    return Boolean(
+        currentMatch &&
+        previousMatch &&
+        currentMatch[1] === previousMatch[1] &&
+        currentMatch[2] === previousMatch[2] &&
+        Number(currentMatch[3]) + 1 === Number(previousMatch[3])
+    );
 }
 
 async function fetchAllCommits(): Promise<Commit[]> {
