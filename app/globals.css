@@ -3776,8 +3776,10 @@ a.row-group {
 .row-group.long .text-main-name {
     width: 200px;
 }
-.row-group:not(:is(button:is(:hover, :active), a:is(:hover, :active), .section-toggle:is(:hover, :active), .section-toggle:has(.switch:checked))) .text-main-name .icon {
+.text-main-name .icon {
     --icon-opsz: calc(24 / 16px * var(--font-size));
+}
+.row-group:not(:is(button:is(:hover, :active), a:is(:hover, :active), .section-toggle:is(:hover, :active), .section-toggle:has(.switch:checked))) .text-main-name .icon {
     color: rgb(var(--md-color-primary));
 }
 .text-label:has(+ .box-hole) {
