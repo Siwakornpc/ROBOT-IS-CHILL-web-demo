@@ -882,8 +882,8 @@ export default function Body() {
                             <i className="icon">visibility</i>
                             <p>Code Preview</p>
                         </span>
-                        <div className="flex flex-col gap-[8px]">
-                            <EditorScreen className="h-fit"
+                        <div className="flex flex-col gap-[8px] w-full">
+                            <EditorScreen className="min-h-[24em]! max-h-[24em]!"
                                 defaultCode={`[store/x/0][unescape/[repeat/10/\\[store\\/x\\/\\[add\\/\\[load\\/x\\]\\/1\\]\\]\\[load\\/x\\]/ ]]
 
 [store/x/0][/
