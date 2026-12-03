@@ -387,8 +387,8 @@ export default function Body() {
     const [mshape_2_name, set_mshape_2_name] = useState("arrow");
 
     const handleVersionShapePointerOver = () => {
-        set_mshape_1_name("soft_burst");
-        set_mshape_2_name("clamshell");
+        set_mshape_1_name("soft_boom");
+        set_mshape_2_name("pentagon");
     }
     const handleVersionShapePointerOut = () => {
         set_mshape_1_name("12-sided_cookie");
@@ -960,7 +960,6 @@ export default function Body() {
                             >
                                 <MaterialShape
                                     shape={mshape_1_name}
-                                    morphDuration={200}
                                     background="rgb(var(--md-color-tertiary-container))"
                                     size="12rem"
                                 />
