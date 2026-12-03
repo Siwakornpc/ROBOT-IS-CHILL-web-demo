@@ -8,7 +8,16 @@ type Commit = {
     sha: string;
     commit: {
         message: string;
+        author: {
+            name: string;
+        } | null;
     };
+    author: {
+        login: string;
+        avatar_url: string;
+        html_url: string;
+    } | null;
+    html_url: string;
 };
 
 type CommitWithVersion = Commit & {
@@ -19,7 +28,14 @@ type VersionGroup = {
     version: string;
     commits: {
         message: string;
+        description?: string;
         sha: string;
+        url: string;
+        author: {
+            name: string;
+            avatar: string | null;
+            url: string | null;
+        };
     }[];
     description?: string;
 };
@@ -42,33 +58,32 @@ async function getVersion(sha: string): Promise<string> {
     }
 
     const source = await res.text();
-    const match =
-        source.match(/>(v\d+\.\d+\.\d+)<\/div>\s*\{\s*\/\*\s*Version\s*\*\/\s*\}/)
-        ?? source.match(/Version:\s*v?(\d+\.\d+\.\d+)/);
+    const match = source.match(/(?:Version\s*:?\s*|v)([\d\.]+(?:[\w_]+)?)/)
 
-    return match
-        ? `v${match[1].replace(/^v/, "")}`
-        : "Unknown";
+    return match ? `v${match[1]}` : "Unknown";
 }
 
 function resolveUnknownVersions(
     commits: CommitWithVersion[]
 ): CommitWithVersion[] {
-    // oldest -> newest
     const chronological = [...commits].reverse();
 
     let previousVersion = "Unknown";
 
-    for (const commit of chronological) {
-        if (commit.version === "Unknown") {
-            commit.version = previousVersion;
-        } else {
-            previousVersion = commit.version;
-        }
-    }
+    const resolved = chronological.map((commit) => {
+        const version = commit.version === "Unknown"
+            ? previousVersion
+            : commit.version;
 
-    // newest -> oldest
-    return chronological.reverse();
+        previousVersion = version;
+
+        return {
+            ...commit,
+            version,
+        };
+    });
+
+    return resolved.reverse();
 }
 
 async function fetchAllCommits(): Promise<Commit[]> {
@@ -100,16 +115,6 @@ async function fetchAllCommits(): Promise<Commit[]> {
     return allCommits;
 }
 
-function getVersionInfo(version: string): VersionInfo {
-    const info: Record<string, VersionInfo> = {
-        "v0.124.8": {
-            description: "Added Logs.",
-        },
-    };
-
-    return info[version] ?? {};
-}
-
 async function fetchVersionGroups() {
     const commits = await fetchAllCommits();
 
@@ -135,10 +140,18 @@ async function fetchVersionGroups() {
 
     for (const commit of resolvedCommits) {
         const lastGroup = groups[groups.length - 1];
+        const [message, ...description] = commit.commit.message.split("\n");
 
         const commitInfo = {
-            message: commit.commit.message,
+            message,
+            description: description.join("\n").trim() || undefined,
             sha: commit.sha,
+            url: commit.html_url,
+            author: {
+                name: commit.author?.login ?? commit.commit.author?.name ?? "Unknown",
+                avatar: commit.author?.avatar_url ?? null,
+                url: commit.author?.html_url ?? null,
+            },
         };
 
         if (lastGroup && lastGroup.version === commit.version) {
@@ -155,6 +168,26 @@ async function fetchVersionGroups() {
     }
 
     return groups;
+}
+
+/*
+    Moved this to the bottom before the default export:
+    VERSION DESCRIPTION(S):
+*/
+
+function getVersionInfo(version: string): VersionInfo {
+    const info: Record<string, VersionInfo> = {
+        "v0.124.8": {
+            description: "Added Logs.",
+        },
+        "v0.124.10": {
+            description:
+`- Updated Logs UI
+- Updated the handling on title name when a different font affects the width of the element.`,
+        },
+    };
+
+    return info[version] ?? {};
 }
 
 export default function Body() {
@@ -195,29 +228,64 @@ hr:not(:first-child, :nth-child(2)) {
                             <h3 className="text-label font-bold">
                                 {group.version}
                             </h3>
-                            <div className="flex flex-col gap-2">
-                                {group.description && (
+                            {group.description && (
+                                <div className="p-[8px]">
                                     <DiscordMarkdown>
                                         {group.description}
                                     </DiscordMarkdown>
-                                )}
+                                </div>
+                            )}
+                            <div className="flex flex-col gap-[4px]">
                                 {group.commits.map((commit) => (
-                                    <div key={commit.sha} className="flex gap-[8px]">
-                                        <a
-                                            href={`https://github.com/Siwakornpc/ROBOT-IS-CHILL-web-demo/commit/${commit.sha}`}
-                                            target="_blank"
-                                            rel="noopener noreferrer"
-                                            className="text-xs text-[rgb(var(--md-color-surface-variant))] hover:underline hover:text-[var(--variant)] w-[106px] min-w-[106px] bg-[rgb(var(--md-color-surface-container-low))] hover:bg-[rgb(var(--md-color-surface-container))] rounded-[8px] flex items-center justify-center"
-                                        >
-                                            Commit {commit.sha.slice(0, 7)}
-                                        </a>
-                                        <span className="text-[var(--variant)] text-sm">
-                                            {commit.message
-                                                .split("\n")
-                                                .map((line) => `${line}`)
-                                                .join("\n")
-                                            }
-                                        </span>
+                                    <div key={commit.sha} className="commit-row-group">
+                                        <div className="flex gap-[8px] items-center">
+                                            <a
+                                                href={commit.url}
+                                                target="_blank"
+                                                rel="noopener noreferrer"
+                                                className="commit-label"
+                                            >
+                                                Commit {commit.sha.slice(0, 7)}
+                                            </a>
+                                        
+                                            <div className="flex items-center gap-1.5">
+                                                {commit.author.avatar && (
+                                                    <img
+                                                        src={commit.author.avatar}
+                                                        alt=""
+                                                        className="w-4 h-4 rounded-full"
+                                                    />
+                                                )}
+                                                {commit.author.url ? (
+                                                    <a
+                                                        href={commit.author.url}
+                                                        target="_blank"
+                                                        rel="noopener noreferrer"
+                                                        className="commit-committer"
+                                                    >
+                                                        {commit.author.name}
+                                                    </a>
+                                                ) : (
+                                                    <span className="commit-committer">
+                                                        {commit.author.name}
+                                                    </span>
+                                                )}
+                                            </div>
+                                        </div>
+
+                                        <div className="flex flex-col min-w-0 flex-1">
+                                            <span className="text-[var(--variant)] text-sm ml-[1rem]">
+                                                {commit.message}
+                                            </span>
+
+                                            <span className="text-[rgb(var(--md-color-primary))] text-sm ml-[1rem]">
+                                                {commit.description && (
+                                                    <DiscordMarkdown>
+                                                        {commit.description}
+                                                    </DiscordMarkdown>
+                                                )}
+                                            </span>
+                                        </div>
                                     </div>
                                 ))}
                             </div>

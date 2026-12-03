@@ -434,7 +434,7 @@ s {
 	border: 4px solid transparent;
 	background-clip: content-box !important;
 }
-::-webkit-scrollbar-thumb:hover {
+::-webkit-scrollbar-thumb:is(:hover, :active) {
 	background: rgb(var(--md-color-on-surface));
 }
 ::-webkit-scrollbar-corner {
@@ -4135,4 +4135,53 @@ button.section-color-label {
     .row-group.long .colors-stack {
         margin-right: 32px;
     }
+}
+
+/*
+    logs things
+*/
+
+.commit-row-group {
+    padding: 8px;
+    background: rgb(var(--md-color-surface-container-low));
+    border-radius: 4px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+.commit-row-group:first-child {
+    border-start-start-radius: 24px;
+    border-start-end-radius: 24px;
+}
+.commit-row-group:last-child {
+    border-end-start-radius: 24px;
+    border-end-end-radius: 24px;
+}
+.commit-label {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 4px 8px;
+    border-radius: 4px;
+    background: rgb(var(--md-color-surface-container-high));
+    color: rgb(var(--md-color-primary), .6);
+    font-size: .75rem;
+    font-family: var(--font-family-code);
+    transition: 0.2s ease;
+}
+.commit-row-group:first-child .commit-label {
+    border-start-start-radius: 16px;
+}
+.commit-label:hover {
+    background: rgb(var(--md-color-surface-container-highest));
+    color: rgb(var(--md-color-primary));
+}
+
+.commit-committer {
+    font-size: .75rem;
+    opacity: 0.6;
+}
+a.commit-committer:hover {
+    opacity: 1;
+    text-decoration: underline;
 }

@@ -1,8 +1,9 @@
+
 "use client";
 
 import Link from "next/link";
 import { useMenu } from "./md3/MenuContext";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { buildSearchUrlHash, readSearchUrlState } from "@/components/url_state/searchUrlState";
 
 function navigateWithCode(
@@ -30,49 +31,98 @@ function navigateWithCode(
 export function Header() {
     const { toggleMenu, toggleRightMenu } = useMenu();
     const titleRef = useRef<HTMLDivElement>(null);
+    const gtnRef = useRef<HTMLDivElement>(null);
+
+    const [isFirstNameShortened, setIsFirstNameShortened] = useState(false);
+    const [isSecondNameShortened, setIsSecondNameShortened] = useState(false);
 
     useEffect(() => {
         const title_element = titleRef.current;
-        if (!title_element) return;
+        const gtn_element = gtnRef.current;
+
+        if (!title_element || !gtn_element) return;
+
+        const about_element = gtn_element.parentElement
+            ?.parentElement
+            ?.querySelector(".header-link");
+
+        if (!about_element) return;
+
+        const measureWidth = (first: string, second: string) => {
+            const clone = title_element.cloneNode(true) as HTMLDivElement;
+            const n1 = clone.querySelector("#name-1");
+            const n2 = clone.querySelector("#name-2");
+
+            const padding_side = 20;
+
+            if (!n1 || !n2) return 0;
+
+            n1.textContent = first;
+            n2.textContent = second;
+
+            Object.assign(clone.style, {
+                position: "absolute",
+                width: "max-content",
+                whiteSpace: "nowrap",
+                visibility: "hidden",
+                pointerEvents: "none"
+            });
+
+            title_element.parentElement?.appendChild(clone);
+
+            const width = clone.getBoundingClientRect().width;
+            clone.remove();
+
+            return width + padding_side;
+        };
 
         const handleResize = () => {
-            const n1 = title_element.querySelector("#name-1");
-            const n2 = title_element.querySelector("#name-2");
+            const available = about_element.getBoundingClientRect().left
+                - title_element.getBoundingClientRect().left;
 
-            const n1_r = n1?.getBoundingClientRect();
-            const n2_r = n2?.getBoundingClientRect();
+            const fullWidth = measureWidth("ROBOT IS CHILL", "web demo");
+            const firstShortWidth = measureWidth("RIC", "web demo");
+            const bothShortWidth = measureWidth("RIC", "wd");
 
-            if (!n1_r || !n2_r) return;
+            const shortenFirst = fullWidth >= available;
+            const shortenSecond = firstShortWidth >= available;
 
-            const total_width = n1_r.width + n2_r.width;
-            console.log("test");
-
-            if (n1) n1.textContent = (window.innerWidth < 600) ? "RIC" : "ROBOT IS CHILL";
-            if (n2) n2.textContent = (window.innerWidth < 440) ? "wd" : "web demo";
+            setIsFirstNameShortened(shortenFirst);
+            setIsSecondNameShortened(shortenSecond);
         };
+
+        const observer = new ResizeObserver(handleResize);
+
+        observer.observe(gtn_element);
+        observer.observe(about_element);
+
         handleResize();
-        window.addEventListener("resize", handleResize);
 
-        return () => {
-            window.removeEventListener("resize", handleResize);
-        };
+        return () => observer.disconnect();
     }, []);
+
 
     return (
         <div className="header w-full">
-            <div className="flex gap-[8px] items-center">
-                <button className="header-btn left" onClick={toggleMenu} aria-label="Open left menu">
-                    <span className="icon">menu</span>
-                </button>
+            <div ref={gtnRef} className="group-title-name w-full">
+                <div className="flex gap-[8px] items-center">
+                    <button className="header-btn left" onClick={toggleMenu} aria-label="Open left menu">
+                        <span className="icon">menu</span>
+                    </button>
 
-                <Link href="/" className="title-name">
-                    <div ref={titleRef}>
-                        <span id="name-1">ROBOT IS CHILL</span>&nbsp;<span id="name-2">web demo</span>
-                    </div>
-                </Link>
+                    <Link href="/" className="title-name">
+                        <div ref={titleRef}>
+                            <span id="name-1">
+                                {isFirstNameShortened ? "RIC" : "ROBOT IS CHILL"}
+                            </span>&nbsp;<span id="name-2">
+                                {isSecondNameShortened ? "wd" : "web demo"}
+                            </span>
+                        </div>
+                    </Link>
+                </div>
+
+                <div className="spacer" />
             </div>
-
-            <div className="spacer" />
 
             <Link
                 href="../about"
