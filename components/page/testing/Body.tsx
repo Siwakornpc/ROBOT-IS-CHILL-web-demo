@@ -159,7 +159,7 @@ export default function Body() {
     const [sliderValue, setSliderValue] = useState(5);
     const [sliderValue2, setSliderValue2] = useState(5);
     const [sliderValue3, setSliderValue3] = useState(0);
-    const [sliderValue4, setSliderValue4] = useState(-5);
+    const [sliderValue4, setSliderValue4] = useState(5);
     const [shape, setShape] = useState("circle");
     const [morphDuration, setMorphDuration] = useState(400);
     const [morphEasing, setMorphEasing] = useState("cubic-bezier(.5, -.02, 0, 1)");
@@ -285,8 +285,8 @@ export default function Body() {
                         />
                         <Slider
                             value={sliderValue3}
-                            min={-1}
-                            max={1}
+                            min={-10}
+                            max={-1}
                             onChange={(value) => {
                                 setSliderValue3(value);
                                 console.log("Slider Value:", value);
@@ -295,13 +295,14 @@ export default function Body() {
                         />
                         <Slider
                             value={sliderValue4}
-                            min={-10}
-                            max={-1}
+                            min={1}
+                            max={10}
                             onChange={(value) => {
                                 setSliderValue4(value);
                                 console.log("Slider Value:", value);
                             }}
-                            size="xlarge"
+                            size="large"
+                            icon="volume_up"
                         />
                     </div>
 

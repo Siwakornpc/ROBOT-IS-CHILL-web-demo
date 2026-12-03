@@ -495,6 +495,7 @@ export default function Body() {
                                 min={-30}
                                 max={30}
                                 step={1}
+                                size="small"
                                 onChange={(value) => updateTheme({brightness: value})}
                             />
                             <button
@@ -573,6 +574,7 @@ export default function Body() {
                                 min={12}
                                 max={28}
                                 step={1}
+                                size="small"
                                 onChange={(value) => updateFont({ sansSize: value })}
                             />
                             <button
@@ -616,6 +618,7 @@ export default function Body() {
                                 min={12}
                                 max={28}
                                 step={1}
+                                size="small"
                                 onChange={(value) => updateFont({ codeSize: value })}
                             />
                             <button
@@ -775,6 +778,7 @@ export default function Body() {
                                 max={8}
                                 step={1}
                                 showTicks
+                                size="small"
                                 onChange={(value) => updateEditorSettings({ tabSize: value })}
                             />
                             <button

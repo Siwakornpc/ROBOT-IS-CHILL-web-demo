@@ -45,6 +45,7 @@ interface SliderProps {
     style?: CSSProperties;
     thumbLabel?: any;
     precision?: PrecisionFormat;
+    icon?: React.ReactNode;
 }
 
 export default function Slider({
@@ -59,6 +60,7 @@ export default function Slider({
     style,
     precision = "<2d",
     thumbLabel = formatPrecision(value, precision),
+    icon,
 }: SliderProps) {
     const containerRef = useRef<HTMLDivElement>(null);
     const dragRef = useRef(false);
@@ -220,6 +222,11 @@ export default function Slider({
         }
     };
 
+    const startFillStart = trackSegments.find((segment) => segment.key === "start-fill")?.start ?? 0;
+    const startFillEnd = trackSegments.find((segment) => segment.key === "start-fill")?.end ?? 0;
+    const endFillStart = trackSegments.find((segment) => segment.key === "end-fill")?.start ?? 0;
+    const endFillEnd = trackSegments.find((segment) => segment.key === "end-fill")?.end ?? 0;
+
     return (
         <div
             ref={containerRef}
@@ -242,7 +249,17 @@ export default function Slider({
                     key={key}
                     className={segmentClassName}
                     style={trackSegmentStyle(start, end)}
-                />
+                >{["medium", "large", "xlarge"].includes(size) && (
+                    zeroAtStart
+                        ? (Math.abs(startFillEnd - startFillStart) > (size === "medium" ? 34 : size === "large" ? 36 : 48) ? key === "start-fill" : key === "end")
+                        : zeroAtEnd
+                        ? (Math.abs(endFillEnd - endFillStart) > (size === "medium" ? 34 : size === "large" ? 36 : 48) ? key === "end-fill" : key === "start")
+                        : key === "start-fill" || key === "end-fill"
+                    )
+                    ? typeof icon === "string"
+                        ? <i className={`icon ${zeroAtEnd && "inset-e-0"}`}>{icon}</i>
+                        : icon
+                    : null}</div>
             ))}
             <div
                 className="slider-handle primary"
@@ -269,7 +286,7 @@ export default function Slider({
                         key={tickVal}
                         style={{
                             position: "absolute",
-                            insetInlineStart: `calc(6px + ${tickRatio} * (100% - 12px))`,
+                            insetInlineStart: `calc(${tickRatio} * (100% - 12px))`,
                             zIndex: 2,
                             pointerEvents: "none",
                         }}
