@@ -131,16 +131,12 @@ function findOptionWithAncestors(
 export default function Body() {
     const [textFieldSelected, setTextFieldSelected] = useState("option1");
     const [recurSelected, setRecurSelected] = useState("new_file");
-    const [searchQuery, setSearchQuery] = useState("");
+    const [searchQueryA, setSearchQueryA] = useState("");
+    const [searchQueryB, setSearchQueryB] = useState("");
 
     // Look up the active option label based on current selection
     const activeSelection = findOptionWithAncestors(sampleOptions, recurSelected);
     const activeLabel = activeSelection?.option.label ?? recurSelected;
-
-    // Filter using searchQuery instead of selected value
-    const filteredOptions = options.filter((option) =>
-        option.label.toLowerCase().includes(searchQuery.toLowerCase())
-    );
 
     const handleSelect = (newValue: string) => {
         setRecurSelected(newValue);
@@ -164,7 +160,7 @@ export default function Body() {
     const [sliderValue2, setSliderValue2] = useState(5);
     const [sliderValue3, setSliderValue3] = useState(0);
     const [sliderValue4, setSliderValue4] = useState(-5);
-    const [shapeName, setShapeName] = useState("circle");
+    const [shape, setShape] = useState("circle");
     const [morphDuration, setMorphDuration] = useState(400);
     const [morphEasing, setMorphEasing] = useState("cubic-bezier(.5, -.02, 0, 1)");
     const [outlined, setOutlined] = useState(false);
@@ -180,7 +176,7 @@ export default function Body() {
         if (!autoPlay) return;
 
         const interval = window.setInterval(() => {
-            setShapeName((currentName) => {
+            setShape((currentName) => {
                 const currentIndex = materialShapeNames.indexOf(currentName);
                 return materialShapeNames[(currentIndex + 1) % materialShapeNames.length];
             });
@@ -190,15 +186,20 @@ export default function Body() {
     }, [autoPlay, morphDuration]);
 
     const stepShape = (step: number) => {
-        setShapeName((currentName) => {
+        setShape((currentName) => {
             const currentIndex = materialShapeNames.indexOf(currentName);
+            if (currentIndex === -1) {
+                return materialShapeNames[step > 0 ? 0 : materialShapeNames.length - 1];
+            }
             return materialShapeNames[
                 (currentIndex + step + materialShapeNames.length) % materialShapeNames.length
             ];
         });
     };
 
-    const shapeLabel = shapeName.replace(/_/g, " ");
+    const shapeLabel = /^[Mm](?:\s|[+\-.0-9])/.test(shape.trim())
+        ? "Custom SVG path"
+        : shape.replace(/_/g, " ");
 
     return (
         <main className="ascroll-y" style={{ width: "stretch" }}>
@@ -208,12 +209,16 @@ export default function Body() {
                 <EditorScreen />
                 <MenuSelect
                     value={textFieldSelected}
-                    options={filteredOptions}
+                    options={options.filter((option) =>
+                        option.label
+                        .toLowerCase()
+                        .includes(searchQueryA.toLowerCase())
+                    )}
                     placement="bottom-start"
                     onChange={(newValue) => {
                         setTextFieldSelected(newValue);
                         const matched = options.find((opt) => opt.value === newValue);
-                        if (matched) setSearchQuery(matched.label);
+                        if (matched) setSearchQueryA(matched.label);
                     }}
                     trigger={({ getInputProps }) => (
                         <label className="text-field">
@@ -221,12 +226,12 @@ export default function Body() {
                             <input
                                 {...getInputProps({
                                     type: "text",
-                                    value: searchQuery,
+                                    value: searchQueryA,
                                     placeholder: " ",
                                     required: true,
                                     autoComplete: "off",
                                     onChange: (e: React.ChangeEvent<HTMLInputElement>) => {
-                                        setSearchQuery(e.target.value);
+                                        setSearchQueryA (e.target.value);
                                     },
                                 })}
                             />
@@ -310,7 +315,7 @@ export default function Body() {
                             background: "var(--md-color-surface-container)",
                         }}>
                             <MaterialShape
-                                name={shapeName}
+                                shape={shape}
                                 morphDuration={morphDuration}
                                 morphEasing={morphEasing}
                                 outlined={outlined}
@@ -326,11 +331,37 @@ export default function Body() {
                                 <p className="text-label text-main-name">Shape</p>
                                 <MenuSelect
                                     id="material-shape-morph-select"
-                                    title="Shape"
-                                    value={shapeName}
-                                    options={materialShapeOptions}
-                                    onChange={setShapeName}
+                                    value={shape}
+                                    options={materialShapeOptions.filter((option) =>
+                                        option.label
+                                        .toLowerCase()
+                                        .includes(searchQueryB.toLowerCase())
+                                    )}
+                                    onChange={(value) => {
+                                        setShape(value);
+                                        const selectedOption = materialShapeOptions.find(
+                                            (option) => option.value === value
+                                        );
+                                        setSearchQueryB(selectedOption?.label ?? value);
+                                    }}
                                     style={{ width: "100%" }}
+                                    trigger={({ getInputProps }) => (
+                                        <label className="text-field">
+                                            <span className="text-field-label">test thing idk</span>
+                                            <textarea
+                                                {...getInputProps({
+                                                    value: searchQueryB,
+                                                    placeholder: " ",
+                                                    required: true,
+                                                    autoComplete: "off",
+                                                    spellCheck: false,
+                                                    onChange: (e: React.ChangeEvent<HTMLTextAreaElement>) => {
+                                                        setSearchQueryB(e.target.value);
+                                                    },
+                                                })}
+                                            />
+                                        </label>
+                                    )}
                                 />
                             </div>
 
@@ -343,6 +374,7 @@ export default function Body() {
                                     <i className="icon">skip_previous</i>
                                 </button>
                                 <label
+                                    data-auto-size-transition="width"
                                     className={`btn medium primary`}
                                     onClick={() => setAutoPlay((playing) => !playing)}
                                     aria-pressed={autoPlay}

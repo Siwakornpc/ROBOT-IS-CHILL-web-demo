@@ -3,7 +3,7 @@
 import React, { useEffect, useId, useRef, useState } from "react";
 
 interface MaterialShapeProps extends React.HTMLAttributes<HTMLDivElement> {
-    name: string;
+    shape: string;
     outlined?: boolean;
     background?: string; // accepts any valid css background: color, currentColor, gradient, or url()
     strokeWidth?: number;
@@ -40,6 +40,7 @@ interface ActiveTransition {
 const MORPH_SEGMENT_COUNT = 192;
 const SVG_PATH_TOKEN = /[a-zA-Z]|[-+]?(?:(?:\d+\.?\d*)|(?:\.\d+))(?:[eE][-+]?\d+)?/g;
 const SVG_NAMESPACE = "http://www.w3.org/2000/svg";
+const CUSTOM_PATH_VIEW_BOX = "0 0 380 380";
 const shapeCache = new Map<string, ParsedSvg>();
 const shapeRequests = new Map<string, Promise<ParsedSvg>>();
 const EASING_PRESETS: Record<string, [number, number, number, number]> = {
@@ -56,6 +57,14 @@ function getShapeUrl(name: string) {
 
 function getShapeMaskUrl(name: string) {
     return `url("${getShapeUrl(name)}")`;
+}
+
+function isCustomPath(shape: string) {
+    return /^[Mm](?:\s|[+\-.0-9])/.test(shape.trim());
+}
+
+function getCustomPath(shape: string): ParsedSvg {
+    return { viewBox: CUSTOM_PATH_VIEW_BOX, paths: [shape.trim()] };
 }
 
 function loadShape(name: string): Promise<ParsedSvg> {
@@ -97,6 +106,18 @@ function loadShape(name: string): Promise<ParsedSvg> {
     return request;
 }
 
+function loadShapeInput(shape: string): Promise<ParsedSvg> {
+    return isCustomPath(shape) ? Promise.resolve(getCustomPath(shape)) : loadShape(shape);
+}
+
+function getShapeMask(shape: string, outlined: boolean, strokeWidth: number) {
+    if (isCustomPath(shape)) {
+        const customShape = getCustomPath(shape);
+        return createMaskImage(customShape.viewBox, customShape.paths, outlined, strokeWidth);
+    }
+    return outlined ? "none" : getShapeMaskUrl(shape);
+}
+
 function createMaskImage(
     viewBox: string,
     paths: string[],
@@ -105,7 +126,7 @@ function createMaskImage(
 ) {
     const pathTags = paths
         .map((path) => `<path
-            d="${path}"
+            d="${escapeXmlAttribute(path)}"
             fill="${outlined ? "none" : "white"}"
             stroke="${outlined ? "white" : "none"}"
             stroke-width="${outlined ? `${strokeWidth}px` : 0}"
@@ -113,8 +134,16 @@ function createMaskImage(
             stroke-linejoin="round"
         />`)
         .join("");
-    const svg = `<svg xmlns="${SVG_NAMESPACE}" viewBox="${viewBox}">${pathTags}</svg>`;
+    const svg = `<svg xmlns="${SVG_NAMESPACE}" viewBox="${escapeXmlAttribute(viewBox)}">${pathTags}</svg>`;
     return `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
+}
+
+function escapeXmlAttribute(value: string) {
+    return value
+        .replace(/&/g, "&amp;")
+        .replace(/"/g, "&quot;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;");
 }
 
 function parseClosedPath(shape: ParsedSvg): CubicSegment[] | null {
@@ -441,7 +470,7 @@ function setElementMask(element: HTMLDivElement, maskImage: string) {
 }
 
 export default function MaterialShape({
-    name,
+    shape,
     outlined = false,
     background = "currentColor",
     strokeWidth = 2,
@@ -451,21 +480,22 @@ export default function MaterialShape({
     style,
     ...props
 }: MaterialShapeProps) {
-    const initialShape = shapeCache.get(getShapeUrl(name));
+    const customPath = isCustomPath(shape);
+    const initialShape = customPath
+        ? getCustomPath(shape)
+        : shapeCache.get(getShapeUrl(shape));
     const [maskImage, setMaskImage] = useState(() =>
-        outlined
-            ? initialShape
-                ? createMaskImage(initialShape.viewBox, initialShape.paths, true, strokeWidth)
-                : "none"
-            : getShapeMaskUrl(name)
+        initialShape && (outlined || customPath)
+            ? createMaskImage(initialShape.viewBox, initialShape.paths, outlined, strokeWidth)
+            : getShapeMask(shape, outlined, strokeWidth)
     );
-    const [maskReady, setMaskReady] = useState(!outlined || Boolean(initialShape));
+    const [maskReady, setMaskReady] = useState(customPath || !outlined || Boolean(initialShape));
     const maskId = `material-shape-${useId().replace(/:/g, "")}`;
     const elementRef = useRef<HTMLDivElement>(null);
     const morphPathRef = useRef<SVGPathElement>(null);
-    const previousNameRef = useRef(name);
-    const currentShapeRef = useRef<{ name: string; data: ParsedSvg } | null>(
-        initialShape ? { name, data: initialShape } : null
+    const previousShapeRef = useRef(shape);
+    const currentShapeRef = useRef<{ shape: string; data: ParsedSvg } | null>(
+        initialShape ? { shape, data: initialShape } : null
     );
     const currentSegmentsRef = useRef<CubicSegment[] | null>(null);
     const activeTransitionRef = useRef<ActiveTransition | null>(null);
@@ -473,9 +503,9 @@ export default function MaterialShape({
     const transitionTimerRef = useRef<number | null>(null);
 
     useEffect(() => {
-        const fromName = previousNameRef.current;
-        const shouldMorph = fromName !== name;
-        previousNameRef.current = name;
+        const fromShape = previousShapeRef.current;
+        const shouldMorph = fromShape !== shape;
+        previousShapeRef.current = shape;
         let cancelled = false;
 
         if (animationFrameRef.current !== null) {
@@ -487,11 +517,11 @@ export default function MaterialShape({
             transitionTimerRef.current = null;
         }
 
-        const setFinalShape = (shape: ParsedSvg, segments: CubicSegment[] | null) => {
-            const image = outlined
-                ? createMaskImage(shape.viewBox, shape.paths, true, strokeWidth)
-                : getShapeMaskUrl(name);
-            currentShapeRef.current = { name, data: shape };
+        const setFinalShape = (parsedShape: ParsedSvg, segments: CubicSegment[] | null) => {
+            const image = outlined || isCustomPath(shape)
+                ? createMaskImage(parsedShape.viewBox, parsedShape.paths, outlined, strokeWidth)
+                : getShapeMaskUrl(shape);
+            currentShapeRef.current = { shape, data: parsedShape };
             currentSegmentsRef.current = segments;
             setMaskImage(image);
             setMaskReady(true);
@@ -499,14 +529,14 @@ export default function MaterialShape({
 
         const loadAndRender = async () => {
             try {
-                const targetShape = await loadShape(name);
+                const targetShape = await loadShapeInput(shape);
                 if (cancelled) return;
 
                 let targetSegments: CubicSegment[] | null = null;
                 try {
                     targetSegments = parseClosedPath(targetShape);
                 } catch (error) {
-                    console.error(`Could not prepare shape "${name}" for morphing`, error);
+                    console.error(`Could not prepare shape "${shape}" for morphing`, error);
                 }
 
                 if (!shouldMorph) {
@@ -517,19 +547,19 @@ export default function MaterialShape({
                 let sourceSegments = currentSegmentsRef.current;
                 if (!sourceSegments) {
                     const sourceShape =
-                        currentShapeRef.current?.name === fromName
+                        currentShapeRef.current?.shape === fromShape
                             ? currentShapeRef.current.data
-                            : await loadShape(fromName);
+                            : await loadShapeInput(fromShape);
                     if (cancelled) return;
 
                     try {
                         sourceSegments = parseClosedPath(sourceShape);
                     } catch (error) {
-                        console.error(`Could not prepare shape "${fromName}" for morphing`, error);
+                        console.error(`Could not prepare shape "${fromShape}" for morphing`, error);
                     }
                 }
 
-                currentShapeRef.current = { name, data: targetShape };
+                currentShapeRef.current = { shape, data: targetShape };
 
                 const prefersReducedMotion = window.matchMedia(
                     "(prefers-reduced-motion: reduce)"
@@ -619,8 +649,8 @@ export default function MaterialShape({
                 animationFrameRef.current = requestAnimationFrame(animate);
             } catch (error) {
                 if (cancelled) return;
-                console.error(`Could not load shape "${name}"`, error);
-                setMaskImage(getShapeMaskUrl(name));
+                console.error(`Could not load shape "${shape}"`, error);
+                setMaskImage(getShapeMask(shape, outlined, strokeWidth));
                 setMaskReady(true);
             }
         };
@@ -651,7 +681,7 @@ export default function MaterialShape({
                 activeTransitionRef.current = null;
             }
         };
-    }, [name, outlined, strokeWidth, morphDuration, morphEasing, maskId]);
+    }, [shape, outlined, strokeWidth, morphDuration, morphEasing, maskId]);
 
     return (<>
 		<div

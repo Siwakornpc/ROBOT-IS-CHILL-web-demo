@@ -34,7 +34,6 @@ import type { FontState } from "@/components/fontscript";
 import { THEME_PRESETS, resolvePreset } from "@/components/themepresets";
 import type { ThemePreset } from "@/components/themepresets";
 import MaterialShape from "@/components/md3/MaterialShape";
-import entry from "next/dist/server/typescript/rules/entry";
 import { createSettingsOverrides, parseSettingsOverrides } from "./settingsTransfer";
 import type { SettingsOverrides } from "./settingsTransfer";
 import Link from "next/link";
@@ -944,20 +943,20 @@ export default function Body() {
                                 }}
                             >
                                 <MaterialShape
-                                    name="12-sided_cookie"
+                                    shape="12-sided_cookie"
                                     background="rgb(var(--md-color-tertiary-container))"
                                     size="12rem"
                                     className="mshape-1"
                                 />
                                 <MaterialShape
-                                    name="arrow"
+                                    shape="arrow"
                                     outlined
                                     background="rgb(var(--md-color-tertiary))"
                                     size="12rem"
                                     className="mshape-2"
                                 />
                                 <div className="emph z-1 text-[2rem] text-[rgb(var(--md-color-on-tertiary-container))]! pointer-events-none">
-                                    v0.124.13
+                                    v0.124.14
                                 </div>
                                 {/* Version */}
                             </Link>
