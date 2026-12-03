@@ -3777,6 +3777,7 @@ a.row-group {
     width: 200px;
 }
 .row-group:not(:is(button:is(:hover, :active), a:is(:hover, :active), .section-toggle:is(:hover, :active), .section-toggle:has(.switch:checked))) .text-main-name .icon {
+    --icon-opsz: calc(24 / 16px * var(--font-size));
     color: rgb(var(--md-color-primary));
 }
 .text-label:has(+ .box-hole) {
