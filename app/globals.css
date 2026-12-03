@@ -3905,6 +3905,19 @@ button.section-color-label {
     border-radius: calc(20 / 16 * var(--font-size) / 2 + 10px);
 }
 
+.mshape-hover:hover .stack .mshape-1 {
+    transform: rotate(-22deg) !important;
+}
+
+.mshape-hover:hover .stack .mshape-2 {
+    transform: rotate(22deg) !important;
+}
+
+.mshape-1,
+.mshape-2 {
+    transition: var(--easing-default);
+}
+
 /*
     autocomplete popup
 */

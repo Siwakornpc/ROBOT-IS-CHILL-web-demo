@@ -935,7 +935,7 @@ export default function Body() {
                 <div className="box-hole">
                     <div className="row-group long">
                         <h3 className="text-main-name">Version</h3>
-                        <div className="flex flex-col gap-[8px]">
+                        <div className="flex flex-col gap-[8px] mshape-hover">
                             <Link
                                 href="/settings/logs"
                                 className="stack" style={{
@@ -947,15 +947,17 @@ export default function Body() {
                                     name="12-sided_cookie"
                                     background="rgb(var(--md-color-tertiary-container))"
                                     size="12rem"
+                                    className="mshape-1"
                                 />
                                 <MaterialShape
                                     name="arrow"
                                     outlined
                                     background="rgb(var(--md-color-tertiary))"
                                     size="12rem"
+                                    className="mshape-2"
                                 />
-                                <div className="emph z-1 text-[2rem] text-[rgb(var(--md-color-on-tertiary-container))]!">
-                                    v0.124.12
+                                <div className="emph z-1 text-[2rem] text-[rgb(var(--md-color-on-tertiary-container))]! pointer-events-none">
+                                    v0.124.13
                                 </div>
                                 {/* Version */}
                             </Link>
