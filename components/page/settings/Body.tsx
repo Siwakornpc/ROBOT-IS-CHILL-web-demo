@@ -84,6 +84,8 @@ export default function Body() {
     const [settingsFileError, setSettingsFileError] = useState<string | null>(null);
     const settingsFileInputRef = useRef<HTMLInputElement>(null);
 
+    const clamp = (value: number, min: number, max: number) => Math.min(Math.max(value, min), max);
+
     useEffect(() => {
         try {
             const savedThemeRaw = localStorage.getItem("theme");
@@ -470,13 +472,27 @@ export default function Body() {
                             <i className="icon">light_mode</i>
                             <p>Lightness</p>
                         </span>
-                        <Slider
-                            value={theme.brightness}
-                            min={-30}
-                            max={30}
-                            step={1}
-                            onChange={(value) => updateTheme({brightness: value})}
-                        />
+                        <div className="btn-group w-max">
+                            <button
+                                type="button"
+                                className="btn ibtn xsmall plain"
+                                onClick={() => updateTheme({brightness: clamp(theme.brightness - 1, -30, 30)})}
+                            ><i className="icon">remove</i>
+                            </button>
+                            <Slider
+                                value={theme.brightness}
+                                min={-30}
+                                max={30}
+                                step={1}
+                                onChange={(value) => updateTheme({brightness: value})}
+                            />
+                            <button
+                                type="button"
+                                className="btn ibtn xsmall plain"
+                                onClick={() => updateTheme({brightness: clamp(theme.brightness + 1, -30, 30)})}
+                            ><i className="icon">add</i>
+                            </button>
+                        </div>
                     </div>
                     
                     <div className="row-group long">
@@ -533,8 +549,14 @@ export default function Body() {
                     >
                         <div 
                             data-auto-size-transition="height"
-                            className="row-group items-center"
+                            className="row-group btn-group"
                         >
+                            <button
+                                type="button"
+                                className="btn ibtn xsmall plain"
+                                onClick={() => updateFont({ sansSize: clamp(font.sansSize - 1, 12, 28) })}
+                            ><i className="icon">remove</i>
+                            </button>
                             <Slider
                                 value={font.sansSize}
                                 min={12}
@@ -542,6 +564,12 @@ export default function Body() {
                                 step={1}
                                 onChange={(value) => updateFont({ sansSize: value })}
                             />
+                            <button
+                                type="button"
+                                className="btn ibtn xsmall plain"
+                                onClick={() => updateFont({ sansSize: clamp(font.sansSize + 1, 12, 28) })}
+                            ><i className="icon">add</i>
+                            </button>
                         </div>
                     </div>
 
@@ -564,15 +592,27 @@ export default function Body() {
                     >
                         <div 
                             data-auto-size-transition="height"
-                            className="row-group items-center"
+                            className="row-group btn-group"
                         >
+                            <button
+                                type="button"
+                                className="btn ibtn xsmall plain"
+                                onClick={() => updateFont({ codeSize: clamp(font.codeSize - 1, 10, 28) })}
+                            ><i className="icon">remove</i>
+                            </button>
                             <Slider
                                 value={font.codeSize}
-                                min={10}
+                                min={12}
                                 max={28}
                                 step={1}
                                 onChange={(value) => updateFont({ codeSize: value })}
                             />
+                            <button
+                                type="button"
+                                className="btn ibtn xsmall plain"
+                                onClick={() => updateFont({ codeSize: clamp(font.codeSize + 1, 10, 28) })}
+                            ><i className="icon">add</i>
+                            </button>
                         </div>
                     </div>
                 </div>
@@ -710,16 +750,27 @@ export default function Body() {
                     >
                         <div 
                             data-auto-size-transition="height"
-                            className="row-group items-center"
+                            className="row-group btn-group"
                         >
+                            <button
+                                type="button"
+                                className="btn ibtn xsmall plain"
+                                onClick={() => updateEditorSettings({ tabSize: clamp(editorSettings.tabSize - 1, 1, 8) })}
+                            ><i className="icon">remove</i>
+                            </button>
                             <Slider
                                 value={editorSettings.tabSize}
                                 min={1}
                                 max={8}
                                 step={1}
-                                showTicks
                                 onChange={(value) => updateEditorSettings({ tabSize: value })}
                             />
+                            <button
+                                type="button"
+                                className="btn ibtn xsmall plain"
+                                onClick={() => updateEditorSettings({ tabSize: clamp(editorSettings.tabSize + 1, 1, 8) })}
+                            ><i className="icon">add</i>
+                            </button>
                         </div>
                     </div>
                 </div>
@@ -902,7 +953,9 @@ export default function Body() {
                                     background="rgb(var(--md-color-tertiary))"
                                     size="12rem"
                                 />
-                                <div className="emph z-1 text-[2rem] text-[rgb(var(--md-color-on-tertiary-container))]!">v0.124.11</div>
+                                <div className="emph z-1 text-[2rem] text-[rgb(var(--md-color-on-tertiary-container))]!">
+                                    v0.124.12
+                                </div>
                                 {/* Version */}
                             </Link>
                         </div>

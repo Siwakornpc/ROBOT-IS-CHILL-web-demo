@@ -646,6 +646,7 @@ hr {
     justify-content: space-between;
     align-items: center;
     width: fit-content;
+    height: fit-content;
     border: none;
     cursor: pointer;
     user-select: none;
