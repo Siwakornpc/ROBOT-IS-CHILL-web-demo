@@ -3769,6 +3769,15 @@ tr:nth-child(odd) td {
 .before {
     opacity: 0.5;
 }
+.tags-label {
+    background: rgb(var(--md-color-surface-container-low));
+    font-family: var(--font-family-code);
+    font-size: var(--font-size-code);
+    padding: 2px 6px;
+    border-radius: 8px;
+    border: 1px solid var(--editor-outline);
+    color: rgb(var(--md-color-primary));
+}
 
 /*
     before results

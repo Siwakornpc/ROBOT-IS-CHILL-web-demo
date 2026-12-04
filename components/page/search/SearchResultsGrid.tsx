@@ -489,7 +489,11 @@ export default function SearchResults({
                     }
 
                     if (filterKey === "tags") {
-                        const hasTag = validValues.some((val) => data.tags.some((tag) => tag.toLowerCase().includes(val.toLowerCase())));
+                        const hasTag = validValues.some((val) =>
+                            val === "none"
+                                ? data.tags.length === 0
+                                : data.tags.some((tag) => tag.toLowerCase().includes(val.toLowerCase()))
+                        );
                         if (!hasTag) return false;
                     }
 

@@ -8,26 +8,32 @@ import PaletteColorPicker from "@/components/PaletteColorPicker";
 import applyOverflowFade from "@/components/OverflowFade";
 
 // cache sprite sources
-const tilesSourcePromise: Promise<{ value: string; label: string }[]> = fetch(
-    "https://ric-api.sno.mba/tiles.json"
-)
+const tilesSourcePromise: Promise<{
+    sources: { value: string; label: string }[];
+    tags: { value: string; label: string }[];
+}> = fetch("https://ric-api.sno.mba/tiles.json")
     .then((res) => (res.ok ? res.json() : {}))
-    .then((data: Record<string, { sprite?: [string, string] }>) => {
+    .then((data: Record<string, { sprite?: [string, string]; tags?: string[] }>) => {
         const uniqueSources = new Set<string>();
+        const uniqueTags = new Set<string>();
 
         Object.values(data).forEach((tile) => {
-            if (tile.sprite && tile.sprite[0]) {
-                uniqueSources.add(tile.sprite[0]);
-            }
+            if (tile.sprite?.[0]) uniqueSources.add(tile.sprite[0]);
+            tile.tags?.forEach((tag) => uniqueTags.add(tag));
         });
 
-        return Array.from(uniqueSources)
-            .sort()
-            .map((source) => ({ value: source, label: source }));
+        return {
+            sources: Array.from(uniqueSources)
+                .sort()
+                .map((source) => ({ value: source, label: source })),
+            tags: Array.from(uniqueTags)
+                .sort()
+                .map((tag) => ({ value: tag, label: tag })),
+        };
     })
     .catch((err) => {
         console.error("Failed to load tile sources from API:", err);
-        return [];
+        return { sources: [], tags: [] };
     });
 
 const paletteSourcePromise: Promise<{ value: string; label: string }[]> = fetch(
@@ -73,6 +79,7 @@ export function FilterPanel({
     showMenu: boolean;
 }) {
     const [tileSourceOptions, setTileSourceOptions] = useState<{ value: string; label: string }[]>([]);
+    const [tileTagOptions, setTileTagOptions] = useState<{ value: string; label: string }[]>([]);
     const [paletteSourceOptions, setPaletteSourceOptions] = useState<{ value: string; label: string }[]>([]);
     const [sourceSearchQuery, setSourceSearchQuery] = useState("");
     const filteredTileSourceOptions = tileSourceOptions.filter((option) =>
@@ -83,7 +90,10 @@ export function FilterPanel({
     );
 
     useEffect(() => {
-        tilesSourcePromise.then(setTileSourceOptions);
+        tilesSourcePromise.then(({ sources, tags }) => {
+            setTileSourceOptions(sources);
+            setTileTagOptions([{value:"none",label:"none"}, ...tags]);
+        });
         paletteSourcePromise.then(setPaletteSourceOptions);
     }, []);
     
@@ -140,6 +150,7 @@ export function FilterPanel({
             filterType === "builtin" ? "true" :
             filterType === "tiling" ? "none" :
             filterType === "date" ? "on;" :
+            filterType === "tags"? tileTagOptions[0]?.value ?? "none" :
             "";
         
         const updatedFilters = {
@@ -286,6 +297,17 @@ export function FilterPanel({
                                 />
                             </label>
                         )}
+                    />
+                );
+            
+            case "tags":
+                return (
+                    <MenuSelect
+                        value={value}
+                        options={tileTagOptions.length > 0
+                            ? tileTagOptions
+                            : [{ value: "", label: "Loading tags..." }]}
+                        onChange={(newValue) => handleValueChange(type, index, newValue)}
                     />
                 );
 
