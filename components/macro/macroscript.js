@@ -93,7 +93,7 @@ ${err}`;
     const flagsData = flags;
     const variantsData = variants;
 
-    output.classList.add("complete");
+    output.classList.add("success");
     output.textContent =
     `Loaded ${Object.keys(stdMacros).length + Object.keys(dbMacros).length} macros, ${flagsData.length} flags, ${Object.keys(variantsData).length} varaints.
 
@@ -138,7 +138,7 @@ ${Object.keys(dbMacros).length} macros.`;
 
         run_button_icon.textContent = "stop";
 
-        output.classList.remove("complete");
+        output.classList.remove("success");
         output.classList.remove("error");
 
         const run = async () => {

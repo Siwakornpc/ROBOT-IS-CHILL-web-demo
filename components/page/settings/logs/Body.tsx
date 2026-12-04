@@ -256,7 +256,7 @@ hr:not(:first-child, :nth-child(2)) {
                         aria-hidden={!loading}
                     >
                         <LoadingIndicator />
-                        <p>Loading commits...</p>
+                        <h3>Loading commits...</h3>
                     </div>
                 : error ?
                     <p className="error">{error}</p>

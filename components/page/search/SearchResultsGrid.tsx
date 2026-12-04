@@ -768,7 +768,7 @@ export default function SearchResults({
                     ? <div className="before-results">
                         {filteredEntries.length === 0 &&
                             <span className="search-loading" role="status">
-                                <LoadingIndicator />
+                                <LoadingIndicator size="max(min(10dvw, 240px), 48px)" />
                             </span>
                         }
                     </div>

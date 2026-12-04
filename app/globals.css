@@ -453,6 +453,9 @@ s {
     color: var(--variant);
 }
 
+.success {
+    color: var(--success);
+}
 .error {
     color: var(--error);
 }
@@ -1919,7 +1922,6 @@ hr {
 }
 .loading-indicator-clip {
     position: absolute;
-    inset: -22%;
     display: flex;
     justify-content: center;
     align-items: center;
@@ -1930,6 +1932,7 @@ hr {
 }
 .logs-loading {
     display: flex;
+    justify-content: center;
     align-items: center;
     gap: 8px;
     opacity: 1;
@@ -2600,10 +2603,6 @@ main.ascroll-y .main-body {
 }
 .render-preview {
     filter: var(--f-elevation-2) var(--f-elevation-1);
-}
-#render-output.complete,
-#macrosia-output.complete {
-    color: var(--success);
 }
 .render-loading {
     animation: render-loading 1s linear infinite;
@@ -3782,9 +3781,9 @@ tr:nth-child(odd) td {
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: 0.5rem;
-    padding: 1rem;
-    animation: sit-loading 1s linear infinite;
+    position: absolute;
+    height: stretch;
+    translate: min(max(-5dvw, -120px), -24px);
 }
 .search-loading-spinner {
     --icon-opsz: calc(1rem / 1px);

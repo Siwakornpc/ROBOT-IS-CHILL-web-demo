@@ -433,9 +433,9 @@ export default function Body() {
                             </label>
                         </div>
                     </div>
-
-                    <LoadingIndicator contained />
                 </div>
+
+                <LoadingIndicator contained />
             </div>
         </main>
     );
