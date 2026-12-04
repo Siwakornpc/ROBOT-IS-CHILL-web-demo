@@ -1025,7 +1025,7 @@ export default function SearchResults({
                 }
 
                 {hasMore && <>
-                    <span className="flex" role="status"><LoadingIndicator contained /></span>
+                    <span className="flex col-span-full" role="status"><LoadingIndicator contained /></span>
                     <div ref={loadMoreRef} />
                 </>}
             </div>
