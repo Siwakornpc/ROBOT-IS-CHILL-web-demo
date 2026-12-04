@@ -567,25 +567,22 @@ export function Details({ selected, allResults }: DetailsProps) {
                         <td>Sprite</td>
                         <td>{selected.tile.sprite[1]}</td>
                     </tr>
-                    <tr>
-                        <td>Tags</td>
-                        <td>
-                            <div className="flex gap-[2px] flex-wrap">
-                                {selected.tile.tags.length
-                                ?<>
-                                    {
-                                        selected.tile.tags.map(tag => 
-                                            <div key={`label_${tag}`} className="tags-label">
+                    {selected.tile.tags.length
+                        ? <tr>
+                            <td>Tags</td>
+                            <td>
+                                <div className="chip-group flex-wrap">
+                                    {selected.tile.tags.map(tag => 
+                                            <div key={`label_${tag}`} className="chip">
                                                 {tag}
                                             </div>
                                         )
                                     }
-                                </>
-                                : <div className="tags-label">none</div>
-                            }
-                            </div>
-                        </td>
-                    </tr>
+                                </div>
+                            </td>
+                        </tr>
+                        : ""
+                    }
                     <tr>
                         <td>Tiling</td>
                         <td>{selected.tile.tiling.split("_").map(word => word.toTitleCase()).join(" ")}</td>

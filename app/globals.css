@@ -1110,6 +1110,7 @@ hr {
     font-size: calc(14 / 16 * var(--font-size));
     font-weight: 500;
     letter-spacing: 0.1px;
+    text-wrap: nowrap;
     line-height: calc(20 / 16 * var(--font-size));
     --icon-opsz: calc(18 / 16px * var(--font-size));
     padding: 5px 15px;
@@ -1135,6 +1136,12 @@ hr {
 }
 .chip .icon {
     color: rgb(var(--md-color-primary));
+}
+
+.chip-group {
+    display: flex;
+    gap: 16px 8px;
+    padding-block: 8px;
 }
 
 /*
@@ -3768,15 +3775,6 @@ tr:nth-child(odd) td {
 }
 .before {
     opacity: 0.5;
-}
-.tags-label {
-    background: rgb(var(--md-color-surface-container-low));
-    font-family: var(--font-family-code);
-    font-size: var(--font-size-code);
-    padding: 2px 6px;
-    border-radius: 8px;
-    border: 1px solid var(--editor-outline);
-    color: rgb(var(--md-color-primary));
 }
 
 /*
