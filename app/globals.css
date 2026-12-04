@@ -3981,7 +3981,7 @@ button.section-color-label {
 
 .mshape-hover:hover .stack .mshape-1 {
     scale: 1.1;
-    animation: mshape-1-spin 6s linear infinite;
+    animation: mshape-1-spin 10s linear infinite;
 }
 
 .mshape-hover:hover .stack .mshape-2 {
@@ -3994,8 +3994,8 @@ button.section-color-label {
 }
 
 @keyframes mshape-1-spin {
-    from { transform: rotate(-22deg); }
-    to { transform: rotate(338deg); }
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
 }
 
 /*

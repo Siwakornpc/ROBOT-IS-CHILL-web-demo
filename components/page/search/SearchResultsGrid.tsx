@@ -1024,7 +1024,10 @@ export default function SearchResults({
                     })
                 }
 
-                {hasMore && <div ref={loadMoreRef} />}
+                {hasMore && <>
+                    <span className="flex" role="status"><LoadingIndicator contained /></span>
+                    <div ref={loadMoreRef} />
+                </>}
             </div>
     </>);
 }
