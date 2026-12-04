@@ -570,9 +570,20 @@ export function Details({ selected, allResults }: DetailsProps) {
                     <tr>
                         <td>Tags</td>
                         <td>
-                            {selected.tile.tags.length
-                                ? selected.tile.tags.map(tag => tag.split("_").map(word => word.toTitleCase()).join(" ")).join(", ")
-                                : "None"}
+                            <div className="flex gap-[2px] flex-wrap">
+                                {selected.tile.tags.length
+                                ?<>
+                                    {
+                                        selected.tile.tags.map(tag => 
+                                            <div key={`label_${tag}`} className="tags-label">
+                                                {tag}
+                                            </div>
+                                        )
+                                    }
+                                </>
+                                : <div className="tags-label">none</div>
+                            }
+                            </div>
                         </td>
                     </tr>
                     <tr>
