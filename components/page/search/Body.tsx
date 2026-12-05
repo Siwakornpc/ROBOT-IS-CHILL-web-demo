@@ -340,15 +340,14 @@ export function FilterPanel({
                                 onChange={addTag}
                                 trigger={({ getInputProps }) => (
                                     <div className="flex w-full gap-[8px]">
-                                        <label className="text-field small has-placeholder min-w-0 flex-1">
+                                        <label className="text-field min-w-0 flex-1">
+                                            <span className="text-field-label">Search tags...</span>
                                             <input
                                                 {...getInputProps({
                                                     type: "text",
-                                                    placeholder: "Search tags...",
+                                                    placeholder: "",
                                                     value: sourceSearchQuery,
-                                                    onChange: (
-                                                        e: React.ChangeEvent<HTMLInputElement>
-                                                    ) => {
+                                                    onChange: (e: React.ChangeEvent<HTMLInputElement>) => {
                                                         setSourceSearchQuery(e.target.value);
                                                     },
                                                     autoComplete: "off",
@@ -359,9 +358,9 @@ export function FilterPanel({
                                 )}
                             />
                             {selectedTags.length !== 0 && 
-                                <div className="bg-[rgb(var(--md-color-surface-container))] p-[8px] rounded-[8px] flex flex-wrap gap-[8px]">
+                                <div className="chip-group ascroll-x">
                                     {selectedTags.map(tag => (
-                                        <div key={tag} className="chip">
+                                        <div key={tag} className="chip input-chip">
                                             <span>{tag}</span>
                                             <button
                                                 type="button"

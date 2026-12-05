@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useLayoutEffect, useEffect, useRef, useState } from "react";
@@ -97,7 +96,6 @@ export function HoverTooltipGeneric({
             onMouseLeave={handleMouseLeave}
         >
             {children}
-
             {isOpen && createPortal(
                 <div
                     ref={tooltipRef}
@@ -106,14 +104,11 @@ export function HoverTooltipGeneric({
                     onMouseEnter={cancelTimeout}
                     onMouseLeave={handleMouseLeave}
                 >
-                    <div
-                        className={`hover-tooltip-generic m-[4px] ${className}`}
-                    >
+                    <div className={`hover-tooltip-generic m-[4px] ${className}`}>
                         {content}
                     </div>
                 </div>
-                ,
-                document.body
+                , document.body
             )}
         </span>
     );

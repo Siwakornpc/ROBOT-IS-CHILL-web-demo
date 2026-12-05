@@ -573,7 +573,7 @@ export function Details({ selected, allResults }: DetailsProps) {
                             <td>
                                 <div className="chip-group flex-wrap">
                                     {selected.tile.tags.map(tag => 
-                                            <div key={`label_${tag}`} className="chip">
+                                            <div key={`label_${tag}`} className="chip assist-chip">
                                                 {tag}
                                             </div>
                                         )
