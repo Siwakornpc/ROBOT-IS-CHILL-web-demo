@@ -4,6 +4,7 @@
 import { useEffect, useState } from "react";
 import { DiscordMarkdown } from "../../../DiscordMarkdown";
 import LoadingIndicator from "@/components/md3/LoadingIndicator";
+import { HoverTooltipGeneric } from "@/components/HoverTooltipGeneric";
 
 type Commit = {
     sha: string;
@@ -23,6 +24,8 @@ type Commit = {
 
 type CommitWithVersion = Commit & {
     version: string;
+    isConflict?: boolean;
+    conflictReason?: string;
 };
 
 type VersionGroup = {
@@ -37,6 +40,8 @@ type VersionGroup = {
             avatar: string | null;
             url: string | null;
         };
+        isVersionConflict?: boolean;
+        conflictReason?: string;
     }[];
     description?: string;
 };
@@ -59,7 +64,7 @@ async function getVersion(sha: string): Promise<string> {
     }
 
     const source = await res.text();
-    const match = source.match(/(?:Version\s*:?\s*|v)([\d\.]+(?:[\w_]+)?)/)
+    const match = source.match(/(?:Version\s*:?\s*|v)(\d+(?:\.\d+)*(?:[a-zA-Z]\w*)*)/i);
 
     return match ? `v${match[1]}` : "Unknown";
 }
@@ -76,8 +81,6 @@ function resolveUnknownVersions(
 
         if (version === "Unknown") {
             version = previousVersion;
-        } else if (isOnePatchVersionBehind(version, previousVersion)) {
-            version = previousVersion;
         }
 
         previousVersion = version;
@@ -91,17 +94,42 @@ function resolveUnknownVersions(
     return resolved.reverse();
 }
 
-function isOnePatchVersionBehind(version: string, previousVersion: string): boolean {
-    const currentMatch = version.match(/^v(\d+)\.(\d+)\.(\d+)$/);
-    const previousMatch = previousVersion.match(/^v(\d+)\.(\d+)\.(\d+)$/);
+function compareVersions(a: string, b: string): number {
+    const parse = (version: string) =>
+        version
+            .replace(/^v\.?/, "")
+            .split(".")
+            .map((part) => {
+                const match = part.match(/^(\d+)(.*)$/);
 
-    return Boolean(
-        currentMatch &&
-        previousMatch &&
-        currentMatch[1] === previousMatch[1] &&
-        currentMatch[2] === previousMatch[2] &&
-        Number(currentMatch[3]) + 1 === Number(previousMatch[3])
-    );
+                return {
+                    number: match ? Number(match[1]) : 0,
+                    suffix: match?.[2] ?? "",
+                };
+            });
+
+    const av = parse(a);
+    const bv = parse(b);
+
+    const length = Math.max(av.length, bv.length);
+
+    for (let i = 0; i < length; i++) {
+        const x = av[i] ?? { number: 0, suffix: "" };
+        const y = bv[i] ?? { number: 0, suffix: "" };
+
+        if (x.number !== y.number) {
+            return x.number - y.number;
+        }
+
+        if (x.suffix !== y.suffix) {
+            if (!x.suffix) return -1;
+            if (!y.suffix) return 1;
+
+            return x.suffix.localeCompare(y.suffix);
+        }
+    }
+
+    return 0;
 }
 
 async function fetchAllCommits(): Promise<Commit[]> {
@@ -154,10 +182,22 @@ async function fetchVersionGroups() {
     );
 
     const resolvedCommits = resolveUnknownVersions(commitsWithVersions);
-    const groups: VersionGroup[] = [];
 
-    for (const commit of resolvedCommits) {
-        const lastGroup = groups[groups.length - 1];
+    for (let i = 0; i < resolvedCommits.length - 1; i++) {
+        const current = resolvedCommits[i];
+        const next = resolvedCommits[i + 1];
+
+        if (compareVersions(next.version, current.version) > 0) {
+            current.isConflict = true;
+            current.conflictReason = `[[lc:${current.sha}]] (${current.version}) was committed after [[lc:${next.sha}]] (${next.version}).`;
+        }
+    }
+    const groups = new Map<string, VersionGroup>();
+
+    for (let i = 0; i < resolvedCommits.length; i++) {
+        const commit = resolvedCommits[i];
+        const olderCommit = resolvedCommits[i + 1];
+
         const [message, ...description] = commit.commit.message.split("\n");
 
         const commitInfo = {
@@ -170,22 +210,24 @@ async function fetchVersionGroups() {
                 avatar: commit.author?.avatar_url ?? null,
                 url: commit.author?.html_url ?? null,
             },
+            isVersionConflict: commit.isConflict ?? false,
+            conflictReason: commit.conflictReason,
         };
 
-        if (lastGroup && lastGroup.version === commit.version) {
-            lastGroup.commits.push(commitInfo);
-        } else {
-            const info = getVersionInfo(commit.version);
+        const existing = groups.get(commit.version);
 
-            groups.push({
+        if (existing) {
+            existing.commits.push(commitInfo);
+        } else {
+            groups.set(commit.version, {
                 version: commit.version,
                 commits: [commitInfo],
-                ...info,
+                ...getVersionInfo(commit.version),
             });
         }
     }
 
-    return groups;
+    return Array.from(groups.values());
 }
 
 /*
@@ -207,6 +249,10 @@ function getVersionInfo(version: string): VersionInfo {
             description:
 `- Added the "Scroll To Selected" in MenuSelect.
 - Changed to Shape morphing in Version; Material Design Shapes.`,
+        },
+        "v0.124.19": {
+            description:
+`Added Hover Tooltip Generic & Handle Version Conflics in logs.`,
         },
     };
 
@@ -293,6 +339,34 @@ hr:not(:first-child, :nth-child(2)) {
                                                 : <span className="committer">{commit.author.name}</span>
                                             }
                                         </div>
+                                        {commit.isVersionConflict && (
+                                            <div className="flex gap-1">
+                                                <HoverTooltipGeneric
+                                                    content={
+                                                        commit.conflictReason
+                                                        ? <div className="flex flex-wrap gap-[0.25em] items-center">
+                                                            {commit.conflictReason.split(/(\[\[lc:.*?\]\])/g).map((part, index) => {
+                                                                const match = part.match(/^\[\[lc:(.*?)\]\]$/);
+                                                                return match
+                                                                    ? <a
+                                                                        href={`https://github.com/Siwakornpc/ROBOT-IS-CHILL-web-demo/commit/${match[1].slice(0, 7)}`}
+                                                                        target="_blank"
+                                                                        rel="noopener noreferrer"
+                                                                        className="commit-label"
+                                                                        key={index}
+                                                                    ><i className="icon">commit</i><span>{match[1].slice(0, 7)}</span></a>
+                                                                    : part;
+                                                            })}
+                                                        </div>
+                                                        : "Unknown conflict reason."
+                                                    }
+                                                >
+                                                    <span className="warning-label">
+                                                        <i className="icon">warning</i>
+                                                    </span>
+                                                </HoverTooltipGeneric>
+                                            </div>
+                                        )}
                                     </div>
 
                                     <div className="flex flex-col min-w-0 flex-1 mx-[1rem]">

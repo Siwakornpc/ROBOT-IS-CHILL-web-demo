@@ -5,6 +5,9 @@
     --font-family-code: var(--font-cascadia-code);
     --font-size: 16px;
 
+    --max-priority-z-index: 2147483647;
+    --low-priority-z-index: -2147483648;
+
     --body: rgb(var(--md-color-surface));
     --font-size-code: .875rem;
     --editor-line-height: calc(var(--font-size-code) + 10px);
@@ -4133,6 +4136,29 @@ button.section-color-label {
 }
 
 /*
+    hover toolip generic
+*/
+
+.hover-tooltip-generic {
+    /* position: fixed; */
+    overflow-y: auto;
+    max-width: min(400px, calc(100vw - 16px));
+    max-height: 200px;
+    font-family: var(--font-family-sans);
+    font-size: var(--font-size-code);
+    line-height: var(--editor-line-height);
+    padding: 8px 10px;
+    border-radius: 12px;
+    background: rgb(var(--md-color-surface-container-low), 0.75);
+    box-shadow: var(--elevation-3);
+    z-index: var(--max-priority-z-index);
+    --scrollbar-mt: 4px;
+    --scrollbar-mb: 4px;
+    
+    backdrop-filter: blur(10px);
+}
+
+/*
     logs
 */
 
@@ -4167,7 +4193,7 @@ button.section-color-label {
     font-weight: 500;
     line-height: calc(20 / 16 * var(--font-size));
     --icon-opsz: calc(18 / 16px * var(--font-size));
-    padding: 4px 12px 4px 8px;
+    padding: 4px 8px 4px 8px;
     border-radius: 4px;
     color: rgb(var(--md-color-primary));
     transition: var(--easing-fast-ex-effect);
@@ -4187,6 +4213,23 @@ button.section-color-label {
 
 a.committer:hover {
     text-decoration: underline;
+}
+
+.warning-label {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    font-family: var(--font-family-code);
+    font-size: calc(14 / 16 * var(--font-size));
+    font-weight: 500;
+    line-height: calc(20 / 16 * var(--font-size));
+    --icon-opsz: calc(18 / 16px * var(--font-size));
+    padding: 4px;
+    border-radius: 4px;
+    background: rgb(var(--md-color-error-container), .375);
+    color: rgb(var(--md-color-error));
+    transition: var(--easing-fast-ex-effect);
 }
 
 /*
