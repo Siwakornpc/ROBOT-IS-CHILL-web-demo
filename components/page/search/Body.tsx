@@ -155,8 +155,7 @@ export function FilterPanel({
             filterType === "builtin" ? "true" :
             filterType === "tiling" ? "none" :
             filterType === "date" ? "on;" :
-            filterType === "tags"? tileTagOptions[0]?.value ?? "none" :
-            "";
+            ""
         
         const updatedFilters = {
             ...filters,

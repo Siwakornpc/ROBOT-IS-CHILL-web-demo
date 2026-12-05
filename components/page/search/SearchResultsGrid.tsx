@@ -489,12 +489,17 @@ export default function SearchResults({
                     }
 
                     if (filterKey === "tags") {
-                        const hasTag = validValues.some((val) =>
-                            val === "none"
-                                ? data.tags.length === 0
-                                : data.tags.some((tag) => tag.toLowerCase().includes(val.toLowerCase()))
+                        const selectedTags = validValues.flatMap((val) =>
+                            val.split(";").filter(Boolean)
                         );
-                        if (!hasTag) return false;
+                        const hasAllTags = selectedTags.every((tag) =>
+                            tag.toLowerCase() === "none"
+                                ? data.tags.length === 0
+                                : data.tags.some((tileTag) =>
+                                    tileTag.toLowerCase().includes(tag.toLowerCase())
+                                )
+                        );
+                        if (!hasAllTags) return false;
                     }
 
                     if (filterKey === "tile:source") {
