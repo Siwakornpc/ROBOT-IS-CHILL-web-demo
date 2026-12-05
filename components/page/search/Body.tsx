@@ -88,6 +88,11 @@ export function FilterPanel({
     const filteredPaletteSourceOptions = paletteSourceOptions.filter((option) =>
         option.label.toLowerCase().includes(sourceSearchQuery.toLowerCase())
     );
+    const filteredTagsOptions = tileTagOptions.length > 0
+        ? tileTagOptions.filter((option) =>
+            option.label.toLowerCase().includes(sourceSearchQuery.toLowerCase())
+        )
+        : [{ value: "", label: "Loading tags..." }]
 
     useEffect(() => {
         tilesSourcePromise.then(({ sources, tags }) => {
@@ -300,16 +305,78 @@ export function FilterPanel({
                     />
                 );
             
-            case "tags":
-                return (
-                    <MenuSelect
-                        value={value}
-                        options={tileTagOptions.length > 0
-                            ? tileTagOptions
-                            : [{ value: "", label: "Loading tags..." }]}
-                        onChange={(newValue) => handleValueChange(type, index, newValue)}
-                    />
-                );
+                case "tags": {
+                    const selectedTags = value
+                        ? value.split(";").filter(Boolean)
+                        : [];
+
+                    const addTag = (tag: string) => {
+                        if (!tag || selectedTags.includes(tag)) return;
+
+                        handleValueChange(
+                            type,
+                            index,
+                            [...selectedTags, tag].join(";")
+                        );
+
+                        setSourceSearchQuery("");
+                    };
+
+                    const removeTag = (tag: string) => {
+                        handleValueChange(
+                            type,
+                            index,
+                            selectedTags.filter(t => t !== tag).join(";")
+                        );
+                    };
+
+                    return (
+                        <div className="flex flex-col gap-[8px]">
+                            <MenuSelect
+                                id={`tag-select-${index}`}
+                                value=""
+                                options={filteredTagsOptions.filter(
+                                    option => !selectedTags.includes(option.value)
+                                )}
+                                onChange={addTag}
+                                trigger={({ getInputProps }) => (
+                                    <div className="flex w-full gap-[8px]">
+                                        <label className="text-field small has-placeholder min-w-0 flex-1">
+                                            <input
+                                                {...getInputProps({
+                                                    type: "text",
+                                                    placeholder: "Search tags...",
+                                                    value: sourceSearchQuery,
+                                                    onChange: (
+                                                        e: React.ChangeEvent<HTMLInputElement>
+                                                    ) => {
+                                                        setSourceSearchQuery(e.target.value);
+                                                    },
+                                                    autoComplete: "off",
+                                                })}
+                                            />
+                                        </label>
+                                    </div>
+                                )}
+                            />
+                            {selectedTags.length !== 0 && 
+                                <div className="bg-[rgb(var(--md-color-surface-container))] p-[8px] rounded-[8px] flex flex-wrap gap-[8px]">
+                                    {selectedTags.map(tag => (
+                                        <div key={tag} className="chip">
+                                            <span>{tag}</span>
+                                            <button
+                                                type="button"
+                                                onClick={() => removeTag(tag)}
+                                                className="flex chip-remove"
+                                            ><i className="icon">close</i>
+                                            </button>
+                                        </div>
+                                    ))}
+                                </div>
+                            }
+                        </div>
+                    );
+                }
 
             case "palette:source":
                 return (
