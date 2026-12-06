@@ -762,7 +762,9 @@ export default function SearchResults({
     return (<>
             {results && 
                 <span className="search-results-label">
-                    <h2>{filteredEntries.length.toLocaleString('en-US')}</h2>&nbsp;<span>results found</span>
+                    <h2 style={{ fontWeight: 600 }}>{filteredEntries.length.toLocaleString('en-US')}</h2>
+                    &nbsp;
+                    <span>{`result${filteredEntries.length == 1 ? "s" : ""} found`}</span>
                 </span>
             }
             <div
