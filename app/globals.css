@@ -3094,6 +3094,7 @@ main.ascroll-y .main-body {
     position: relative;
 
     width: stretch;
+    min-width: 0;
     padding: 12px 52px;
     border-radius: calc(20 / 16 * var(--font-size) / 2 + 18px);
 
@@ -4308,6 +4309,21 @@ a.committer:hover {
 
     .sb-left .nav-btn-label {
         display: inline;
+    }
+
+    .header-link {
+        padding: 8px;
+    }
+
+    .header-link > .icon {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        aspect-ratio: 1/1;
+    }
+
+    .header-link > span {
+        display: none;
     }
 }
 
