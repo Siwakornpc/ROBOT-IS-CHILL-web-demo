@@ -875,8 +875,8 @@ hr {
     background: rgb(var(--md-color-inverse-surface));
     box-shadow: none;
 }
-.btn.plain, .ibtn.plain:has(input[type="checkbox"]:checked),
-.btn.plain.selected .icon {
+.btn.btn.plain, .ibtn.ibtn.plain:has(input[type="checkbox"]:checked),
+.btn.btn.plain.selected .icon {
     color: rgb(var(--md-color-primary));
 }
 .btn.plain:not(.disabled):hover, .ibtn.plain:has(input[type="checkbox"]:checked):not(.disabled):hover {
@@ -3130,6 +3130,16 @@ main.ascroll-y .main-body {
     top: 8px;
     right: 8px;
     z-index: 1;
+}
+
+.search-btn.plain:has(input[type="checkbox"]:checked) {
+    background: rgb(var(--md-color-primary), .08);
+}
+.search-btn.plain:has(input[type="checkbox"]:checked):not(.disabled):hover {
+    background: rgb(var(--md-color-primary), .1);
+}
+.search-btn.plain:has(input[type="checkbox"]:checked):not(.disabled):active {
+    background: rgb(var(--md-color-primary), .16);
 }
 
 /*
