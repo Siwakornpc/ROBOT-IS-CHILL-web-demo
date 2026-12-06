@@ -3095,7 +3095,7 @@ main.ascroll-y .main-body {
 
     width: stretch;
     min-width: 0;
-    padding: 12px 52px;
+    padding: 12px calc(20 / 16 * var(--font-size) + 32px);
     border-radius: calc(20 / 16 * var(--font-size) / 2 + 18px);
 
     font-size: 16px;
