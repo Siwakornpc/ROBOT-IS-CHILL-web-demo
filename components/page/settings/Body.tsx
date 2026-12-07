@@ -60,6 +60,14 @@ const WHITESPACE_ICON_OPTIONS: { value: WhitespaceIcon; icon: string; label: str
     { value: "line-break", icon: "subdirectory_arrow_left", label: "Line breaks" },
 ];
 
+function getShapeRotation(shape: HTMLElement) {
+    const transform = window.getComputedStyle(shape).transform;
+    const matrix = transform === "none"
+        ? new DOMMatrixReadOnly()
+        : new DOMMatrixReadOnly(transform);
+    return (Math.atan2(matrix.b, matrix.a) * 180 / Math.PI + 360) % 360;
+}
+
 function MacroCode({ children }: { children: string }) {
     const elementRef = useRef<HTMLDivElement>(null);
 
@@ -938,7 +946,41 @@ export default function Body() {
                 <div className="box-hole">
                     <div className="row-group long">
                         <h3 className="text-main-name">Version</h3>
-                        <div className="mshape-hover flex flex-col gap-[8px]">
+                        <div
+                            className="mshape-hover flex flex-col gap-[8px]"
+                            onPointerEnter={(event) => {
+                                const shape = event.currentTarget.querySelector<HTMLElement>(".mshape-1");
+                                if (!shape) return;
+
+                                const rotation = getShapeRotation(shape);
+                                shape.classList.add("mshape-rotate-hover");
+                                shape.style.setProperty("--mshape-rotation", `${rotation}deg`);
+                                shape.style.removeProperty("transform");
+                                shape.classList.add("mshape-rotate-loop");
+                            }}
+                            onPointerOut={(event) => {
+                                if (
+                                    event.relatedTarget instanceof Node
+                                    && event.currentTarget.contains(event.relatedTarget)
+                                ) return;
+
+                                const shape = event.currentTarget.querySelector<HTMLElement>(".mshape-1");
+                                if (!shape) return;
+
+                                const rotation = getShapeRotation(shape);
+                                const remainder = rotation % 30;
+                                const targetRotation = remainder <= 15
+                                    ? rotation - remainder
+                                    : rotation + 30 - remainder;
+
+                                shape.classList.remove("mshape-rotate-loop");
+                                shape.classList.add("mshape-rotate-hover");
+                                shape.style.setProperty("--mshape-rotation", `${rotation}deg`);
+                                shape.style.removeProperty("transform");
+                                void shape.offsetWidth;
+                                shape.style.setProperty("--mshape-rotation", `${targetRotation}deg`);
+                            }}
+                        >
                             <Link
                                 href="/settings/logs"
                                 className="stack" style={{
