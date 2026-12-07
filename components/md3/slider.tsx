@@ -43,7 +43,7 @@ interface SliderProps {
     onChange: (value: number) => void;
     className?: string;
     style?: CSSProperties;
-    thumbLabel?: any;
+    thumbLabel?: string | number;
     precision?: PrecisionFormat;
     icon?: React.ReactNode;
 }
@@ -66,6 +66,7 @@ export default function Slider({
     const dragRef = useRef(false);
     const [containerWidth, setContainerWidth] = useState(0);
     const [isPressed, setIsPressed] = useState(false);
+    const [hoveredValue, setHoveredValue] = useState<number | null>(null);
 
     useEffect(() => {
         const container = containerRef.current;
@@ -150,10 +151,10 @@ export default function Slider({
         marginInlineStart: Math.min(0, end - start),
     });
 
-    const updateValueFromPosition = useCallback(
+    const getValueFromPosition = useCallback(
         (clientX: number) => {
             const container = containerRef.current;
-            if (!container) return;
+            if (!container) return null;
 
             const rect = container.getBoundingClientRect();
             const isRtl = window.getComputedStyle(container).direction === "rtl";
@@ -170,26 +171,42 @@ export default function Slider({
                 const steppedValue = Math.round((rawValue - min) / step) * step + min;
                 rawValue = Math.min(max, Math.max(min, steppedValue));
             }
-            onChange(rawValue);
+            return rawValue;
         },
-        [min, max, step, onChange]
+        [min, max, step]
+    );
+
+    const updateValueFromPosition = useCallback(
+        (clientX: number) => {
+            const nextValue = getValueFromPosition(clientX);
+            if (nextValue !== null) onChange(nextValue);
+        },
+        [getValueFromPosition, onChange]
     );
 
     const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
         if (e.button !== 0) return;
         e.currentTarget.setPointerCapture(e.pointerId);
         dragRef.current = true;
+        setHoveredValue(null);
         setIsPressed(true);
         updateValueFromPosition(e.clientX);
     };
 
     const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
-        if (!dragRef.current) return;
-        updateValueFromPosition(e.clientX);
+        if (dragRef.current) {
+            updateValueFromPosition(e.clientX);
+            return;
+        }
+
+        if (e.pointerType === "touch" || !window.matchMedia("(hover: hover)").matches) return;
+        const nextValue = getValueFromPosition(e.clientX);
+        setHoveredValue((currentValue) => currentValue === nextValue ? currentValue : nextValue);
     };
 
     const handlePointerUp = (e: React.PointerEvent<HTMLDivElement>) => {
         dragRef.current = false;
+        setHoveredValue(null);
         setIsPressed(false);
         if (e.currentTarget.hasPointerCapture(e.pointerId))
             e.currentTarget.releasePointerCapture(e.pointerId);
@@ -197,6 +214,7 @@ export default function Slider({
 
     const handlePointerCancel = () => {
         dragRef.current = false;
+        setHoveredValue(null);
         setIsPressed(false);
     };
 
@@ -226,7 +244,6 @@ export default function Slider({
     const startFillEnd = trackSegments.find((segment) => segment.key === "start-fill")?.end ?? 0;
     const endFillStart = trackSegments.find((segment) => segment.key === "end-fill")?.start ?? 0;
     const endFillEnd = trackSegments.find((segment) => segment.key === "end-fill")?.end ?? 0;
-
     return (
         <div
             ref={containerRef}
@@ -235,11 +252,11 @@ export default function Slider({
                 display: "flex",
                 alignItems: "center", 
                 position: "relative",
-                "--slider-thumb-label": `"${thumbLabel}"`,
                 ...style
             } as CSSProperties}
             onPointerDown={handlePointerDown}
             onPointerMove={handlePointerMove}
+            onPointerLeave={() => setHoveredValue(null)}
             onPointerUp={handlePointerUp}
             onPointerCancel={handlePointerCancel}
             onLostPointerCapture={handlePointerCancel}
@@ -270,7 +287,17 @@ export default function Slider({
                     height: "100%",
                     flex: "none",
                 }}
-            />
+            >
+                <span className="slider-thumb-label">
+                    {thumbLabel}
+                    {hoveredValue !== null &&
+                        <>
+                            <i className="icon" style={{ color: "rgb(var(--md-color-outline-variant))" }}>arrow_forward</i>
+                            {formatPrecision(hoveredValue, precision)}
+                        </>
+                    }
+                </span>
+            </div>
 
             {showTicks && ticks.map((tickVal) => {
                 const tickRatio = range === 0 ? 0 : (tickVal - min) / range;

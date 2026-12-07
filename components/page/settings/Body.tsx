@@ -468,7 +468,7 @@ export default function Body() {
                     <div className="row-group long">
                         
                         <span className="text-main-name">
-                            <i className="icon">light_mode</i>
+                            <i className="icon">brightness_6</i>
                             <p>Lightness</p>
                         </span>
                         <div className="btn-group w-[stretch]">
@@ -959,7 +959,7 @@ export default function Body() {
                                     size="12rem"
                                 />
                                 <div className="emph z-1 text-[2rem] text-[rgb(var(--md-color-on-tertiary-container))]! pointer-events-none">
-                                    v0.124.21
+                                    v0.124.22
                                 </div>
                                 {/* Version */}
                             </Link>
