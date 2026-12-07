@@ -4023,21 +4023,23 @@ button.section-color-label {
 
 .mshape-hover:hover .stack .mshape-1 {
     scale: 1.1;
-    animation: mshape-1-spin 10s linear infinite;
 }
 
-.mshape-hover:hover .stack .mshape-2 {
-    transform: rotate(22deg) !important;
-}
-
-.mshape-1,
-.mshape-2 {
+.mshape-1 {
     transition: var(--easing-default);
 }
 
+.mshape-1.mshape-rotate-hover {
+    transform: rotate(var(--mshape-rotation));
+}
+
+.mshape-1.mshape-rotate-loop {
+    animation: mshape-1-spin 10s linear infinite;
+}
+
 @keyframes mshape-1-spin {
-    from { transform: rotate(0deg); }
-    to { transform: rotate(360deg); }
+    from { transform: rotate(var(--mshape-rotation)); }
+    to { transform: rotate(calc(var(--mshape-rotation) + 360deg)); }
 }
 
 /*
