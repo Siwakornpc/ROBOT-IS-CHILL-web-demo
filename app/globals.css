@@ -4031,6 +4031,9 @@ button.section-color-label {
 .mshape-hover:hover .stack .mshape-1 {
     scale: 1.1;
 }
+.mshape-hover:active .stack .mshape-1 {
+    scale: .9;
+}
 
 .mshape-1 {
     transition: var(--easing-default);
