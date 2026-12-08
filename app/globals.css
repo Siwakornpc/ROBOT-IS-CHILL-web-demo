@@ -549,40 +549,40 @@ hr {
 }
 
 .primary {
-    color: rgb(var(--md-color-on-primary));
-    background: rgb(var(--md-color-primary));
+    color: rgb(var(--md-color-on-primary)) !important;
+    background: rgb(var(--md-color-primary)) !important;
 }
 .secondary {
-    color: rgb(var(--md-color-on-secondary));
-    background: rgb(var(--md-color-secondary));
+    color: rgb(var(--md-color-on-secondary)) !important;
+    background: rgb(var(--md-color-secondary)) !important;
 }
 .tertiary {
-    color: rgb(var(--md-color-on-tertiary));
-    background: rgb(var(--md-color-tertiary));
+    color: rgb(var(--md-color-on-tertiary)) !important;
+    background: rgb(var(--md-color-tertiary)) !important;
 }
 .primary-container {
-    color: rgb(var(--md-color-on-primary-container));
-    background: rgb(var(--md-color-primary-container));
+    color: rgb(var(--md-color-on-primary-container)) !important;
+    background: rgb(var(--md-color-primary-container)) !important;
 }
 .secondary-container {
-    color: rgb(var(--md-color-on-secondary-container));
-    background: rgb(var(--md-color-secondary-container));
+    color: rgb(var(--md-color-on-secondary-container)) !important;
+    background: rgb(var(--md-color-secondary-container)) !important;
 }
 .tertiary-container {
-    color: rgb(var(--md-color-on-tertiary-container));
-    background: rgb(var(--md-color-tertiary-container));
+    color: rgb(var(--md-color-on-tertiary-container)) !important;
+    background: rgb(var(--md-color-tertiary-container)) !important;
 }
 .primary-text {
-    color: rgb(var(--md-color-primary));
+    color: rgb(var(--md-color-primary)) !important;
 }
 .secondary-text {
-    color: rgb(var(--md-color-secondary));
+    color: rgb(var(--md-color-secondary)) !important;
 }
 .tertiary-text {
-    color: rgb(var(--md-color--tertiary));
+    color: rgb(var(--md-color--tertiary)) !important;
 }
 .variant-text {
-    color: var(--variant);
+    color: var(--variant) !important;
 }
 
 /*
