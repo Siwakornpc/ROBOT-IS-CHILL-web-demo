@@ -61,14 +61,12 @@ export default function Body({
     const thisSRef = useRef<HTMLDivElement>(null);
 
     const statusBarRef = useRef<HTMLDivElement>(null);
+    const runControlsRef = useRef<HTMLDivElement>(null);
+    const leftControlsRef = useRef<HTMLDivElement>(null);
+    const splitToggleRef = useRef<HTMLDivElement>(null);
     const [isVerySmallScreen, setIsVerySmallScreen] = useState(false);
-
-    const statusBarSize = useRef("full");
-
-    const prevBarWidth = useRef({
-        s: 0,
-        vs: 0,
-    });
+    const statusDensityRef = useRef<"full" | "small" | "collapsed">("full");
+    const statusWidthsRef = useRef({ full: 0, small: 0 });
 
     useEffect(() => {
         let active = true;
@@ -311,8 +309,11 @@ export default function Body({
         const mainBody = mainBodyRef.current;
         const thisS = thisSRef.current;
         const statusBar = statusBarRef.current;
+        const runControls = runControlsRef.current;
+        const leftControls = leftControlsRef.current;
+        const splitToggle = splitToggleRef.current;
 
-        if (!mainBody || !thisS) return;
+        if (!mainBody || !thisS || !runControls || !leftControls) return;
 
         const updateLayout = () => {
             const axis = getSplitAxisMetrics(
@@ -326,34 +327,40 @@ export default function Body({
                 );
             }
 
-            const width = thisS.getBoundingClientRect().width;
             const barWidth = statusBar?.getBoundingClientRect().width ?? 0;
             const isLeftRight = activeSplitscreen === "left-right";
-            const threshold = isLeftRight ? 122 : 142;
+            const density = statusDensityRef.current;
+            if (density !== "collapsed") {
+                statusWidthsRef.current[density] = barWidth;
+            }
 
-            const toSmall = width - (prevBarWidth.current.s || barWidth) < threshold;
+            const splitToggleWidth = splitToggle?.getBoundingClientRect().width ?? 0;
+            const availableWidth = Math.max(
+                0,
+                runControls.getBoundingClientRect().width -
+                    leftControls.getBoundingClientRect().width -
+                    splitToggleWidth -
+                    (splitToggle ? 16 : 8)
+            );
+            const fullWidth = statusWidthsRef.current.full;
+            const smallWidth = statusWidthsRef.current.small;
+            const nextDensity = fullWidth > 0 && availableWidth >= fullWidth
+                ? "full"
+                : smallWidth > 0 && availableWidth >= smallWidth
+                    ? "small"
+                    : density === "full" && smallWidth === 0
+                        ? "small"
+                        : "collapsed";
 
-            statusBarSize.current = toSmall ? "small" : "full";
-
-            const toVerySmall = statusBarSize.current === "small" &&
-                prevBarWidth.current.s !== barWidth &&
-                width - (prevBarWidth.current.vs || barWidth) < threshold;
+            statusDensityRef.current = nextDensity;
+            const toSmall = nextDensity === "small";
+            const toVerySmall = nextDensity === "collapsed";
 
             setIsSmallScreen(!isLeftRight && toSmall);
             setIsVerySmallScreen(!isLeftRight && toVerySmall);
             setIsSmallLeftSplitScreen(isLeftRight && toSmall);
             setVerySmallLeftSplitScreen(isLeftRight && toVerySmall);
 
-            if (width - (prevBarWidth.current.s || barWidth) > threshold) {
-                prevBarWidth.current.s = barWidth;
-            }
-
-            if (width - (prevBarWidth.current.vs || barWidth) > threshold && (
-                statusBarSize.current === "small" &&
-                prevBarWidth.current.s !== barWidth
-            )) {
-                prevBarWidth.current.vs = barWidth;
-            }
         };
 
         updateLayout();
@@ -362,9 +369,14 @@ export default function Body({
 
         resizeObserver.observe(mainBody);
         resizeObserver.observe(thisS);
+        resizeObserver.observe(runControls);
+        resizeObserver.observe(leftControls);
 
         if (statusBar) {
             resizeObserver.observe(statusBar);
+        }
+        if (splitToggle) {
+            resizeObserver.observe(splitToggle);
         }
 
         return () => resizeObserver.disconnect();
@@ -414,8 +426,8 @@ export default function Body({
                 style={{ "--split-position": `${splitPosition}px` } as React.CSSProperties}
             >
                 <div ref={thisSRef} className="flex flex-col gap-[8px] this-s">
-                    <div className="run-controls">
-                        <div className="flex gap-[8px] items-center">
+                    <div ref={runControlsRef} className="run-controls">
+                        <div ref={leftControlsRef} className="flex gap-[8px] items-center">
                             <p className="text-label">Execute</p>
                             <ExecutionModeSelect mode={renderMode} onModeChange={onRenderModeChange} />
                         </div>
@@ -433,7 +445,7 @@ export default function Body({
                             </div>
                             
                             {isMounted && isSideBySideSupported && activeSplitscreen === "top-bottom" && (
-                                <div className="status-bar splitscreen">
+                                <div ref={splitToggleRef} className="status-bar splitscreen">
                                     <button
                                         type="button"
                                         className="status status-btn"
