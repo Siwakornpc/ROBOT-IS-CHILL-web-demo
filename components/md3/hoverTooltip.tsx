@@ -3,19 +3,19 @@
 import React, { useLayoutEffect, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 
-interface HoverTooltipGenericProps {
+interface HoverTooltipProps {
     children: React.ReactNode;
     content: React.ReactNode;
     delay?: number;
     className?: string;
 }
 
-export function HoverTooltipGeneric({
+export function HoverTooltip({
     children,
     content,
     delay = 600,
     className = "",
-}: HoverTooltipGenericProps) {
+}: HoverTooltipProps) {
     const [isOpen, setIsOpen] = useState(false);
     const [position, setPosition] = useState({ left: 0, top: 0, visibility: "hidden" as "hidden" | "visible" });
     const anchorRef = useRef<HTMLSpanElement>(null);
@@ -104,7 +104,7 @@ export function HoverTooltipGeneric({
                     onMouseEnter={cancelTimeout}
                     onMouseLeave={handleMouseLeave}
                 >
-                    <div className={`hover-tooltip-generic m-[4px] ${className}`}>
+                    <div className={`hover-tooltip m-[4px] ${className}`}>
                         {content}
                     </div>
                 </div>

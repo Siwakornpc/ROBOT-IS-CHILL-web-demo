@@ -482,7 +482,7 @@ export default function Body() {
                         <div className="btn-group w-[stretch]">
                             <button
                                 type="button"
-                                className="btn ibtn xsmall plain"
+                                className={`btn ibtn xsmall plain ${theme.brightness - 1 < -30 ? "disabled" : ""}`}
                                 onClick={() => updateTheme({brightness: clamp(theme.brightness - 1, -30, 30)})}
                             ><i className="icon">remove</i>
                             </button>
@@ -496,7 +496,7 @@ export default function Body() {
                             />
                             <button
                                 type="button"
-                                className="btn ibtn xsmall plain"
+                                className={`btn ibtn xsmall plain ${theme.brightness + 1 > 30 ? "disabled" : ""}`}
                                 onClick={() => updateTheme({brightness: clamp(theme.brightness + 1, -30, 30)})}
                             ><i className="icon">add</i>
                             </button>
@@ -561,7 +561,7 @@ export default function Body() {
                         >
                             <button
                                 type="button"
-                                className="btn ibtn xsmall plain"
+                                className={`btn ibtn xsmall plain ${font.sansSize - 1 < 12 ? "disabled" : ""}`}
                                 onClick={() => updateFont({ sansSize: clamp(font.sansSize - 1, 12, 28) })}
                             ><i className="icon">remove</i>
                             </button>
@@ -575,7 +575,7 @@ export default function Body() {
                             />
                             <button
                                 type="button"
-                                className="btn ibtn xsmall plain"
+                                className={`btn ibtn xsmall plain ${font.sansSize + 1 > 28 ? "disabled" : ""}`}
                                 onClick={() => updateFont({ sansSize: clamp(font.sansSize + 1, 12, 28) })}
                             ><i className="icon">add</i>
                             </button>
@@ -605,7 +605,7 @@ export default function Body() {
                         >
                             <button
                                 type="button"
-                                className="btn ibtn xsmall plain"
+                                className={`btn ibtn xsmall plain ${font.codeSize - 1 < 10 ? "disabled" : ""}`}
                                 onClick={() => updateFont({ codeSize: clamp(font.codeSize - 1, 10, 28) })}
                             ><i className="icon">remove</i>
                             </button>
@@ -619,7 +619,7 @@ export default function Body() {
                             />
                             <button
                                 type="button"
-                                className="btn ibtn xsmall plain"
+                                className={`btn ibtn xsmall plain ${font.codeSize + 1 > 28 ? "disabled" : ""}`}
                                 onClick={() => updateFont({ codeSize: clamp(font.codeSize + 1, 10, 28) })}
                             ><i className="icon">add</i>
                             </button>
@@ -764,7 +764,7 @@ export default function Body() {
                         >
                             <button
                                 type="button"
-                                className="btn ibtn xsmall plain"
+                                className={`btn ibtn xsmall plain ${editorSettings.tabSize - 1 < 1 ? "disabled" : ""}`}
                                 onClick={() => updateEditorSettings({ tabSize: clamp(editorSettings.tabSize - 1, 1, 8) })}
                             ><i className="icon">remove</i>
                             </button>
@@ -779,7 +779,7 @@ export default function Body() {
                             />
                             <button
                                 type="button"
-                                className="btn ibtn xsmall plain"
+                                className={`btn ibtn xsmall plain ${editorSettings.tabSize + 1 > 8 ? "disabled" : ""}`}
                                 onClick={() => updateEditorSettings({ tabSize: clamp(editorSettings.tabSize + 1, 1, 8) })}
                             ><i className="icon">add</i>
                             </button>
@@ -1001,7 +1001,7 @@ export default function Body() {
                                     size="12rem"
                                 />
                                 <div className="emph z-1 text-[2rem] text-[rgb(var(--md-color-on-tertiary-container))]! pointer-events-none">
-                                    v0.124.22
+                                    v0.124.23
                                 </div>
                                 {/* Version */}
                             </Link>

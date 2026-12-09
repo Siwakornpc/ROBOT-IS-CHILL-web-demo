@@ -447,7 +447,7 @@ export function useEditorEngine({
         };
 
         const handleHoverMouseDown = (e: MouseEvent) => {
-            if (e.target instanceof Element && e.target.closest(".hover-tooltip")) return;
+            if (e.target instanceof Element && e.target.closest(".macro-hover-tooltip")) return;
             closeHover();
         };
 

@@ -4148,10 +4148,10 @@ button.section-color-label {
 }
 
 /*
-    hover tooltip
+    macro tooltip
 */
 
-.hover-tooltip {
+.macro-hover-tooltip {
     position: fixed;
     overflow-y: auto;
     width: 400px;
@@ -4159,8 +4159,7 @@ button.section-color-label {
     font-family: var(--font-family-sans);
     font-size: var(--font-size-code);
     line-height: var(--editor-line-height);
-    padding: 8px 10px;
-    margin: -4px;
+    padding: 12px;
     border-radius: 12px;
     background: rgb(var(--md-color-surface));
     box-shadow: var(--elevation-3);
@@ -4169,7 +4168,7 @@ button.section-color-label {
     --scrollbar-mb: 4px;
 }
 
-.hover-tooltip-value {
+.macro-hover-tooltip-value {
     font-family: var(--font-family-code);
     font-size: var(--font-size-code);
     word-wrap: break-word;
@@ -4183,7 +4182,7 @@ button.section-color-label {
     hover toolip generic
 */
 
-.hover-tooltip-generic {
+.hover-tooltip {
     display: flex;
     flex-direction: column;
     gap: 8px;

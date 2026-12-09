@@ -4,7 +4,7 @@
 import { useEffect, useState } from "react";
 import { DiscordMarkdown } from "../../../DiscordMarkdown";
 import LoadingIndicator from "@/components/md3/LoadingIndicator";
-import { HoverTooltipGeneric } from "@/components/HoverTooltipGeneric";
+import { HoverTooltip } from "@/components/md3/hoverTooltip";
 
 type Commit = {
     sha: string;
@@ -341,7 +341,7 @@ hr:not(:first-child, :nth-child(2)) {
                                         </div>
                                         {commit.isVersionConflict && (
                                             <div className="flex gap-1">
-                                                <HoverTooltipGeneric
+                                                <HoverTooltip
                                                     content={
                                                         commit.conflictReason
                                                         ? <div className="flex flex-wrap gap-[0.25em] items-center">
@@ -364,7 +364,7 @@ hr:not(:first-child, :nth-child(2)) {
                                                     <span className="warning-label">
                                                         <i className="icon">warning</i>
                                                     </span>
-                                                </HoverTooltipGeneric>
+                                                </HoverTooltip>
                                             </div>
                                         )}
                                     </div>
