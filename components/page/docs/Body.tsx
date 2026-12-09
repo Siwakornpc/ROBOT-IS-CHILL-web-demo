@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { DiscordMarkdown } from "@/components/DiscordMarkdown";
+import MenuSelect from "@/components/md3/MenuSelect";
 
 export default function Body() {
     const [files, setFiles] = useState<string[] | null>(null);
@@ -76,7 +77,13 @@ export default function Body() {
     return (
         <main className="flex w-full">
             {files !== null &&
-                <div className="bg-[rgb(var(--md-color-surface-container))] h-full box-content ascroll-y w-[200px]">
+                <div
+                    className="
+                    bg-[rgb(var(--md-color-surface-container))] h-full
+                    box-content ascroll-y w-[200px]
+                    max-[700px]:hidden
+                    "
+                >
                     <div className="flex flex-col">
                         {files.map(file => 
                             <button
@@ -91,6 +98,27 @@ export default function Body() {
                 </div>
             }
             <main className="min-w-0 flex-1 ascroll-y docs-page">
+                <div className="mt-[8px] min-[700px]:hidden sticky top-2 z-490000 flex w-full justify-center">
+                    {files !== null && (<>
+                        <style>
+                            {`.menu { width: calc(100% - 24px);  left: 12px !important;}`}
+                        </style>
+                        <MenuSelect
+                            id="page-select"
+                            title="Pages"
+                            value={selectedFile ?? ""}
+                            options={
+                                (files ?? []).map(file => ({
+                                    value: file,
+                                    label: file.slice(0, -3)
+                                }))
+                            }
+                            onChange={(file) => void read(`${docsPath}/${file}`)}
+                            style={{width: 'stretch', boxShadow: 'var(--elevation-3)'}}
+                            placement="bottom-center"
+                        />
+                    </>)}
+                </div>
                 <div className="main-body">
                     {error !== null && <p role="alert">{error}</p>}
                     {selectedFile !== null && (<>

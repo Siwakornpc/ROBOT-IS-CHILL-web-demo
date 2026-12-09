@@ -1072,19 +1072,18 @@ hr {
     text-wrap: nowrap;
     overflow: hidden;
     border-radius: 12px;
-    transition: border-radius var(--easing-fast-ex),
+    /* transition: border-radius var(--easing-fast-ex),
                 width var(--easing-fast-ex),
                 padding var(--easing-fast-ex),
                 margin var(--easing-fast-ex),
                 border-right-width 400ms var(--easing-standard),
                 color var(--easing-fast-ex-effect),
-                background var(--easing-fast-ex-effect);
+                background var(--easing-fast-ex-effect); */
 }
 .tab:hover {
     background: var(--surface-hovered);
 }
 .tab:active {
-    border-radius: 8px;
     background: var(--surface-pressed);
 }
 .tab.selected {
