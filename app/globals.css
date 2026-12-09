@@ -2,7 +2,7 @@
 
 :root {
     --font-family-sans: var(--font-google-sans-flex);
-    --font-family-code: var(--font-cascadia-code);
+    --font-family-mono: var(--font-cascadia-code);
     --font-size: 16px;
 
     --max-priority-z-index: 2147483647;
@@ -136,16 +136,16 @@
 }
 
 @theme inline {
-  --color-background: var(--body);
-  --color-foreground: var(--normal);
-  --font-sans: var(--font-family-sans);
-  --font-mono: var(--font-family-code);
+    --color-background: var(--body);
+    --color-foreground: var(--normal);
+    --font-sans: var(--font-family-sans);
+    --font-mono: var(--font-family-mono);
 }
 
 @font-face {
-  font-family: 'ricwd-icons';
-  font-style: normal;
-  src: url(/ricwd-icons.woff2) format('woff2');
+    font-family: 'ricwd-icons';
+    font-style: normal;
+    src: url(/ricwd-icons.woff2) format('woff2');
 }
 
 ol {
@@ -322,7 +322,12 @@ s {
     background: rgb(var(--md-color-surface-container));
     border-radius: 8px;
 
-    font-family: var(--font-family-code);
+    font-family: var(--font-family-mono);
+    font-variant-ligatures: none;
+    font-feature-settings:
+        "liga" 0,
+        "clig" 0,
+        "calt" 0;
     font-size: 0.875em;
 }
 
@@ -351,7 +356,12 @@ s {
 
 .discord-markdown .discord-code-block code {
     display: inline;
-    font-family: var(--font-family-code);
+    font-family: var(--font-family-mono);
+    font-variant-ligatures: none;
+    font-feature-settings:
+        "liga" 0,
+        "clig" 0,
+        "calt" 0;
     font-size: 0.875rem;
     white-space: pre-wrap;
 }
@@ -1854,7 +1864,12 @@ hr {
     border-radius: 8px;
     background: var(--editor-body);
     border: 1px solid var(--editor-outline);
-    font-family: var(--font-family-code);
+    font-family: var(--font-family-mono);
+    font-variant-ligatures: none;
+    font-feature-settings:
+        "liga" 0,
+        "clig" 0,
+        "calt" 0;
     font-size: var(--font-size-code);
     transition: 200ms var(--easing-standard);
     font-weight: bold;
@@ -1864,7 +1879,12 @@ hr {
     transition: 0s;
 }
 .execution-mode-select-options .menu-option:not(.selected) .menu-option-icon {
-    font-family: var(--font-family-code);
+    font-family: var(--font-family-mono);
+    font-variant-ligatures: none;
+    font-feature-settings:
+        "liga" 0,
+        "clig" 0,
+        "calt" 0;
     font-size: var(--font-size-code);
 }
 
@@ -2429,7 +2449,12 @@ main.ascroll-y .main-body {
 .gutter-line {
     min-height: var(--editor-line-height);
     line-height: var(--editor-line-height);
-    font-family: var(--font-family-code);
+    font-family: var(--font-family-mono);
+    font-variant-ligatures: none;
+    font-feature-settings:
+        "liga" 0,
+        "clig" 0,
+        "calt" 0;
     font-size: var(--font-size-code);
     text-align: end;
     padding: 0 8px;
@@ -2459,7 +2484,12 @@ main.ascroll-y .main-body {
     min-height: 100%;
     padding: 4px 0;
     outline: none;
-    font-family: var(--font-family-code);
+    font-family: var(--font-family-mono);
+    font-variant-ligatures: none;
+    font-feature-settings:
+        "liga" 0,
+        "clig" 0,
+        "calt" 0;
     font-size: var(--font-size-code);
     line-height: var(--editor-line-height);
     tab-size: var(--editor-tab-size, 4);
@@ -2511,7 +2541,12 @@ main.ascroll-y .main-body {
     text-align: center;
 }
 .editor-whitespace-space:after {
-    font-family: var(--font-family-code);
+    font-family: var(--font-family-mono);
+    font-variant-ligatures: none;
+    font-feature-settings:
+        "liga" 0,
+        "clig" 0,
+        "calt" 0;
     content: "·";
 }
 /* .editor-whitespace-tab:after {
@@ -2698,7 +2733,12 @@ main.ascroll-y .main-body {
 #render-output {
     display: flex;
     position: sticky;
-    font-family: var(--font-family-code);
+    font-family: var(--font-family-mono);
+    font-variant-ligatures: none;
+    font-feature-settings:
+        "liga" 0,
+        "clig" 0,
+        "calt" 0;
     font-size: var(--font-size-code);
     word-wrap: break-word;
     white-space: break-spaces;
@@ -2738,7 +2778,12 @@ main.ascroll-y .main-body {
     border-radius: 8px;
 }
 #macrosia-output {
-    font-family: var(--font-family-code);
+    font-family: var(--font-family-mono);
+    font-variant-ligatures: none;
+    font-feature-settings:
+        "liga" 0,
+        "clig" 0,
+        "calt" 0;
     font-size: var(--font-size-code);
     word-wrap: break-word;
     white-space: break-spaces;
@@ -2753,7 +2798,12 @@ main.ascroll-y .main-body {
     justify-content: center;
     align-items: center;
 
-    font-family: var(--font-family-code);
+    font-family: var(--font-family-mono);
+    font-variant-ligatures: none;
+    font-feature-settings:
+        "liga" 0,
+        "clig" 0,
+        "calt" 0;
     font-size: var(--font-size-code);
 
     user-select: none;
@@ -3328,7 +3378,12 @@ main.ascroll-y .main-body {
     grid-area: stack;
     position: absolute;
     color: var(--error);
-    font-family: var(--font-family-code);
+    font-family: var(--font-family-mono);
+    font-variant-ligatures: none;
+    font-feature-settings:
+        "liga" 0,
+        "clig" 0,
+        "calt" 0;
     font-size: 14px;
     font-weight: bold;
 }
@@ -3347,7 +3402,12 @@ main.ascroll-y .main-body {
 .search-item-variant,
 .search-item-flag {
     max-height: 6rem;
-    font-family: var(--font-family-code);
+    font-family: var(--font-family-mono);
+    font-variant-ligatures: none;
+    font-feature-settings:
+        "liga" 0,
+        "clig" 0,
+        "calt" 0;
     font-size: 1rem;
     text-align: center;
     word-wrap: anywhere;
@@ -3408,7 +3468,12 @@ main.ascroll-y .main-body {
 .search-details-variant,
 .search-details-flag {
     text-align: center;
-    font-family: var(--font-family-code);
+    font-family: var(--font-family-mono);
+    font-variant-ligatures: none;
+    font-feature-settings:
+        "liga" 0,
+        "clig" 0,
+        "calt" 0;
     margin: 2rem auto;
     word-wrap: break-word;
     max-height: fit-content;
@@ -3499,7 +3564,12 @@ main.ascroll-y .main-body {
     content: attr(data-frame-tiled);
 
     color: var(--normal);
-    font-family: var(--font-family-code);
+    font-family: var(--font-family-mono);
+    font-variant-ligatures: none;
+    font-feature-settings:
+        "liga" 0,
+        "clig" 0,
+        "calt" 0;
     font-size: 1.2rem;
 
     opacity: 0.8;
@@ -3542,7 +3612,12 @@ main.ascroll-y .main-body {
 
     position: relative;
     text-align: center;
-    font-family: var(--font-family-code);
+    font-family: var(--font-family-mono);
+    font-variant-ligatures: none;
+    font-feature-settings:
+        "liga" 0,
+        "clig" 0,
+        "calt" 0;
     font-size: 1rem;
     color: var(--contrast, var(--normal));
     user-select: none;
@@ -3780,7 +3855,12 @@ main.ascroll-y .main-body {
 .search-details-detailbox.macro,
 .search-details-detailbox.variant,
 .search-details-detailbox.flag {
-    font-family: var(--font-family-code);
+    font-family: var(--font-family-mono);
+    font-variant-ligatures: none;
+    font-feature-settings:
+        "liga" 0,
+        "clig" 0,
+        "calt" 0;
     font-size: var(--font-size-code);
     white-space: pre-wrap;
 }
@@ -4110,7 +4190,12 @@ button.section-color-label {
     overflow-y: auto;
     width: 400px;
     max-height: 200px;
-    font-family: var(--font-family-code);
+    font-family: var(--font-family-mono);
+    font-variant-ligatures: none;
+    font-feature-settings:
+        "liga" 0,
+        "clig" 0,
+        "calt" 0;
     font-size: var(--font-size);
     line-height: var(--editor-line-height);
     padding: 4px;
@@ -4218,7 +4303,12 @@ button.section-color-label {
 }
 
 .macro-hover-tooltip-value {
-    font-family: var(--font-family-code);
+    font-family: var(--font-family-mono);
+    font-variant-ligatures: none;
+    font-feature-settings:
+        "liga" 0,
+        "clig" 0,
+        "calt" 0;
     font-size: var(--font-size-code);
     word-wrap: break-word;
 }
@@ -4282,7 +4372,12 @@ button.section-color-label {
     align-items: center;
     justify-content: center;
     gap: 8px;
-    font-family: var(--font-family-code);
+    font-family: var(--font-family-mono);
+    font-variant-ligatures: none;
+    font-feature-settings:
+        "liga" 0,
+        "clig" 0,
+        "calt" 0;
     font-size: calc(14 / 16 * var(--font-size));
     font-weight: 500;
     line-height: calc(20 / 16 * var(--font-size));
@@ -4314,7 +4409,12 @@ a.committer:hover {
     align-items: center;
     justify-content: center;
     gap: 8px;
-    font-family: var(--font-family-code);
+    font-family: var(--font-family-mono);
+    font-variant-ligatures: none;
+    font-feature-settings:
+        "liga" 0,
+        "clig" 0,
+        "calt" 0;
     font-size: calc(14 / 16 * var(--font-size));
     font-weight: 500;
     line-height: calc(20 / 16 * var(--font-size));
