@@ -196,8 +196,6 @@ async function fetchVersionGroups() {
 
     for (let i = 0; i < resolvedCommits.length; i++) {
         const commit = resolvedCommits[i];
-        const olderCommit = resolvedCommits[i + 1];
-
         const [message, ...description] = commit.commit.message.split("\n");
 
         const commitInfo = {
@@ -339,34 +337,31 @@ hr:not(:first-child, :nth-child(2)) {
                                                 : <span className="committer">{commit.author.name}</span>
                                             }
                                         </div>
-                                        {commit.isVersionConflict && (
+                                        {commit.isVersionConflict &&
                                             <div className="flex gap-1">
-                                                <HoverTooltip
-                                                    content={
-                                                        commit.conflictReason
-                                                        ? <div className="flex flex-wrap gap-[0.25em] items-center">
-                                                            {commit.conflictReason.split(/(\[\[lc:.*?\]\])/g).map((part, index) => {
-                                                                const match = part.match(/^\[\[lc:(.*?)\]\]$/);
-                                                                return match
-                                                                    ? <a
-                                                                        href={`https://github.com/Siwakornpc/ROBOT-IS-CHILL-web-demo/commit/${match[1].slice(0, 7)}`}
-                                                                        target="_blank"
-                                                                        rel="noopener noreferrer"
-                                                                        className="commit-label"
-                                                                        key={index}
-                                                                    ><i className="icon">commit</i><span>{match[1].slice(0, 7)}</span></a>
-                                                                    : part;
-                                                            })}
-                                                        </div>
-                                                        : "Unknown conflict reason."
-                                                    }
-                                                >
-                                                    <span className="warning-label">
-                                                        <i className="icon">warning</i>
-                                                    </span>
+                                                <HoverTooltip content={
+                                                    commit.conflictReason
+                                                    ? <div className="flex flex-wrap gap-[0.25em] items-center">
+                                                        {commit.conflictReason.split(/(\[\[lc:.*?\]\])/g).map((part, index) => {
+                                                            const match = part.match(/^\[\[lc:(.*?)\]\]$/);
+                                                            return match
+                                                                ? <a
+                                                                    href={`https://github.com/Siwakornpc/ROBOT-IS-CHILL-web-demo/commit/${match[1].slice(0, 7)}`}
+                                                                    target="_blank"
+                                                                    rel="noopener noreferrer"
+                                                                    className="commit-label"
+                                                                    key={index}
+                                                                ><i className="icon">commit</i><span>{match[1].slice(0, 7)}</span>
+                                                                </a>
+                                                                : part;
+                                                        })}
+                                                    </div>
+                                                    : "Unknown conflict reason."
+                                                }>
+                                                    <span className="warning-label"><i className="icon">warning</i></span>
                                                 </HoverTooltip>
                                             </div>
-                                        )}
+                                        }
                                     </div>
 
                                     <div className="flex flex-col min-w-0 flex-1 mx-[1rem]">
