@@ -969,6 +969,19 @@ function preserveDiscordEmptyLines(
                 !isListItemLine(next) &&
                 !isIndentedContinuation(next);
 
+            const isBlockquoteBoundary =
+                typeof prev === "string" &&
+                typeof next === "string" &&
+                /^ {0,3}>[ \t]/.test(prev) &&
+                !/^ {0,3}>[ \t]/.test(next);
+
+            if (isBlockquoteBoundary) {
+                // Keep the blank line as Markdown structure so following text exits the quote.
+                output.push("\n");
+                while (i + 1 < lines.length && lines[i + 1].trim() === "") i++;
+                continue;
+            }
+
             if (isListBoundaryBreak) {
                 output.push("\n");
                 continue;
@@ -1770,14 +1783,26 @@ function renderNode(
             );
 
         /* Inline code */
-        case "inlineCode":
+        case "inlineCode": {
+            const value = node.value ?? "";
+            if (value.startsWith("key:") && value.length > 4) {
+                return (
+                    <kbd
+                        key={key}
+                        className="keycap"
+                    >{value.slice(4)}
+                    </kbd>
+                );
+            }
+
             return (
                 <code
                     key={key}
                     className="discord-inline-code"
-                >{node.value}
+                >{value}
                 </code>
             );
+        }
 
         /*
          * Code block

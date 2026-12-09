@@ -292,8 +292,8 @@ export default function Slider({
                     {thumbLabel}
                     {hoveredValue !== null && hoveredValue != thumbLabel &&
                         <>
-                            <i className="icon" style={{ color: "rgb(var(--md-color-outline-variant))" }}>arrow_forward</i>
-                            {formatPrecision(hoveredValue, precision)}
+                            <i className="icon" style={{ color: "rgb(var(--md-color-surface-container-highest))" }}>arrow_forward</i>
+                            <span  style={{ color: "rgb(var(--md-color-surface-container-highest))" }}>{formatPrecision(hoveredValue, precision)}</span>
                         </>
                     }
                 </span>

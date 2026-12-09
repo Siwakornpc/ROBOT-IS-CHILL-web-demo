@@ -2,6 +2,13 @@ import { useState, useEffect } from "react";
 import { DiscordMarkdown } from "@/components/DiscordMarkdown";
 import MenuSelect from "@/components/md3/MenuSelect";
 
+function getPageTitle(file: string) {
+    const title = file.replace(/\.[^.]+$/, "");
+    const separator = title.indexOf(" - ");
+
+    return separator === -1 ? title : title.slice(separator + 3);
+}
+
 export default function Body() {
     const [files, setFiles] = useState<string[] | null>(null);
     const [fileText, setFileText] = useState<string | null>(null);
@@ -9,6 +16,11 @@ export default function Body() {
     const [error, setError] = useState<string | null>(null);
     const docsPath = 'docs';
     const [initialized, setInitialized] = useState(false);
+    const selectedIndex = files?.indexOf(selectedFile ?? "") ?? -1;
+    const previousFile = selectedIndex > 0 ? files?.[selectedIndex - 1] : undefined;
+    const nextFile = files && selectedIndex >= 0 && selectedIndex < files.length - 1
+        ? files[selectedIndex + 1]
+        : undefined;
 
     async function read(file: string) {
         setError(null);
@@ -77,13 +89,11 @@ export default function Body() {
     return (
         <main className="flex w-full">
             {files !== null &&
-                <div
-                    className="
+                <div className="
                     bg-[rgb(var(--md-color-surface-container))] h-full
                     box-content ascroll-y w-[200px]
                     max-[700px]:hidden
-                    "
-                >
+                ">
                     <div className="flex flex-col">
                         {files.map(file => 
                             <button
@@ -97,7 +107,7 @@ export default function Body() {
                     </div>
                 </div>
             }
-            <main className="min-w-0 flex-1 ascroll-y docs-page">
+            <main className="flex flex-col flex-1 min-w-0  ascroll-y docs-page">
                 <div className="mt-[8px] min-[700px]:hidden sticky top-2 z-490000 flex w-full justify-center">
                     {files !== null && (<>
                         <style>
@@ -122,10 +132,33 @@ export default function Body() {
                 <div className="main-body">
                     {error !== null && <p role="alert">{error}</p>}
                     {selectedFile !== null && (<>
-                        <h2 className="text-label font-bold">{selectedFile.split("-")[1].slice(1, -3)}</h2>
+                        <h1 className="text-label font-bold">{getPageTitle(selectedFile)}</h1>
                         <hr/>
                     </>)}
                     {fileText !== null && <DiscordMarkdown>{fileText}</DiscordMarkdown>}
+                </div>
+                <div className="grid grid-cols-2 gap-[8px] mt-[64px] mb-[12px]">
+                    {previousFile ?
+                        <button
+                            type="button"
+                            onClick={() => previousFile && void read(`${docsPath}/${previousFile}`)}
+                            className="change-page-btn"
+                        >
+                            <span className="flex variant-text"><i className="icon">arrow_left_alt</i> Previous</span>
+                            <h2 className="m-[0]!">{getPageTitle(previousFile)}</h2>
+                        </button>
+                        : <div />
+                    }
+                    {nextFile &&
+                        <button
+                            type="button"
+                            onClick={() => nextFile && void read(`${docsPath}/${nextFile}`)}
+                            className="change-page-btn"
+                        >
+                            <span className="flex variant-text">Up next <i className="icon">arrow_right_alt</i></span>
+                            <h2 className="m-[0]!">{getPageTitle(nextFile)}</h2>
+                        </button>
+                    }
                 </div>
             </main>
         </main>

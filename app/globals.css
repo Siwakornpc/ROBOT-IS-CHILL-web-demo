@@ -169,10 +169,18 @@ h1, h2, h3, h4, h5, h6 {
 }
 
 h1 {
+    line-height: calc(40 / 16 * var(--font-size));
     --vfont-wdth: 150;
+    margin-block: 0.5em;
 }
 h2 {
+    line-height: calc(32 / 16 * var(--font-size));
     --vfont-wdth: 120;
+    margin-block: 0.4em;
+}
+h3 {
+    font-size: calc(22 / 16 * var(--font-size));
+    line-height: calc(28 / 16 * var(--font-size));
 }
 
 s {
@@ -312,11 +320,23 @@ s {
     padding: 0.1rem 0.3rem;
     color: var(--variant);
     background: rgb(var(--md-color-surface-container));
-    border: 1px solid rgb(var(--md-color-outline-variant));
-    border-radius: 4px;
+    border-radius: 8px;
 
     font-family: var(--font-family-code);
     font-size: 0.875em;
+}
+
+.keycap {
+    display: inline-block;
+    padding: 0.05em 0.35em;
+    border: 1px solid rgb(var(--md-color-outline-variant));
+    border-radius: 4px;
+    background: rgb(var(--md-color-surface-container));
+    box-shadow: 0 1px 0 rgb(var(--md-color-outline-variant));
+    font-family: var(--font-family-code);
+    font-size: 0.8em;
+    line-height: 1.4;
+    white-space: nowrap;
 }
 
 .discord-markdown .discord-code-block {
@@ -1112,6 +1132,36 @@ hr {
     height: 100dvh;
     padding-top: 56px;
     margin-top: -56px;
+}
+
+.change-page-btn {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+    min-width: 0;
+    text-align: start;
+    padding: 24px;
+    border-radius: 24px;
+    background: rgb(var(--md-color-surface-container-low));
+    transition: var(--easing-default-effect), border-radius var(--easing-default);
+}
+
+.change-page-btn h2 {
+    width: 100%;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+}
+
+.change-page-btn:is(:hover, :active) {
+    color: rgb(var(--md-color-on-secondary-container));
+    background: rgb(var(--md-color-secondary-container));
+}
+.change-page-btn:is(:hover, :active) span {
+    color: rgb(var(--md-color-on-secondary-container)) !important;
+}
+.change-page-btn:active {
+    border-radius: 48px;
 }
 
 .chip {

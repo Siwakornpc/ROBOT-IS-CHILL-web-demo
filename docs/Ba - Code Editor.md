@@ -1,16 +1,15 @@
-The code editor is recreated without a preset library, it is crafted from a test web page, and turned into a component that works as well as it could.
+The code editor was built without a preset editor library. It started as a test web page and was developed into a reusable component.
 
-In the editor, it includes custom syntax highlighting, which makes the code easier to read, as each brackets are highlighted with different colors. This applies to Macrosia for Code, for Static and Renders (Combined).
+The editor includes custom syntax highlighting to make code easier to read, with brackets highlighted in different colors. This is used for Macrosia code and render syntax.
 
-The editor also has a status bar which displays the execution time, which tracks how long it took to render it.
-- In Macrosia, it tracks Steps and Execution Time.
-- In Render, it tracks Startup Time and Render Time.
-The status bar is reactive, so it will collapse to fit the space better, and if there is not enough space, it becomes a 3-dot button.
+The status bar displays execution and rendering information:
+- In Macrosia, it shows the number of steps and the execution time.
+- In Render, it shows the startup time and render time.
 
-When typing the name of a macro, flag or variant, it will show an autocomplete popup which will list every keyword that exists either in the API, as a builtin or custom macro and display it in a list with a maximum of 12 items. If the keyword is a macro, it will display on the right if it's made by a user or it is a built-in.
+The status bar adapts to the available space. It collapses its contents when needed and becomes a three-dot button when space is limited.
 
-When you `Ctrl` + `Click` on a macro name, it will redirect to the search result of that macro.
+Typing a macro, flag, or variant name opens an autocomplete list of matching keywords from the API, built-ins, and custom macros. The list shows up to 12 items. Macro suggestions indicate whether they are user-created or built-in.
 
-Doing the same on a variable redirects to where it's first stored.
+Use `key:Ctrl` + `key:Click` on a macro name to open that macro's search result. Doing the same on a variable takes you to its first assignment.
 
-The editor has a "Split Screen" button on the top right of the screen, it is dependent on the device, because some do not need a split screen.
+The **Split Screen** button is in the top-right corner. Its availability depends on the device, since split view is not needed on every screen.

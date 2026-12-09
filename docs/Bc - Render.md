@@ -1,9 +1,7 @@
-```
-Note: The Render API from the code is actually vibe-coded, which needs attention and needs to be replaced sooner or later.
-```
+> **Note:** The Render API implementation was vibe-coded and still needs review. It should eventually be replaced.
 
-The fork is used during production, which will then be turned into an API. It is tested in the web using Quart, and then put inside Render (website), which it's my first time doing it.
+The fork is used for production and is intended to become an API. It was tested in a web app with Quart and then deployed on Render. This was my first time building this kind of integration.
 
-Render is actually the slowest choice for rendering, it took 16 or half a minute to startup and about 6 seconds mininum to render one image, and will pause when it is not active for 15 minutes.
+Render is the slowest rendering option as startup takes around 16 to 30 seconds, and rendering an image takes at least 6 seconds. The service may spin down after 15 minutes without activity.
 
-In Render, flags and variants will show in autocomplete, but Macrosia doesn't.
+Render's autocomplete includes flags and variants; the Macrosia editor's autocomplete does not.

@@ -1,90 +1,92 @@
-We used [`ric-api.sno.mba`](https://ric-api.sno.mba) to find details that are easy to retrieve. And harder parts require reading files and/or directories straight from GitHub.
+Search uses [ric-api.sno.mba](https://ric-api.sno.mba) for metadata that is readily available through its API. For details that are not exposed there, it reads the relevant files or directories directly from GitHub.
 
-The search allows you to search normally, or using RegExp to let you search for a more flexible range.
+You can search using plain text or regular expressions.
 
-# `/tiles.json`
-Gets the details from JSON map of all tiles in the bot's database, in the following schema:
-```json
+
+# Tiles
+-# `/tiles.json`
+Retrieves metadata for each tile from the bot's database. The response is an object keyed by tile name:
+```text
 NAME: {
-	"active_color": [ACTIVE_COLOR_X <int>, ACTIVE_COLOR_Y <int>],
-    "inactive_color": [INACTIVE_COLOR_X <int>, INACTIVE_COLOR_Y <int>],
+    "active_color": [ACTIVE_COLOR_X <integer>, ACTIVE_COLOR_Y <integer>],
+    "inactive_color": [INACTIVE_COLOR_X <integer>, INACTIVE_COLOR_Y <integer>],
     "sprite": [SOURCE <string>, SPRITE <string>],
     "tiling": TILING_MODE <string>,
-    "tags": TAGS <list[string]>
+    "tags": TAGS <list of strings>
 }
 ```
-Since we can't get details on what frames the tiling uses, the frame numbers are declared inside `image_tiling.ts` which includes all tiling sets.
+The API does not provide the frame numbers used by each tiling mode, so those are defined in `image_tiling.ts`, alongside the tiling sets.
 
-Custom tilings are taken from the sprite's `.toml` files, which are stored inside `.../custom/SOURCE.toml` which has
-```toml
-extra_frames: FRAMES <list[int]>
+Custom tiling data comes from the sprite's `.toml` file at `.../custom/SOURCE.toml`. These files can specify additional frames:
+```text
+extra_frames: FRAMES <list of integers>
 ```
 
-It is then displayed in the items using the endpoint `/tiles/NAME.gif`. [[+]](https://github.com/ROBOT-IS-CHILL/robot-is-chill-browser-compatible/blob/main/docs/I%20-%20Rest%20API.md)
+Tile images are displayed using the `/tiles/NAME.gif` endpoint. [[+]](https://github.com/ROBOT-IS-CHILL/robot-is-chill-browser-compatible/blob/main/docs/I%20-%20Rest%20API.md)
 
-# `/macros.json`
-Gets the details from JSON map of all macros in the bot's database, in the following schema:
-```json
+
+# Macros
+-# `/macros.json`
+Fetches macro metadata as an object keyed by macro name:
+```text
 NAME: {
-    "creator": AUTHOR_ID <int>,
+    "creator": CREATOR_ID <integer>,
     "value": VALUE <string>,
-    "description" DESCRIPTION <string>
+    "description": DESCRIPTION <string>
 }
 ```
-Since the creator doesn't know the cap of the largest integer is 2147483647, but ID are constants, not mutable. It uses a library called `json-bigint` to make sure no precision is lost from getting it, then it is immediately turned into a string after.
+Creator IDs can exceed JavaScript's safe integer range. The app parses the response with `json-bigint`, storing integer values as strings so their precision is preserved.
 
-The ID is then used in a discord client, which only needs the bot to exist to return metadata to display profile picture, display name and username.
 
-# `/filters.json`
-Gets the details from JSON map of all filters in the bot's database, in the following schema:
-```json
+# Filters
+-# `/filters.json`
+Retrieves metadata for each filter from the bot's database. The response is an object keyed by filter name:
+```text
 NAME: {
-    "author": AUTHOR_ID <int>,
-    "absolute": IS_ABSOLUTE <bool>,
-    "upload_time" UPLOAD_TIME <int>
+    "author": AUTHOR_ID <integer>,
+    "absolute": IS_ABSOLUTE <boolean>,
+    "upload_time": UPLOAD_TIME <integer>
 }
 ```
-For the same reason, ID has to be saved as string.
-The image loading is incredibly slow, since every image is a PNG, it is heavier than GIF
+As with macro creator IDs, author IDs are stored as strings to avoid precision loss. Filter images may load more slowly than GIFs because they use the PNG format, which typically produces larger files.
 
-# `variants` & `flags`
-It is taken from looking up skeletons of the defined variants in the GitHub, then it is compiled into
-```json
+
+# Variants & Flags
+Variant and flag definitions are read from the GitHub source and compiled into records with these fields:
+```text
 MAIN_VARIANT_NAME: {
     "description": <string>,
     "syntax": <string>,
     "applied": <string>
 }
 ```
-and
-```json
+```text
 MAIN_FLAG_NAME: {
     "syntax": <string>,
     "description": <string>
 }
 ```
-And the syntax is displayed in a custom "TypeScript"-like highlight.
+Their syntax is displayed with a custom TypeScript-like highlighter.
 
-# `levels`
-This section is yet not implemented.
 
-# `palettes`
-Gets the palettes from the GitHub Source, mapped into JSON/JavaScript Object, and returns it in the following schema:
-```json
-NAME: {
+# Levels
+The Levels search category is not yet implemented.
+
+
+# Palettes
+Palettes are read from the GitHub repository. Each palette image is decoded with `pngjs` and converted into a two-dimensional array of hex color strings; transparent pixels are represented as `null`. Each result has this shape:
+```text
+SOURCE:NAME: {
     "source": SOURCE <string>,
-    "colors": COLORS <list[[string || null]]>
+    "colors": COLORS <two-dimensional list of strings or null>
 }
 ```
-Due to palettes that share the same name in different sources:
-`NAME` has a key of: `SOURCE:NAME` to make each palettes distinguishable and searchable.
-`colors` are stored in a 2D array by using the library pngjs reading in chunk length, then pick each color and return as hexidecimal values.
+The key combines the source and palette name (`SOURCE:NAME`) so palettes with the same name from different sources remain distinct and searchable. Palettes are displayed as `NAME (SOURCE)` in both the results and details panels.
 
-It is also displayed as `NAME (SOURCE)` in both items and details panel.
 
-# `overlays`
-It is a permanent data in the GitHub, and contains no JSON mapping.
-```json
+# Overlays
+Overlay names are defined directly in the app repository rather than fetched from a JSON endpoint. The app constructs each image URL from its name:
+```text
 NAME: {
     "url": <string>
 }

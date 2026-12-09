@@ -1,14 +1,14 @@
-When you enter this web first time, it will automatically redirect you to `/macrosia`.
+On your first visit, the site automatically opens `/macrosia`.
 
-Inside that page, it will introduce you to a code editor, and an output. It will automatically update each time you stop typing code. The 'run-code' button is provided if the script needs re-running.
+The Macrosia page contains a code editor and an output panel. The output updates when you stop typing. Use the **Run Code** button to run the script again when needed.
 
-On the left side, there is a few pages:
+The navigation on the left includes:
+
 - Macrosia
 - Render
 - Search
-and the bottom most:
-- Settings
+- Settings, at the bottom
 
-This repository is a port of [ROBOT IS CHILL](https://github.com/ROBOT-IS-CHILL/robot-is-chill) which includes an image rendering system, variant mutations and flags, along with [Macrosia](https://esolangs.org/wiki/Macrosia). These functions are made into the web demo with a VSCode and regex101-like UI/UX, style and themes.
+This repository is a port of [ROBOT IS CHILL](https://github.com/ROBOT-IS-CHILL/robot-is-chill), which includes an image-rendering system, variant mutations, flags, and [Macrosia](https://esolangs.org/wiki/Macrosia). This web demo brings those features together in an interface inspired by VS Code and regex101, with customizable styles and themes.
 
-We are a small team, and this would not be developing as fast as it is.
+We are a small team, and the project would not progress as quickly without the support of others.

@@ -933,9 +933,6 @@ export function Details({ selected, allResults }: DetailsProps) {
                     </tr>
                     <tr>
                         <td rowSpan={selected.palette.colors.flat().length + 2}>Colors</td>
-                    </tr>
-                    {
-                        <tr>
                             {getPaletteColorData
                                 ? <>
                                     <td className="before flex justify-between">
@@ -962,14 +959,13 @@ export function Details({ selected, allResults }: DetailsProps) {
                                     className="placeholder"
                                 > {!isMobile
                                     ? <>Click to copy HEX<br/>
-                                        Ctrl + Click to copy RGB</>
+                                        <kbd className="keycap">Ctrl</kbd> + Click to copy RGB</>
                                     : <>Tap on the color to view<br/>
                                         Hold on the color to copy</>
                                 }
                                 </td>
                             }
-                        </tr>
-                    }
+                    </tr>
                     {selected.palette.colors.map((row, index) =>
                         row.map((color, jndex) => 
                             <tr key={`palette-${selected.name}-color-${jndex}-${index}`}>

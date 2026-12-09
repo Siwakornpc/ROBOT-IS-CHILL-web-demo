@@ -1,3 +1,3 @@
-Macrosia runs inside the WASM Demo included inside the `macrosia-glue`. The file component `glue.js` however, is taken from `robot-is-chill.github.io`, which has been copied and placed inside this repository for tweaking, while the WASM component has been changed inside the glue to point to `robot-is-chill.github.io` instead. This also updates the incoming macros if Macrosia has been updated.
+Macrosia runs in the WebAssembly demo bundled with `macrosia-glue`. The `glue.js` file is based on a copy from `robot-is-chill.github.io`, kept in this repository so it can be customized. The glue points to the upstream demo, allowing it to receive updated macros when Macrosia is updated.
 
-It also preserves the code in the URL using UTT (URL To Text) and TTU (Text To URL) system while switching to different pages.
+The UTT (URL To Text) and TTU (Text To URL) systems also preserve your code in the URL when you navigate between pages.
