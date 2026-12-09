@@ -36,7 +36,6 @@ export default function Body({ onCodeChange }: { onCodeChange?: (code: string) =
 
     useEffect(() => {
         setIsMounted(true);
-        const statusBar = statusBarRef.current;
 
         try {
             const saved = localStorage.getItem("splitscreen");
@@ -53,32 +52,12 @@ export default function Body({ onCodeChange }: { onCodeChange?: (code: string) =
         }
 
         const checkScreenSize = () => {
-            const barWidth = statusBar?.getBoundingClientRect().width ?? 0;
-
-            const toSmall = window.innerWidth - (prevBarWidth.current.s || barWidth) < 92;
-            
-            statusBarSize.current = toSmall ? "small" : "full";
-            
-            const toVerySmall = (
-                statusBarSize.current === "small" &&
-                prevBarWidth.current.s !== barWidth
-            ) && window.innerWidth - (prevBarWidth.current.vs || barWidth) < 92
-
-            setIsSmallScreen(toSmall);
-            setIsVerySmallScreen(toVerySmall);
-
             // this is for when you need the split screen option on smaller browser window size
             // had to note bruhhh
             setIsSideBySideSupported(window.innerHeight < 580
                 ? window.innerWidth >= 380
                 : window.innerWidth >= 820
             );
-
-            if (window.innerWidth - (prevBarWidth.current.s || barWidth) > 92) prevBarWidth.current.s = barWidth;
-            if (window.innerWidth - (prevBarWidth.current.vs || barWidth) > 92 && (
-                statusBarSize.current === "small" &&
-                prevBarWidth.current.s !== barWidth
-            )) prevBarWidth.current.vs = barWidth;
         };
 
         checkScreenSize();
@@ -158,28 +137,27 @@ export default function Body({ onCodeChange }: { onCodeChange?: (code: string) =
 
             const width = thisS.getBoundingClientRect().width;
             const barWidth = statusBar?.getBoundingClientRect().width ?? 0;
+            const isLeftRight = activeSplitscreen === "left-right";
+            const threshold = isLeftRight ? 72 : 92;
 
-            const toSmall = 
-                activeSplitscreen === "left-right" &&
-                width - (prevBarWidth.current.s || barWidth) < 72;
+            const toSmall = width - (prevBarWidth.current.s || barWidth) < threshold;
 
             statusBarSize.current = toSmall ? "small" : "full";
             
-            const toVerySmall = 
-                activeSplitscreen === "left-right" && (
-                    statusBarSize.current === "small" &&
-                    prevBarWidth.current.s !== barWidth
-                ) && width - (prevBarWidth.current.vs || barWidth) < 72;
+            const toVerySmall = statusBarSize.current === "small" &&
+                prevBarWidth.current.s !== barWidth &&
+                width - (prevBarWidth.current.vs || barWidth) < threshold;
 
-            setIsSmallLeftSplitScreen(toSmall);
+            setIsSmallScreen(!isLeftRight && toSmall);
+            setIsVerySmallScreen(!isLeftRight && toVerySmall);
+            setIsSmallLeftSplitScreen(isLeftRight && toSmall);
+            setVerySmallLeftSplitScreen(isLeftRight && toVerySmall);
 
-            setVerySmallLeftSplitScreen(toVerySmall);
-
-            if (width - (prevBarWidth.current.s || barWidth) > 72) {
+            if (width - (prevBarWidth.current.s || barWidth) > threshold) {
                 prevBarWidth.current.s = barWidth;
             }
 
-            if (width - (prevBarWidth.current.vs || barWidth) > 72 && (
+            if (width - (prevBarWidth.current.vs || barWidth) > threshold && (
                 statusBarSize.current === "small" &&
                 prevBarWidth.current.s !== barWidth
             )) {
