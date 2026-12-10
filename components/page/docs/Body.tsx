@@ -107,7 +107,7 @@ export default function Body() {
                     </div>
                 </div>
             }
-            <main className="flex flex-col flex-1 min-w-0  ascroll-y docs-page">
+            <main className="flex flex-col flex-1 min-w-0 ascroll-y docs-page">
                 <div className="mt-[8px] min-[700px]:hidden sticky top-2 z-490000 flex w-full justify-center">
                     {files !== null && (<>
                         <style>
@@ -137,7 +137,7 @@ export default function Body() {
                     </>)}
                     {fileText !== null && <DiscordMarkdown>{fileText}</DiscordMarkdown>}
                 </div>
-                <div className="grid grid-cols-2 gap-[8px] mt-[64px] mb-[12px]">
+                <div className="grid min-[500px]:grid-cols-2 gap-[8px] mt-[64px] mb-[12px]">
                     {previousFile ?
                         <button
                             type="button"
