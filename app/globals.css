@@ -1144,9 +1144,9 @@ hr {
     margin-top: -56px;
 }
 
-.docs-page > .main-body.main-body.main-body {
+/* .docs-page > .main-body.main-body.main-body {
     padding-inline: 88px;
-}
+} */
 
 .grid:has(> .change-page-btn) {
     align-self: center;
@@ -1162,8 +1162,8 @@ hr {
     gap: 8px;
     min-width: 0;
     text-align: start;
-    padding: 24px;
-    border-radius: 24px;
+    padding: 12px;
+    border-radius: 12px;
     background: rgb(var(--md-color-surface-container-low));
     transition: var(--easing-default-effect), border-radius var(--easing-default);
 }
@@ -1182,7 +1182,7 @@ hr {
     color: rgb(var(--md-color-on-secondary-container)) !important;
 }
 .change-page-btn:active {
-    border-radius: 48px;
+    border-radius: 24px;
 }
 
 .chip {
@@ -3128,6 +3128,7 @@ main.ascroll-y .main-body.main-body {
     gap: 8px;
     width: 300px;
     min-width: 300px;
+    inset-inline-start: 56px;
     height: calc(100dvh - 56px);
     padding: 12px;
     margin-top: 56px;
@@ -4523,9 +4524,12 @@ a.committer:hover {
     }
 }
 
-@media only screen and (max-width: 960px) {
+@media only screen and (max-width: 980px) {
     .search-details-panel {
-        width: calc(100vw - 56px) !important;
+        /* width: calc(100vw - 56px) !important; */
+        /*
+            when I commented this property, it makes the user experience kajillipuled
+        */
         min-width: 0 !important;
         position: absolute;
         padding-top: 24px;
@@ -4540,9 +4544,9 @@ a.committer:hover {
         border-radius: 0;
     }
 
-    .docs-page > .main-body.main-body.main-body {
+    /* .docs-page > .main-body.main-body.main-body {
         padding-inline: 40px;
-    }
+    } */
     .grid:has(> .change-page-btn) {
         margin-block: 64px 12px;
     }
@@ -4552,7 +4556,7 @@ a.committer:hover {
     .filter-controls {
         display: flex;
         position: absolute;
-        inset-inline-start: 56px;
+        /* inset-inline-start: 56px; */
         box-shadow: var(--elevation-0);
         transform: translate(-300px);
         transition: transform 200ms var(--easing-standard);
@@ -4567,9 +4571,14 @@ a.committer:hover {
     }
 
     .fc-fxb {
-        inset-inline-start: 56px;
+        /* inset-inline-start: 56px; */
         transition: transform 200ms var(--easing-standard);
     }
+
+    /*
+        it was pushing the filter-controls to the right 56px, letting the filter controls taking a peek looking at us
+        so i moved that to before the @media query to keep them locked where the sun doesn't shine
+    */
 }
 
 @media only screen and (min-width: 1600px) {

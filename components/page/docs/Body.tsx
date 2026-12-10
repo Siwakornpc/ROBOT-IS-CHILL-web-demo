@@ -144,8 +144,8 @@ export default function Body() {
                             onClick={() => previousFile && void read(`${docsPath}/${previousFile}`)}
                             className="change-page-btn"
                         >
-                            <span className="flex variant-text"><i className="icon">arrow_left_alt</i> Previous</span>
-                            <h2 className="m-[0]!">{getPageTitle(previousFile)}</h2>
+                            <span className="flex gap-[4px] variant-text"><i className="icon">arrow_left_alt</i> Previous</span>
+                            <h2 className="m-0!">{getPageTitle(previousFile)}</h2>
                         </button>
                         : <div />
                     }
@@ -155,8 +155,8 @@ export default function Body() {
                             onClick={() => nextFile && void read(`${docsPath}/${nextFile}`)}
                             className="change-page-btn"
                         >
-                            <span className="flex variant-text">Up next <i className="icon">arrow_right_alt</i></span>
-                            <h2 className="m-[0]!">{getPageTitle(nextFile)}</h2>
+                            <span className="flex gap-[4px] variant-text">Up next <i className="icon">arrow_right_alt</i></span>
+                            <h3 className="m-0!">{getPageTitle(nextFile)}</h3>
                         </button>
                     }
                 </div>

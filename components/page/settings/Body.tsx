@@ -1001,7 +1001,7 @@ export default function Body() {
                                     size="12rem"
                                 />
                                 <div className="emph z-1 text-[2rem] text-[rgb(var(--md-color-on-tertiary-container))]! pointer-events-none">
-                                    v0.125
+                                    v0.125.1
                                 </div>
                                 {/* Version */}
                             </Link>

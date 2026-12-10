@@ -540,7 +540,7 @@ export function FilterPanel({
             {currentOptions.length > 0 && <>
                 <p className="text-label">Filters</p>
                 <div className="stack">
-                    <div ref={(el) => applyOverflowFade(el, "y")} className="filter-section ascroll-y">
+                    <div ref={(el) => applyOverflowFade(el, "y")} className="filter-section ascroll-y fc-fxb">
                         {activeItems.map(({ type, value, index }) => (
                             <div key={`${type}-${index}`} className="filter-item">
                                 <div className="filter-item-title">
