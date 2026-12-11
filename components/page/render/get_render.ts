@@ -14,8 +14,16 @@ export class RenderRequestError extends Error {
     }
 }
 
-const RENDER_ENDPOINT =
-    "https://robot-is-chill-browser-compatible.onrender.com/render";
+const RENDER_SERVICE_URL = "https://robot-is-chill-browser-compatible.onrender.com/";
+const RENDER_ENDPOINT = `${RENDER_SERVICE_URL}render`;
+
+export async function pingRenderService(signal?: AbortSignal): Promise<void> {
+    await fetch(RENDER_SERVICE_URL, {
+        signal,
+        mode: "no-cors",
+        cache: "no-store",
+    });
+}
 
 export async function getRender(
     mode: RenderMode,

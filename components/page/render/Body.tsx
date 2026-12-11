@@ -5,7 +5,7 @@ import { EditorScreen } from "@/components/editor/EditorScreen";
 import ExecutionModeSelect from "@/components/page/render/ExecutionModeSelect";
 import { RenderScreen } from "@/components/render-screen/render/RenderScreen";
 import { StatusBar } from "../../editor/statsbar/render/StatusBar";
-import { getRender, RenderRequestError, type RenderMode } from "./get_render";
+import { getRender, pingRenderService, RenderRequestError, type RenderMode } from "./get_render";
 import type { WindowWithEditor } from "@/components/editor/types";
 
 const EXECUTION_DELAY_MS = 800;
@@ -39,6 +39,7 @@ export default function Body({
     const [renderError, setRenderError] = useState<string | null>(null);
     const [isRendering, setIsRendering] = useState(false);
     const [isWaitingForPause, setIsWaitingForPause] = useState(false);
+    const [isWaitingForRender, setIsWaitingForRender] = useState(true);
     const [manualRenderVersion, setManualRenderVersion] = useState(0);
     const [isEditorReady, setIsEditorReady] = useState(false);
     const [hasEditedCode, setHasEditedCode] = useState(false);
@@ -79,6 +80,18 @@ export default function Body({
         return () => {
             active = false;
         };
+    }, []);
+
+    useEffect(() => {
+        const controller = new AbortController();
+
+        void pingRenderService(controller.signal)
+            .catch(() => undefined)
+            .finally(() => {
+                if (!controller.signal.aborted) setIsWaitingForRender(false);
+            });
+
+        return () => controller.abort();
     }, []);
 
     const [renderTimings, setRenderTimings] = useState<{
@@ -125,7 +138,11 @@ export default function Body({
                     image,
                     startupMs,
                     renderMs,
-                } = await getRender(renderMode, scene, controller.signal);
+                } = await getRender(
+                    renderMode,
+                    scene,
+                    controller.signal,
+                );
                 if (controller.signal.aborted) return;
 
                 const nextImageUrl = URL.createObjectURL(image);
@@ -151,6 +168,7 @@ export default function Body({
             } finally {
                 if (renderControllerRef.current === controller) {
                     renderControllerRef.current = null;
+                    setIsWaitingForRender(false);
                 }
             }
         }, runImmediately ? 0 : EXECUTION_DELAY_MS);
@@ -481,7 +499,7 @@ export default function Body({
                         <p className="text-label">Output</p>
 
                         <div className="flex gap-[4px]">
-                            {scene.trim() && renderedImageUrl && renderedImageDownloadName &&
+                            {renderedImageUrl && renderedImageDownloadName &&
                                 <div className="status-bar">
                                     <a
                                         className="status status-btn"
@@ -510,10 +528,11 @@ export default function Body({
                         </div>
                     </div>
                     <RenderScreen
-                        imageUrl={scene.trim() ? renderedImageUrl : null}
-                        isRendering={!!scene.trim() && isRendering}
-                        isWaitingForPause={!!scene.trim() && isWaitingForPause}
-                        error={scene.trim() ? renderError : null}
+                        imageUrl={renderedImageUrl}
+                        isRendering={isRendering}
+                        isWaitingForPause={isWaitingForPause}
+                        isWaitingForRender={isWaitingForRender}
+                        error={renderError}
                         showReady={!hasEditedCode && isEditorReady}
                     />
                 </div>

@@ -2,24 +2,28 @@ export function RenderScreen({
     imageUrl,
     isRendering,
     isWaitingForPause,
+    isWaitingForRender,
     error,
     showReady,
 }: {
     imageUrl: string | null;
     isRendering: boolean;
     isWaitingForPause: boolean;
+    isWaitingForRender: boolean;
     error: string | null;
     showReady: boolean;
 }) {
-    const statusText = isWaitingForPause
+    const statusText = isWaitingForRender
+        ? "Waiting for the render to wake up..."
+        : isWaitingForPause
         ? "Waiting for pause..."
         : isRendering
-            ? "Rendering…"
-            : error
-                ? error
-                : showReady && !imageUrl
-                    ? "Ready to render!"
-                    : null;
+        ? "Rendering…"
+        : error
+        ? error
+        : showReady && !imageUrl
+        ? "Ready to render!"
+        : null;
 
     return (
         <div className="render-screen ascroll-x ascroll-y">
