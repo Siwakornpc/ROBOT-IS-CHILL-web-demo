@@ -156,7 +156,7 @@ export default function Body() {
                             className="change-page-btn"
                         >
                             <span className="flex gap-[4px] variant-text">Up next <i className="icon">arrow_right_alt</i></span>
-                            <h3 className="m-0!">{getPageTitle(nextFile)}</h3>
+                            <h2 className="m-0!">{getPageTitle(nextFile)}</h2>
                         </button>
                     }
                 </div>
