@@ -81,6 +81,16 @@ export function LeftBar() {
                     <span className="nav-btn-label">Search</span>
                 </Link>
 
+                <Link
+                    href="../plugins"
+                    className="nav-btn has-tooltip"
+                    aria-label="Plugins"
+                    onClick={(e) => navigateWithCode(e, "/plugins")}
+                >
+                    <i className="icon">extension</i>
+                    <span className="nav-btn-label">Plugins</span>
+                </Link>
+
                 <div className="spacer" />
 
                 <Link
@@ -112,7 +122,7 @@ export function RightBarSearch({children}: {children?: ReactNode}) {
 
     useEffect(() => {
         function handleResize() {
-            setIsFlexibleMenu(window.innerWidth <= 960);
+            setIsFlexibleMenu(window.innerWidth <= 980);
 
             if (viewHeight < height) setViewHeight(height);
             if (sheetOffset > height) setSheetOffset(height);
