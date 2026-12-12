@@ -23,9 +23,10 @@ function isPluginPack(value: unknown): value is PluginPack {
         && typeof pack.description === "string";
 }
 
-export default function Body() {
+export default function Body({ onAddPlugin }: { onAddPlugin: () => void }) {
     const fileInputRef = useRef<HTMLInputElement>(null);
     const [plugins, setPlugins] = useState<PluginPack[]>([]);
+    const [searchTab, setSearchTab] = useState("find");
 
     useEffect(() => {
         try {
@@ -121,26 +122,28 @@ export default function Body() {
                     {...({ webkitdirectory: "", directory: "" } as React.InputHTMLAttributes<HTMLInputElement>)}
                 />
 
-                <hr />
-
                 <div className="cbtn-group small">
                     <button
-                        className="cbtn small selected"
-                    >
-                        Snoop through plugins
+                        type="button"
+                        className={`btn cbtn ${searchTab === "find" ? "selected" : ""}`}
+                        onClick={() => setSearchTab("find")}
+                    >Find plugins
                     </button>
+                    
                     <button
-                        className="cbtn small"
-                    >
-                        Installed plugins
-                    </button>
-                    <button
-                        className="cbtn small"
-                        onClick={handleImportPlugin}
-                    >
-                        Import plugin
+                        type="button"
+                        className={`btn cbtn ${searchTab === "installed" ? "selected" : ""}`}
+                        onClick={() => setSearchTab("installed")}
+                    >Installed
                     </button>
                 </div>
+
+                <button
+                    className="fab small primary bottom-0 inset-e-0 z-1"
+                    onClick={onAddPlugin}
+                >
+                    <i className="icon">add</i>
+                </button>
 
                 <div className="search-results plugins h-[calc(100dvh-153px-74px)]!">
                     {plugins.map(plugin =>
@@ -163,11 +166,12 @@ export default function Body() {
                                     <button
                                         className="btn ibtn primary small pl-[16px]! pr-[16px]!"
                                     >
-                                        Install
+                                        <i className="icon">download</i>Install
                                     </button>
                                 </div>
                             </div>
-                    )}
+                        )
+                    }
                 </div>
             </div>
         </main>

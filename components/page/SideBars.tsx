@@ -110,10 +110,11 @@ export function LeftBar() {
 export function RightBarSearch({children}: {children?: ReactNode}) {
     const panelRef = useRef<HTMLDivElement>(null);
 
-    const [isFlexibleMenu, setIsFlexibleMenu] = useState(false);
+    const isMobileViewport = window.innerWidth <= 980;
+    const [isFlexibleMenu, setIsFlexibleMenu] = useState(isMobileViewport);
     const height = window.innerHeight - 112;
 
-    const [sheetOffset, setSheetOffset] = useState(height);
+    const [sheetOffset, setSheetOffset] = useState(isMobileViewport ? 0 : height);
     const [viewHeight, setViewHeight] = useState(height);
 
     const dragStartY = useRef(0);

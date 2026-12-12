@@ -1,18 +1,26 @@
 "use client";
 
 import Body from "@/components/page/plugins/Body";
-import { LeftBar } from "@/components/page/SideBars";
-import { useEffect } from "react";
+import PluginUploadPanel from "@/components/page/plugins/PluginUploadPanel";
+import { LeftBar, RightBarSearch } from "@/components/page/SideBars";
+import { useEffect, useState } from "react";
 import { nav_btn_select } from "@/components/nav_select";
 
 export default function Home() {
+    const [showUploadPanel, setShowUploadPanel] = useState(false);
+
     useEffect(() => {
         nav_btn_select("Plugins");
     }, []);
     return (
         <main className="align-layout">
             <LeftBar />
-            <Body />
+            <Body onAddPlugin={() => setShowUploadPanel(true)} />
+            {showUploadPanel &&
+                <RightBarSearch>
+                    <PluginUploadPanel onClose={() => setShowUploadPanel(false)} />
+                </RightBarSearch>
+            }
         </main>
     );
 }

@@ -629,7 +629,7 @@ export default function Body({
                         </label>
                     </div>
                 </div>
-                <hr />
+                
                 <SearchResults
                     key={mode}
                     mode={mode}
