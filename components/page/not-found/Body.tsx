@@ -54,7 +54,7 @@ export default function Body() {
                         className="font-bold text-[rgb(var(--md-color-primary))]]! font-bold text-[rgb(var(--md-color-primary))]"
                         style={{ fontSize: "min(10em, 30dvw)" }}
                     >404</h1>
-                    <p>Sorry, we couldn't find the page you're looking for.</p>
+                    <p>This page cannot be found.</p>
                 </div>
             </main>
         </div>

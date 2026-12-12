@@ -252,6 +252,11 @@ function getVersionInfo(version: string): VersionInfo {
             description:
 `Added Hover Tooltip Generic & Handle Version Conflics in logs.`,
         },
+        "v0.125.2": {
+            description:
+`- Added Plugins (WIP)
+- extra stuffs`,
+        },
     };
 
     return info[version] ?? {};
