@@ -78,11 +78,11 @@ export default function PluginUploadPanel({ onClose }: PluginUploadPanelProps) {
             </label>
 
             <div className="btn-group">
-                <button type="button" className="btn medium primary">
+                <button type="button" className={`btn small primary ${file?.name !?? "disabled"}`}>
                     <i className="icon">publish</i>Publish
                 </button>
 
-                <button type="button" className="btn small secondary-container">
+                <button type="button" className={`btn small secondary-container ${file?.name !?? "disabled"}`}>
                     <i className="icon">download</i>Install
                 </button>
             </div>
