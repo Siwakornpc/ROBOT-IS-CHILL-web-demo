@@ -346,7 +346,7 @@ export function Details({ selected, allResults }: DetailsProps) {
     // [showTiled, setShowTiled]
     function handleSelect(e: React.MouseEvent<HTMLButtonElement>) {
         const value = e.currentTarget.dataset.tab_action;
-        if (value !== undefined)  setSelect(value)
+        if (value !== undefined) setSelect(value)
     }
 
     // [isPaletteColorHover, setPaletteColorHover]
