@@ -11,7 +11,10 @@ import MenuSelect from "@/components/md3/MenuSelect";
 export type PluginPack = {
     id: string;
     name: string;
-    creator: string;
+    publisher: {
+        id: string,         // user id
+        username: string,   // username for display, even if the name is changed, the id is not
+    }
     version: string;
     plugin_format: number;
     icon: string;
@@ -37,9 +40,16 @@ function isPluginPack(value: unknown): value is PluginPack {
     if (typeof value !== "object" || value === null) return false;
 
     const pack = value as Record<string, unknown>;
+    const publisher = pack.publisher;
+
+    if (typeof publisher !== "object" || publisher === null) return false;
+
+    const pub = publisher as Record<string, unknown>;
+
     return typeof pack.id === "string" && pack.id.trim().length > 0
         && typeof pack.name === "string" && pack.name.trim().length > 0
-        && typeof pack.creator === "string"
+        && typeof pub.id === "string" && /^\d+$/.test(pub.id)
+        && typeof pub.username === "string" && pub.username.trim().length > 0
         && typeof pack.version === "string" && pack.version.trim().length > 0
         && pack.plugin_format === 1
         && typeof pack.icon === "string" && pack.icon.trim().length > 0
@@ -187,6 +197,14 @@ export function PluginProvider({ children }: { children: ReactNode }) {
         }
 
         const existing = plugins.find(plugin => plugin.id === parsed.id);
+
+        if (existing && existing.publisher.id !== parsed.publisher.id) {
+            throw new Error(
+                `Cannot update "${parsed.name}": publisher mismatch. ` +
+                `Expected ${existing.publisher.username} (${existing.publisher.id}), ` +
+                `received ${parsed.publisher.username} (${parsed.publisher.id}).`
+            );
+        }
 
         const folder = manifestFile.webkitRelativePath.replace(/[^/]+$/, "");
         const findInPack = (path: string) => {

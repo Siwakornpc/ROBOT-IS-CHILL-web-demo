@@ -85,7 +85,7 @@ export default function PluginDetails({ selected, onClose }: DetailsProps) {
                     <span className="text-[rgb(var(--md-color-primary))] text-sm">
                         {plugin.version}    
                     </span>
-                    <p className="text-[rgb(var(--md-color-primary))]">{plugin.creator}</p>
+                    <p className="text-[rgb(var(--md-color-primary))]">{plugin.publisher.username}</p>
                 </div>
             </div>
 

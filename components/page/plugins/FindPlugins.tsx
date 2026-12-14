@@ -45,14 +45,10 @@ export default function FindPlugins({ query, useRegex, onSelectPlugin }: {
     if (!remote) return <p>{error ?? "Loading..."}</p>;
 
     const results = remote.filter(plugin =>
-        [plugin.name, plugin.creator, plugin.description].some(matches)
+        [plugin.name, plugin.publisher.id, plugin.description].some(matches)
     );
 
     return (<>
-        {error &&
-            <p role="alert" className="text-sm text-[rgb(var(--md-color-error))]">{error}</p>
-        }
-
         {results.length === 0 &&
             <p>No plugins found</p>
         }
@@ -73,7 +69,7 @@ export default function FindPlugins({ query, useRegex, onSelectPlugin }: {
                         </div>
                         <div>
                             <h3>{plugin.name}</h3>
-                            <p className="text-[rgb(var(--md-color-primary))] text-sm">{plugin.version} | {plugin.creator}</p>
+                            <p className="text-[rgb(var(--md-color-primary))] text-sm">{plugin.version} | {plugin.publisher.username}</p>
                             <p className="plugin-description">{plugin.description}</p>
                         </div>
                     </div>
@@ -95,6 +91,10 @@ export default function FindPlugins({ query, useRegex, onSelectPlugin }: {
                             }
                         </button>
                     </div>
+                    
+                    {error &&
+                        <p role="alert" className="text-sm text-[rgb(var(--md-color-error))]">{error}</p>
+                    }
                 </div>
             );
         })}

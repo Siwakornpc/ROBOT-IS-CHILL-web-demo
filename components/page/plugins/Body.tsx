@@ -81,7 +81,7 @@ export default function Body({ onAddPlugin, onSelectPlugin }: {
                                     </div>
                                     <div>
                                         <h3>{plugin.name}</h3>
-                                        <p className="text-[rgb(var(--md-color-primary))] text-sm">{plugin.version} | {plugin.creator}</p>
+                                        <p className="text-[rgb(var(--md-color-primary))] text-sm">{plugin.version} | {plugin.publisher.username}</p>
                                         <p className="plugin-description">{plugin.description}</p>
                                     </div>
                                 </div>

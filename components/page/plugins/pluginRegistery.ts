@@ -1,4 +1,3 @@
-// Change this to the repo that holds your plugins
 const REPO = "Siwakornpc/ric-web-demo-plugins";
 const BRANCH = "main";
 
@@ -9,7 +8,10 @@ const rawUrl = (path: string) =>
 export type RemotePlugin = {
     id: string;
     name: string;
-    creator: string;
+    publisher: {
+        id: string;         // user id
+        username: string;   // username for display, even if the name is changed, the id is not
+    }
     version: string;
     description: string;
     iconUrl: string;
@@ -39,7 +41,10 @@ async function load(): Promise<RemotePlugin[]> {
         return {
             id: pack.id,
             name: pack.name,
-            creator: String(pack.creator ?? ""),
+            publisher: {
+                id: String(pack.publisher.id ?? ""),
+                username: pack.publisher.username,
+            },
             version: String(pack.version ?? ""),
             description: String(pack.description ?? ""),
             iconUrl: rawUrl(folder + pack.icon.replace(/^\.\//, "")),
