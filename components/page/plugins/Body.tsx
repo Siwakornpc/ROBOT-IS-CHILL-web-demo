@@ -87,13 +87,13 @@ export default function Body({ onAddPlugin, onSelectPlugin }: {
                                 </div>
                                 <div className="flex gap-[8px]">
                                     <button
-                                        className="btn ibtn primary small pl-4! pr-4!"
+                                        className="btn primary small pl-4! pr-4!"
                                         onClick={() => togglePlugin(plugin.id).catch(console.error)}
                                     >
                                         {plugin.enabled === false ? "Enable" : "Disable"}
                                     </button>
                                     <button
-                                        className="btn ibtn secondary-container small pl-4! pr-4!"
+                                        className="btn secondary-container small pl-4! pr-4!"
                                         onClick={() => uninstallPlugin(plugin.id).catch(console.error)}
                                     >
                                         Uninstall

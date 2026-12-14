@@ -77,7 +77,7 @@ export default function FindPlugins({ query, useRegex, onSelectPlugin }: {
                     <div className="flex gap-[8px]">
                         <button
                             type="button"
-                            className="btn ibtn primary small pl-4! pr-4!"
+                            className="btn primary small pl-4! pr-4!"
                             disabled={upToDate || installing !== null}
                             onClick={() => install(plugin)}
                         >

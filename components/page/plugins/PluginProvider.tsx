@@ -192,17 +192,35 @@ export function PluginProvider({ children }: { children: ReactNode }) {
         if (!manifestFile) throw new Error("No pack.json found");
 
         const parsed: unknown = JSON.parse(await manifestFile.text());
-        if (!isPluginPack(parsed)) {
+
+        if (typeof parsed !== "object" || parsed === null) {
+            throw new Error("Invalid pack.json");
+        }
+
+        const pack = parsed as Record<string, unknown>;
+
+        // Assign a temporary publisher to locally imported plugins
+        if (pack.publisher === undefined) {
+            pack.publisher = {
+                id: "0",
+                username: "Local import",
+            };
+        }
+
+        if (!isPluginPack(pack)) {
             throw new Error("pack.json does not match the supported plugin format");
         }
 
-        const existing = plugins.find(plugin => plugin.id === parsed.id);
+        const parsedPack = pack as PluginPack;
 
-        if (existing && existing.publisher.id !== parsed.publisher.id) {
+        const existing = plugins.find(plugin => plugin.id === parsedPack.id);
+
+        // Prevent replacing another publisher's plugin
+        if (existing && existing.publisher.id !== parsedPack.publisher.id) {
             throw new Error(
-                `Cannot update "${parsed.name}": publisher mismatch. ` +
+                `Cannot update "${parsedPack.name}": publisher mismatch. ` +
                 `Expected ${existing.publisher.username} (${existing.publisher.id}), ` +
-                `received ${parsed.publisher.username} (${parsed.publisher.id}).`
+                `received ${parsedPack.publisher.username} (${parsedPack.publisher.id}).`
             );
         }
 
@@ -225,9 +243,9 @@ export function PluginProvider({ children }: { children: ReactNode }) {
         }
 
         const importedPack: PluginPack = {
-            ...parsed,
-            icon: await readFileAsDataUrl(findInPack(parsed.icon)),
-            script: parsed.main ? await findInPack(parsed.main).text() : undefined,
+            ...parsedPack,
+            icon: await readFileAsDataUrl(findInPack(parsedPack.icon)),
+            script: parsedPack.main ? await findInPack(parsedPack.main).text() : undefined,
             files: textFiles,
             enabled: existing?.enabled !== false,
         };
