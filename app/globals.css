@@ -1305,6 +1305,7 @@ hr {
 .switch {
     appearance: none;
     display: grid;
+    flex-shrink: 0;
     grid-template-areas: "stack";
     width: 52px;
     height: 32px;
@@ -3479,6 +3480,7 @@ main.ascroll-y .main-body.main-body {
     inset-inline-end: 0;
     padding: 12px;
     width: 420px !important;
+    max-width: 100vw;
     min-width: 420px !important;
     z-index: 85;
 }
@@ -4054,7 +4056,6 @@ a.row-group {
     display: inline-flex;
     align-items: center;
     gap: 12px;
-    flex-shrink: 0;
 }
 .row-group.long .text-main-name {
     width: 200px;
@@ -4568,11 +4569,6 @@ a.committer:hover {
         display: none;
     }
 
-    .search-details-panel {
-        width: 100vw !important;
-        inset-inline-start: 0;
-    }
-
     .fc-fxb {
         inset-inline-start: 0;
     }
@@ -4580,10 +4576,6 @@ a.committer:hover {
 
 @media only screen and (max-width: 980px) {
     .search-details-panel {
-        /* width: calc(100vw - 56px) !important; */
-        /*
-            when I commented this property, it makes the user experience kajillipuled
-        */
         min-width: 0 !important;
         position: absolute;
         padding-top: 24px;

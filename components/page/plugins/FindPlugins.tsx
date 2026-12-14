@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { usePluginStore } from "./PluginProvider";
 import { downloadPlugin, loadRemotePlugins, type RemotePlugin } from "./pluginRegistery";
+import LoadingIndicator from "@/components/md3/LoadingIndicator"
 
 export default function FindPlugins({ query, useRegex, onSelectPlugin }: {
     query: string;
@@ -42,7 +43,10 @@ export default function FindPlugins({ query, useRegex, onSelectPlugin }: {
         }
     }
 
-    if (!remote) return <p>{error ?? "Loading..."}</p>;
+    if (!remote) return error ?? 
+        <span className="search-loading" role="status">
+            <LoadingIndicator size="max(min(10dvw, 240px), 48px)" />
+        </span>;
 
     const results = remote.filter(plugin =>
         [plugin.name, plugin.publisher.id, plugin.description].some(matches)
@@ -77,17 +81,18 @@ export default function FindPlugins({ query, useRegex, onSelectPlugin }: {
                     <div className="flex gap-[8px]">
                         <button
                             type="button"
-                            className="btn ibtn primary small pl-4! pr-4!"
-                            disabled={upToDate || installing !== null}
+                            className={`btn primary small pl-4! pr-4!${installed ? " disabled" : ""}`}
+                            data-auto-size-transition="width"
+                            disabled={upToDate || Boolean(installing) || Boolean(installed)}
                             onClick={() => install(plugin)}
                         >
                             {installing === plugin.id
-                                ? "Installing..."
+                                ? <LoadingIndicator className="-m-[4px]" size="calc(1px * var(--icon-opsz) + 8px)" color="rgb(var(--md-color-on-primary))" />
                                 : upToDate
-                                ? "Installed"
+                                ? <><i className="icon">download_done</i>Installed</>
                                 : installed
-                                ? "Update"
-                                : "Install"
+                                ? <><i className="icon">upgrade</i>Update</>
+                                : <><i className="icon">download</i>Install</>
                             }
                         </button>
                     </div>

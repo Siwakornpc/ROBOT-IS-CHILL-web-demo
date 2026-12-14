@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { usePluginStore } from "./PluginProvider";
 import { DiscordMarkdown } from "@/components/DiscordMarkdown";
 import { downloadPlugin, loadRemotePlugins, type RemotePlugin } from "./pluginRegistery";
+import LoadingIndicator from "@/components/md3/LoadingIndicator"
 
 type DetailsProps = {
     selected: string; // plugin id
@@ -11,7 +12,7 @@ type DetailsProps = {
 };
 
 export default function PluginDetails({ selected, onClose }: DetailsProps) {
-    const { plugins, installPluginFiles, togglePlugin, uninstallPlugin } = usePluginStore();
+    const { plugins, installPluginFiles, setEnabledPlugin, uninstallPlugin } = usePluginStore();
     const [remotePlugin, setRemotePlugin] = useState<RemotePlugin | null>(null);
     const [installing, setInstalling] = useState(false);
     const [error, setError] = useState<string | null>(null);
@@ -91,30 +92,30 @@ export default function PluginDetails({ selected, onClose }: DetailsProps) {
 
             {plugin.description}
 
-            <div className="flex gap-[8px]">
-                {installedPlugin ? <>
-                    <button
-                        type="button"
-                        className="btn ibtn primary small pl-4! pr-4!"
-                        onClick={() => togglePlugin(installedPlugin.id).catch(console.error)}
-                    >
-                        {installedPlugin.enabled === false ? "Enable" : "Disable"}
-                    </button>
-                    <button
-                        type="button"
-                        className="btn ibtn secondary-container small pl-4! pr-4!"
-                        onClick={() => uninstallPlugin(installedPlugin.id).then(onClose).catch(console.error)}
-                    >
-                        Uninstall
-                    </button>
-                </> : <button
+            <div className="flex justify-between items-center">
+                <button
                     type="button"
-                    className="btn ibtn primary small pl-4! pr-4!"
+                    className={`btn${installing ? " ibtn" : ""} primary medium pi-4!`}
+                    data-auto-size-transition="width"
                     disabled={installing}
-                    onClick={installRemotePlugin}
+                    onClick={installedPlugin
+                        ? () => uninstallPlugin(installedPlugin.id).then(onClose).catch(console.error)
+                        : installRemotePlugin
+                    }
                 >
-                    {installing ? "Installing..." : "Install"}
-                </button>}
+                    {installedPlugin
+                        ? <><i className="icon">delete</i>Uninstall</>
+                        : installing
+                        ? <LoadingIndicator className="-m-[4px]" size="calc(1px * var(--icon-opsz) + 8px)" color="rgb(var(--md-color-on-primary))" />
+                        : <><i className="icon">download</i>Install</>
+                    }
+                </button>
+                {installedPlugin && <input
+                    type="checkbox"
+                    className="switch"
+                    checked={installedPlugin.enabled}
+                    onChange={(e) => setEnabledPlugin(plugin.id, e.target.checked).catch(console.error)}
+                />}
             </div>
 
             {error && <p role="alert" className="text-sm text-[rgb(var(--md-color-error))]">{error}</p>}

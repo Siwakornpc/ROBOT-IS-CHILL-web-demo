@@ -164,7 +164,7 @@ function runPlugin(pack: PluginPack) {
 type PluginContextValue = {
     plugins: PluginPack[];
     installPluginFiles: (files: File[]) => Promise<boolean>;
-    togglePlugin: (id: string) => Promise<void>;
+    setEnabledPlugin: (id: string, enabled: boolean) => Promise<void>;
     uninstallPlugin: (id: string) => Promise<void>;
 };
 
@@ -246,14 +246,12 @@ export function PluginProvider({ children }: { children: ReactNode }) {
         return true;
     }
 
-    async function togglePlugin(id: string) {
+    async function setEnabledPlugin(id: string, enabled: boolean) {
         const pack = plugins.find(plugin => plugin.id === id);
         if (!pack) return;
 
-        const updated = { ...pack, enabled: pack.enabled === false };
+        const updated = { ...pack, enabled };
         await withStore("readwrite", store => store.put(updated));
-
-        if (!updated.enabled && ran.has(id)) return window.location.reload();
 
         setPlugins(current => current.map(plugin => plugin.id === id ? updated : plugin));
         runPlugin(updated);
@@ -267,7 +265,7 @@ export function PluginProvider({ children }: { children: ReactNode }) {
     }
 
     return (
-        <PluginContext.Provider value={{ plugins, installPluginFiles, togglePlugin, uninstallPlugin }}>
+        <PluginContext.Provider value={{ plugins, installPluginFiles, setEnabledPlugin, uninstallPlugin }}>
             {children}
         </PluginContext.Provider>
     );

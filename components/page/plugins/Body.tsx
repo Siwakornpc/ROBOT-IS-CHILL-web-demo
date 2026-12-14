@@ -6,7 +6,7 @@ export default function Body({ onAddPlugin, onSelectPlugin }: {
     onAddPlugin: () => void;
     onSelectPlugin: (id: string) => void;
 }) {
-    const { plugins, togglePlugin, uninstallPlugin } = usePluginStore();
+    const { plugins, setEnabledPlugin, uninstallPlugin } = usePluginStore();
     const [searchTab, setSearchTab] = useState("find");
     const [query, setQuery] = useState("");
     const [useRegex, setUseRegex] = useState(false);
@@ -49,7 +49,7 @@ export default function Body({ onAddPlugin, onSelectPlugin }: {
                 </div>
 
                 <button
-                    className="menu-trigger fab btn ibtn medium primary square self-end justify-self-end filter-select bottom-0 inset-e-0 z-1"
+                    className="fab small primary filter-select bottom-0 inset-e-0 z-1"
                     onClick={onAddPlugin}
                 >
                     <i className="icon">add</i>
@@ -85,19 +85,20 @@ export default function Body({ onAddPlugin, onSelectPlugin }: {
                                         <p className="plugin-description">{plugin.description}</p>
                                     </div>
                                 </div>
-                                <div className="flex gap-[8px]">
+                                <div className="flex justify-between items-center">
                                     <button
-                                        className="btn ibtn primary small pl-4! pr-4!"
-                                        onClick={() => togglePlugin(plugin.id).catch(console.error)}
-                                    >
-                                        {plugin.enabled === false ? "Enable" : "Disable"}
-                                    </button>
-                                    <button
-                                        className="btn ibtn secondary-container small pl-4! pr-4!"
+                                        className="btn secondary-container small pl-4! pr-4!"
                                         onClick={() => uninstallPlugin(plugin.id).catch(console.error)}
                                     >
-                                        Uninstall
+                                        <i className="icon">delete</i>Uninstall
                                     </button>
+                                    <input
+                                        type="checkbox"
+                                        className="switch"
+                                        checked={plugin.enabled}
+                                        onClick={(e) => e.stopPropagation()}
+                                        onChange={(e) => setEnabledPlugin(plugin.id, e.target.checked).catch(console.error)}
+                                    />
                                 </div>
                             </div>
                         )

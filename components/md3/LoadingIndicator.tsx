@@ -7,6 +7,7 @@ interface LoadingIndicatorProps extends React.HTMLAttributes<HTMLDivElement> {
     shapes?: string[];
     size?: number | string;
     contained?: boolean;
+    color?: React.CSSProperties["color"];
 }
 
 const defaultShapes = ["soft_burst", "9-sided_cookie", "pentagon", "pill", "sunny", "4-sided_cookie", "oval"];
@@ -15,6 +16,10 @@ export default function LoadingIndicator({
     shapes = defaultShapes,
     size = 48,
     contained = false,
+    color,
+    className,
+    style,
+    ...props
 }: LoadingIndicatorProps) {
     const [shapeIndex, setShapeIndex] = useState(0);
     const shapeAnimationRef = useRef<HTMLDivElement>(null);
@@ -84,11 +89,13 @@ export default function LoadingIndicator({
 
     return (
         <div
-            className="loading-indicator"
+            {...props}
+            className={`loading-indicator${className ? ` ${className}` : ""}`}
             style={{
                 width: size,
                 height: size,
-                background: contained ? "rgb(var(--md-color-primary-container))" : "transparent",
+                background: contained ? "rgb(var(--md-color-primary-container))" : undefined,
+                ...style,
             }}
         >
             <div className="loading-indicator-clip">
@@ -100,7 +107,9 @@ export default function LoadingIndicator({
                                 ? size * 38 / 48
                                 : `calc(${size} * 38 / 48)`
                             }
-                            background={contained ? "rgb(var(--md-color-on-primary-container))" : "rgb(var(--md-color-primary))"}
+                            background={color ?? (contained
+                                ? "rgb(var(--md-color-on-primary-container))"
+                                : "rgb(var(--md-color-primary))")}
                         />
                     </div>
                 </div>

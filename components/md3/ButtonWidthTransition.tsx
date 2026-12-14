@@ -68,21 +68,41 @@ function getDimension(element: HTMLElement, property: SizeProperty) {
 function measureTargetSizes(element: HTMLElement, properties: SizeProperty[]) {
     const inlineTransition = element.style.getPropertyValue("transition");
     const inlinePriority = element.style.getPropertyPriority("transition");
+    const animations = Array.from(activeAnimations.get(element) ?? [], (animation) => ({
+        animation,
+        effect: animation.effect,
+    }));
 
-    element.style.setProperty("transition", "none", "important");
-    void element.offsetWidth;
+    animations.forEach(({ animation }) => {
+        animation.effect = null;
+    });
 
+    try {
+        element.style.setProperty("transition", "none", "important");
+        void element.offsetWidth;
+
+        const sizes = {} as SizeValues;
+        for (const property of properties) {
+            sizes[property] = getDimension(element, property);
+        }
+        return sizes;
+    } finally {
+        if (inlineTransition) {
+            element.style.setProperty("transition", inlineTransition, inlinePriority);
+        } else {
+            element.style.removeProperty("transition");
+        }
+        animations.forEach(({ animation, effect }) => {
+            animation.effect = effect;
+        });
+    }
+}
+
+function getRenderedSizes(element: HTMLElement, properties: SizeProperty[]): SizeValues {
     const sizes = {} as SizeValues;
     for (const property of properties) {
         sizes[property] = getDimension(element, property);
     }
-
-    if (inlineTransition) {
-        element.style.setProperty("transition", inlineTransition, inlinePriority);
-    } else {
-        element.style.removeProperty("transition");
-    }
-
     return sizes;
 }
 
@@ -171,7 +191,7 @@ export function observeElementSizeTransition(
     let disposed = false;
 
     const processSizeChange = () => {
-        if (disposed || activeAnimations.get(element)?.size) return;
+        if (disposed) return;
 
         const configs: Partial<Record<SizeProperty, TransitionConfig>> = {};
         for (const property of properties) {
@@ -179,6 +199,9 @@ export function observeElementSizeTransition(
             if (config) configs[property] = config;
         }
 
+        const fromSizes = activeAnimations.get(element)?.size
+            ? getRenderedSizes(element, properties)
+            : lastSizes;
         const toSizes = measureTargetSizes(element, properties);
         const changedProperties = properties.filter(
             (property) => Math.abs(toSizes[property] - lastSizes[property]) >= 0.5,
@@ -188,7 +211,6 @@ export function observeElementSizeTransition(
             return;
         }
 
-        const fromSizes = lastSizes;
         lastSizes = toSizes;
         animateSizeChange(element, fromSizes, toSizes, configs, changedProperties, processSizeChange);
     };
@@ -216,7 +238,7 @@ export function transitionElementSize(
         return;
     }
 
-    const fromSizes = measureTargetSizes(element, properties);
+    const fromSizes = getRenderedSizes(element, properties);
     update();
     requestAnimationFrame(() => transitionToCurrentSize(element, fromSizes, properties));
 }
@@ -305,7 +327,7 @@ export default function ButtonWidthTransition() {
             if (!button) return;
 
             const properties: SizeProperty[] = ["width"];
-            const fromSizes = measureTargetSizes(button, properties);
+            const fromSizes = getRenderedSizes(button, properties);
             requestAnimationFrame(() => transitionToCurrentSize(button, fromSizes, properties));
         };
         document.addEventListener("click", handleClick, true);
