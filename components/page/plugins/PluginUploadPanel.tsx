@@ -174,11 +174,14 @@ export default function PluginUploadPanel({ onClose }: PluginUploadPanelProps) {
             <div className="btn-group">
                 <button
                     type="button"
-                    className="btn small primary"
+                    className="btn small primary w-full!"
                     disabled={files.length === 0}
                     onClick={handleInstall}
                 >
-                    <i className="icon">download</i>Install
+                    <i className="icon">download</i>
+                    <div className="w-full text-center">
+                        Install
+                    </div>
                 </button>
             </div>
         </div>
