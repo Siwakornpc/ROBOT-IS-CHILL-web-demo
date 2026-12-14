@@ -57,6 +57,27 @@ function isPluginPack(value: unknown): value is PluginPack {
         && (pack.main === undefined || typeof pack.main === "string");
 }
 
+export function parsePluginPack(value: unknown): PluginPack {
+    if (typeof value !== "object" || value === null) {
+        throw new Error("Invalid pack.json");
+    }
+
+    const pack = { ...value as Record<string, unknown> };
+
+    if (pack.publisher === undefined) {
+        pack.publisher = {
+            id: "0",
+            username: "Local import",
+        };
+    }
+
+    if (!isPluginPack(pack)) {
+        throw new Error("pack.json does not match the supported plugin format");
+    }
+
+    return pack as PluginPack;
+}
+
 function hasLoadableIcon(value: unknown): value is PluginPack {
     return isPluginPack(value)
         && (value.icon.startsWith("data:image/") || value.icon.startsWith("https://"));
@@ -191,27 +212,9 @@ export function PluginProvider({ children }: { children: ReactNode }) {
         const manifestFile = files.find(file => file.name === "pack.json");
         if (!manifestFile) throw new Error("No pack.json found");
 
-        const parsed: unknown = JSON.parse(await manifestFile.text());
-
-        if (typeof parsed !== "object" || parsed === null) {
-            throw new Error("Invalid pack.json");
-        }
-
-        const pack = parsed as Record<string, unknown>;
-
-        // Assign a temporary publisher to locally imported plugins
-        if (pack.publisher === undefined) {
-            pack.publisher = {
-                id: "0",
-                username: "Local import",
-            };
-        }
-
-        if (!isPluginPack(pack)) {
-            throw new Error("pack.json does not match the supported plugin format");
-        }
-
-        const parsedPack = pack as PluginPack;
+        const parsedPack = parsePluginPack(
+            JSON.parse(await manifestFile.text())
+        );
 
         const existing = plugins.find(plugin => plugin.id === parsedPack.id);
 
