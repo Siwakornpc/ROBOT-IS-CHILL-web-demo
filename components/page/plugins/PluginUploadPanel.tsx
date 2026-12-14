@@ -255,7 +255,7 @@ export default function PluginUploadPanel({ onClose }: PluginUploadPanelProps) {
             <div className="btn-group">
                 <button
                     type="button"
-                    className={`btn small primary w-full! justify-center ${files.length === 0 || !plugin ? "disabled" : ""}`}
+                    className={`btn small primary w-full! justify-center! ${files.length === 0 || !plugin ? "disabled" : ""}`}
                     disabled={files.length === 0 || !plugin}
                     onClick={handleInstall}
                 >
