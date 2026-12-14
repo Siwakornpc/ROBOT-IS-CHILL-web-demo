@@ -1,7 +1,12 @@
 "use client";
 
+import * as React from "react";
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
-import { addSettingsSection } from "./PluginSettings";
+import { transform } from "@babel/standalone";
+import { addSettingsComponent, addSettingsSection } from "./PluginSettings";
+
+import Slider from "@/components/md3/slider";
+import MenuSelect from "@/components/md3/MenuSelect";
 
 export type PluginPack = {
     id: string;
@@ -16,6 +21,17 @@ export type PluginPack = {
     files?: Record<string, string>; // text files in the folder, by relative path
     enabled?: boolean;
 };
+
+const MODULES: Record<string, unknown> = {
+    "react": React,
+    "@/components/md3/slider": { __esModule: true, default: Slider },
+    "@/components/md3/MenuSelect": { __esModule: true, default: MenuSelect },
+};
+
+function pluginRequire(name: string) {
+    if (!(name in MODULES)) throw new Error(`Plugins can't import "${name}"`);
+    return MODULES[name];
+}
 
 function isPluginPack(value: unknown): value is PluginPack {
     if (typeof value !== "object" || value === null) return false;
@@ -99,10 +115,31 @@ function runPlugin(pack: PluginPack) {
 
             if (code === undefined) throw new Error(`File not found: ${path}`);
 
+            if (/\.jsx$/.test(path)) {
+                const result = transform(code, {
+                    filename: path,
+                    presets: [["react", { runtime: "classic" }]],
+                });
+                const pluginModule = { exports: {} as Record<string, unknown> };
+
+                await new AsyncFunction(
+                    "plugin",
+                    "React",
+                    "module",
+                    "exports",
+                    "require", // check MODULE
+                    result?.code ?? "",
+                )(api, React, pluginModule, pluginModule.exports, pluginRequire);
+                return;
+            }
+
             await new AsyncFunction("plugin", code)(api);
         },
         addSettings(name: string, render: (container: HTMLElement) => void) {
             addSettingsSection(`${pack.id}/${name}`, render);
+        },
+        addSettingsComponent(name: string, Component: React.ComponentType) {
+            addSettingsComponent(`${pack.id}/${name}`, Component);
         },
     };
 
@@ -160,7 +197,7 @@ export function PluginProvider({ children }: { children: ReactNode }) {
         for (const file of files) {
             const path = file.webkitRelativePath;
 
-            if (path.startsWith(folder) && /\.(js|json|html|css|txt|md)$/.test(path)) {
+            if (path.startsWith(folder) && /\.(js|jsx|json|html|css|txt|md)$/.test(path)) {
                 textFiles[path.slice(folder.length)] = await file.text();
             }
         }

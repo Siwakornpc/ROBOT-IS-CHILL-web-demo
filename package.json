@@ -10,6 +10,7 @@
         "generate-metadata": "tsx scripts/generate_metadata.ts"
     },
     "dependencies": {
+        "@babel/standalone": "^8.1.7",
         "@material/material-color-utilities": "^0.4.0",
         "@tanstack/react-query": "^5.101.4",
         "@types/mdast": "^4.0.4",

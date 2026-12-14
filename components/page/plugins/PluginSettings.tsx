@@ -1,9 +1,9 @@
 "use client";
 
-import { useEffect, useRef, useSyncExternalStore } from "react";
+import { Component, useEffect, useRef, useSyncExternalStore, type ComponentType, type ReactNode } from "react";
 
 type Render = (container: HTMLElement) => void;
-type Section = { key: string; render: Render };
+type Section = { key: string; Content: ComponentType };
 
 const NONE: Section[] = [];
 let sections: Section[] = NONE;
@@ -14,9 +14,23 @@ function subscribe(listener: () => void) {
     return () => { listeners.delete(listener); };
 }
 
-export function addSettingsSection(key: string, render: Render) {
-    sections = [...sections.filter(section => section.key !== key), { key, render }];
+export function addSettingsComponent(key: string, Content: ComponentType) {
+    sections = [...sections.filter(section => section.key !== key), { key, Content }];
     listeners.forEach(listener => listener());
+}
+
+export function addSettingsSection(key: string, render: Render) {
+    addSettingsComponent(key, () => <PluginSection render={render} />);
+}
+
+class PluginBoundary extends Component<{ children: ReactNode }, { failed: boolean }> {
+    state = { failed: false };
+    static getDerivedStateFromError() {
+        return { failed: true };
+    }
+    render() {
+        return this.state.failed ? <p>A plugin failed to load.</p> : this.props.children;
+    }
 }
 
 function PluginSection({ render }: { render: Render }) {
@@ -25,17 +39,15 @@ function PluginSection({ render }: { render: Render }) {
     useEffect(() => {
         const container = ref.current;
         if (!container) return;
-
         try {
             render(container);
         } catch (error) {
             console.error("Plugin settings failed", error);
         }
-
         return () => container.replaceChildren();
     }, [render]);
 
-    return <div className="flex flex-col" ref={ref} />;
+    return <div ref={ref} />;
 }
 
 export default function PluginSettings() {
@@ -43,11 +55,7 @@ export default function PluginSettings() {
     if (list.length === 0) return null;
 
     return (<>
-        {list.map(section =>
-            <PluginSection
-                key={section.key}
-                render={section.render}
-            />
-        )} <hr />
+        {list.map(({ key, Content }) => <PluginBoundary key={key}><Content /></PluginBoundary>)}
+        <hr />
     </>);
 }
