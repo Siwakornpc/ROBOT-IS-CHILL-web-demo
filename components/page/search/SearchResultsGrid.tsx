@@ -276,7 +276,6 @@ export default function SearchResults({
                     // Standard-library macros win over API macros.
                     for (const [name, macro] of stdMacros) {
                         const safeName = String(name ?? "").trim();
-                        if (!safeName) continue;
 
                         macroMap.set(safeName, [
                             safeName,
@@ -407,7 +406,7 @@ export default function SearchResults({
     const allResults = useMemo<SelectedSearchResult[]>(() => {
         return allEntries.flatMap(([name, data]): SelectedSearchResult[] => {
             const safeName = String(name ?? "").trim();
-            if (!safeName) return [];
+            if (!safeName && !(mode === "macros" && isMacroRecord(data) && data.builtin)) return [];
             if (mode === "tiles" && isTileRecord(data))
                 return [{ name: safeName, tile: data }];
             if (mode === "macros" && isMacroRecord(data))
@@ -429,10 +428,16 @@ export default function SearchResults({
     const filteredEntries = useMemo(() => {
         return allEntries.filter(([name, data]) => {
             const normalizedName = String(name ?? "").trim();
-            if (!normalizedName) return false;
+            const isEmptyBuiltinMacro = mode === "macros"
+                && normalizedName === ""
+                && isMacroRecord(data)
+                && data.builtin;
+            if (!normalizedName && !isEmptyBuiltinMacro) return false;
 
             const searchName = mode === "palettes"
                 ? normalizedName.replace(/^[^:]+:/, "")
+                : isEmptyBuiltinMacro
+                ? "[]"
                 : normalizedName;
 
             if (searchQuery) {

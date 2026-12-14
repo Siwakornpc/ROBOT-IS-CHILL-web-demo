@@ -39,5 +39,13 @@ export default async function stdlib_macros() {
         ]);
     }
 
+    stdMacros.push([
+        "tiles",
+        {
+            description: "Searches the tile database and returns matching tile names, separated by `/`.\n\nArguments are search queries:\n- `name:<pattern>` fully matches the tile name using a regex.\n- `tiling:<mode>` matches the tiling mode.\n- `source:<string>` matches the sprite source.\n- `tag:<string>` matches a tag.\n\n__Arguments__\n1. [Variadic] The search queries",
+            builtin: true,
+        },
+    ]);
+
     return stdMacros.sort();
 }
