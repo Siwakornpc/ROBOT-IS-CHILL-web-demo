@@ -71,7 +71,7 @@ export default function FindPlugins({ query, useRegex, onSelectPlugin }: {
                         <div>
                             <img className="plugin-icon object-contain" src={plugin.iconUrl} alt={`${plugin.name} icon`} />
                         </div>
-                        <div>
+                        <div className="min-w-0">
                             <h3>{plugin.name}</h3>
                             <p className="text-[rgb(var(--md-color-primary))] text-sm">{plugin.version} | {plugin.publisher.username}</p>
                             <p className="plugin-description">{plugin.description}</p>
