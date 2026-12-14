@@ -49,7 +49,7 @@ export default function Body({ onAddPlugin, onSelectPlugin }: {
                 </div>
 
                 <button
-                    className="fab small primary bottom-0 inset-e-0 z-1"
+                    className="menu-trigger fab btn ibtn medium primary square self-end justify-self-end filter-select bottom-0 inset-e-0 z-1"
                     onClick={onAddPlugin}
                 >
                     <i className="icon">add</i>
