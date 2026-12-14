@@ -4462,10 +4462,17 @@ a.committer:hover {
     border-radius: 16px;
     width: min(100%, 360px);
 }
+.plugin-card:hover {
+    background: rgb(var(--md-color-surface-container-high));
+}
+.plugin-card:active {
+    background: rgb(var(--md-color-surface-container-highest));
+}
 .plugin-icon {
     width: 72px;
+    min-width: 72px;
     aspect-ratio: 1/1;
-    background: rgb(var(--md-color-surface-container));
+    /* background: rgb(var(--md-color-surface-container)); */
     background-position: center;
     background-repeat: no-repeat;
     background-size: contain;
@@ -4475,6 +4482,7 @@ a.committer:hover {
     overflow: hidden;
     text-overflow: ellipsis;
     min-width: 0;
+    max-width: 240px;
 }
 
 

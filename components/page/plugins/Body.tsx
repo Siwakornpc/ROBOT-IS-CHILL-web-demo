@@ -1,9 +1,15 @@
 import { useState } from "react";
 import { usePluginStore } from "./PluginProvider";
+import FindPlugins from "./FindPlugins";
 
-export default function Body({ onAddPlugin }: { onAddPlugin: () => void }) {
-    const { plugins } = usePluginStore();
+export default function Body({ onAddPlugin, onSelectPlugin }: {
+    onAddPlugin: () => void;
+    onSelectPlugin: (id: string) => void;
+}) {
+    const { plugins, togglePlugin, uninstallPlugin } = usePluginStore();
     const [searchTab, setSearchTab] = useState("find");
+    const [query, setQuery] = useState("");
+    const [useRegex, setUseRegex] = useState(false);
 
     return (
         <main className="ascroll-y" style={{ width: "stretch" }}>
@@ -13,11 +19,14 @@ export default function Body({ onAddPlugin }: { onAddPlugin: () => void }) {
                     <input
                         className="searchbar"
                         placeholder="search for plugins..."
+                        value={query}
+                        onChange={(e) => setQuery(e.target.value)}
                     />
                     <label className="btn ibtn small plain search-btn">
                         <input
                             type="checkbox"
                             className="hidden"
+                            checked={useRegex} onChange={(e) => setUseRegex(e.target.checked)}
                         />
                         <i className="icon">regular_expression</i>
                     </label>
@@ -47,9 +56,21 @@ export default function Body({ onAddPlugin }: { onAddPlugin: () => void }) {
                 </button>
 
                 <div className="search-results plugins h-[calc(100dvh-153px-74px)]!">
+                    {searchTab === "find" &&
+                        <FindPlugins
+                            query={query}
+                            useRegex={useRegex}
+                            onSelectPlugin={onSelectPlugin}
+                        />
+                    }
+                    
                     {searchTab === "installed" && (
                         plugins.map(plugin =>
-                            <div key={plugin.id} className="plugin-card flex flex-col gap-[1em]">
+                            <div
+                                key={plugin.id}
+                                className="plugin-card flex flex-col gap-[1em]"
+                                onClick={() => onSelectPlugin(plugin.id)}
+                            >
                                 <div className="flex gap-[1em]">
                                     <div>
                                         <img
@@ -60,15 +81,21 @@ export default function Body({ onAddPlugin }: { onAddPlugin: () => void }) {
                                     </div>
                                     <div>
                                         <h3>{plugin.name}</h3>
-                                        <p className="text-[rgb(var(--md-color-primary))] text-sm">{plugin.creator}</p>
+                                        <p className="text-[rgb(var(--md-color-primary))] text-sm">{plugin.version} | {plugin.creator}</p>
                                         <p className="plugin-description">{plugin.description}</p>
                                     </div>
                                 </div>
                                 <div className="flex gap-[8px]">
-                                    <button className="btn ibtn primary small pl-4! pr-4!">
-                                        Disable
+                                    <button
+                                        className="btn ibtn primary small pl-4! pr-4!"
+                                        onClick={() => togglePlugin(plugin.id).catch(console.error)}
+                                    >
+                                        {plugin.enabled === false ? "Enable" : "Disable"}
                                     </button>
-                                    <button className="btn ibtn secondary-container small pl-4! pr-4!">
+                                    <button
+                                        className="btn ibtn secondary-container small pl-4! pr-4!"
+                                        onClick={() => uninstallPlugin(plugin.id).catch(console.error)}
+                                    >
                                         Uninstall
                                     </button>
                                 </div>

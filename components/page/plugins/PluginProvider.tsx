@@ -1,6 +1,7 @@
 "use client";
 
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
+import { addSettingsSection } from "./PluginSettings";
 
 export type PluginPack = {
     id: string;
@@ -10,6 +11,10 @@ export type PluginPack = {
     plugin_format: number;
     icon: string;
     description: string;
+    main?: string;
+    script?: string;
+    files?: Record<string, string>; // text files in the folder, by relative path
+    enabled?: boolean;
 };
 
 function isPluginPack(value: unknown): value is PluginPack {
@@ -22,7 +27,8 @@ function isPluginPack(value: unknown): value is PluginPack {
         && typeof pack.version === "string" && pack.version.trim().length > 0
         && pack.plugin_format === 1
         && typeof pack.icon === "string" && pack.icon.trim().length > 0
-        && typeof pack.description === "string";
+        && typeof pack.description === "string"
+        && (pack.main === undefined || typeof pack.main === "string");
 }
 
 function hasLoadableIcon(value: unknown): value is PluginPack {
@@ -33,17 +39,82 @@ function hasLoadableIcon(value: unknown): value is PluginPack {
 function readFileAsDataUrl(file: File) {
     return new Promise<string>((resolve, reject) => {
         const reader = new FileReader();
+
         reader.onload = () => typeof reader.result === "string"
             ? resolve(reader.result)
             : reject(new Error("Could not read icon"));
+
         reader.onerror = () => reject(reader.error);
         reader.readAsDataURL(file);
     });
 }
 
+function openDb() {
+    return new Promise<IDBDatabase>((resolve, reject) => {
+        const request = indexedDB.open("plugin-store", 1);
+
+        request.onupgradeneeded = () => request.result.createObjectStore("plugins", { keyPath: "id" });
+        request.onsuccess = () => resolve(request.result);
+        request.onerror = () => reject(request.error);
+    });
+}
+
+async function withStore<T>(mode: IDBTransactionMode, action: (store: IDBObjectStore) => IDBRequest<T>) {
+    const db = await openDb();
+    return new Promise<T>((resolve, reject) => {
+        const transaction = db.transaction("plugins", mode);
+        const request = action(transaction.objectStore("plugins"));
+
+        transaction.oncomplete = () => { db.close(); resolve(request.result); };
+        transaction.onabort = () => { db.close(); reject(transaction.error); };
+    });
+}
+
+async function migrateFromLocalStorage() {
+    const saved = localStorage.getItem("plugins");
+    if (!saved) return;
+
+    const parsed: unknown = JSON.parse(saved);
+
+    if (Array.isArray(parsed)) {
+        for (const pack of parsed.filter(hasLoadableIcon)) {
+            await withStore("readwrite", store => store.put(pack));
+        }
+    }
+    localStorage.removeItem("plugins");
+}
+
+const ran = new Set<string>(); // stops a plugin running twice
+
+const AsyncFunction = (async () => {}).constructor as FunctionConstructor;
+
+function runPlugin(pack: PluginPack) {
+    if (!pack.script || pack.enabled === false || ran.has(pack.id)) return;
+    ran.add(pack.id);
+
+    const api = {
+        files: pack.files ?? {},
+        async run(path: string) {
+            const code = api.files[path];
+
+            if (code === undefined) throw new Error(`File not found: ${path}`);
+
+            await new AsyncFunction("plugin", code)(api);
+        },
+        addSettings(name: string, render: (container: HTMLElement) => void) {
+            addSettingsSection(`${pack.id}/${name}`, render);
+        },
+    };
+
+    new AsyncFunction("plugin", pack.script)(api)
+        .catch((error: unknown) => console.error(`Plugin "${pack.name}" failed`, error));
+}
+
 type PluginContextValue = {
     plugins: PluginPack[];
     installPluginFiles: (files: File[]) => Promise<boolean>;
+    togglePlugin: (id: string) => Promise<void>;
+    uninstallPlugin: (id: string) => Promise<void>;
 };
 
 const PluginContext = createContext<PluginContextValue | null>(null);
@@ -52,17 +123,17 @@ export function PluginProvider({ children }: { children: ReactNode }) {
     const [plugins, setPlugins] = useState<PluginPack[]>([]);
 
     useEffect(() => {
-        try {
-            const saved = localStorage.getItem("plugins");
-            if (!saved) return;
+        async function load() {
+            await migrateFromLocalStorage();
 
-            const parsed: unknown = JSON.parse(saved);
-            if (Array.isArray(parsed)) {
-                setPlugins(parsed.filter(hasLoadableIcon));
-            }
-        } catch (error) {
-            console.error("Could not load saved plugins", error);
+            const saved: unknown[] = await withStore("readonly", store => store.getAll());
+            const loaded = saved.filter(hasLoadableIcon);
+
+            setPlugins(loaded);
+            loaded.forEach(runPlugin);
         }
+
+        load().catch(error => console.error("Could not load saved plugins", error));
     }, []);
 
     async function installPluginFiles(files: File[]) {
@@ -74,28 +145,70 @@ export function PluginProvider({ children }: { children: ReactNode }) {
             throw new Error("pack.json does not match the supported plugin format");
         }
 
-        if (plugins.some(existing => existing.id === parsed.id)) {
-            throw new Error(`Pack "${parsed.name}" is already installed`);
-        }
+        const existing = plugins.find(plugin => plugin.id === parsed.id);
 
         const folder = manifestFile.webkitRelativePath.replace(/[^/]+$/, "");
-        const iconPath = `${folder}${parsed.icon}`;
-        const iconFile = files.find(file => file.webkitRelativePath === iconPath);
-        if (!iconFile) throw new Error(`Icon not found: ${parsed.icon}`);
-
-        const importedPack = {
-            ...parsed,
-            icon: await readFileAsDataUrl(iconFile),
+        const findInPack = (path: string) => {
+            const fullPath = folder + path.replace(/^\.\//, "");
+            const file = files.find(file => file.webkitRelativePath === fullPath);
+            if (!file) throw new Error(`File not found: ${path}`);
+            return file;
         };
-        const nextPlugins = [...plugins, importedPack];
 
-        localStorage.setItem("plugins", JSON.stringify(nextPlugins));
-        setPlugins(nextPlugins);
+        const textFiles: Record<string, string> = {};
+
+        for (const file of files) {
+            const path = file.webkitRelativePath;
+
+            if (path.startsWith(folder) && /\.(js|json|html|css|txt|md)$/.test(path)) {
+                textFiles[path.slice(folder.length)] = await file.text();
+            }
+        }
+
+        const importedPack: PluginPack = {
+            ...parsed,
+            icon: await readFileAsDataUrl(findInPack(parsed.icon)),
+            script: parsed.main ? await findInPack(parsed.main).text() : undefined,
+            files: textFiles,
+            enabled: existing?.enabled !== false,
+        };
+
+        await withStore("readwrite", store => store.put(importedPack));
+
+        if (ran.has(importedPack.id)) {
+            window.location.reload();
+            return true;
+        }
+
+        setPlugins(current => current.some(plugin => plugin.id === importedPack.id)
+            ? current.map(plugin => plugin.id === importedPack.id ? importedPack : plugin)
+            : [...current, importedPack]);
+        runPlugin(importedPack);
         return true;
     }
 
+    async function togglePlugin(id: string) {
+        const pack = plugins.find(plugin => plugin.id === id);
+        if (!pack) return;
+
+        const updated = { ...pack, enabled: pack.enabled === false };
+        await withStore("readwrite", store => store.put(updated));
+
+        if (!updated.enabled && ran.has(id)) return window.location.reload();
+
+        setPlugins(current => current.map(plugin => plugin.id === id ? updated : plugin));
+        runPlugin(updated);
+    }
+
+    async function uninstallPlugin(id: string) {
+        await withStore("readwrite", store => store.delete(id));
+
+        if (ran.has(id)) return window.location.reload();
+        setPlugins(current => current.filter(plugin => plugin.id !== id));
+    }
+
     return (
-        <PluginContext.Provider value={{ plugins, installPluginFiles }}>
+        <PluginContext.Provider value={{ plugins, installPluginFiles, togglePlugin, uninstallPlugin }}>
             {children}
         </PluginContext.Provider>
     );

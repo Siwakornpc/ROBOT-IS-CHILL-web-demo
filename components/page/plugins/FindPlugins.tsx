@@ -1,0 +1,102 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { usePluginStore } from "./PluginProvider";
+import { downloadPlugin, loadRemotePlugins, type RemotePlugin } from "./pluginRegistery";
+
+export default function FindPlugins({ query, useRegex, onSelectPlugin }: {
+    query: string;
+    useRegex: boolean;
+    onSelectPlugin: (id: string) => void;
+}) {
+    const { plugins, installPluginFiles } = usePluginStore();
+    const [remote, setRemote] = useState<RemotePlugin[] | null>(null);
+    const [installing, setInstalling] = useState<string | null>(null);
+    const [error, setError] = useState<string | null>(null);
+
+    useEffect(() => {
+        loadRemotePlugins().then(setRemote).catch(error => setError(String(error.message ?? error)));
+    }, []);
+
+    let matches = (text: string) => text.toLowerCase().includes(query.toLowerCase());
+
+    if (useRegex) {
+        try {
+            const pattern = new RegExp(query, "i");
+            matches = text => pattern.test(text);
+        } catch {
+            return <p>Invalid regular expression</p>;
+        }
+    }
+
+    async function install(plugin: RemotePlugin) {
+        setInstalling(plugin.id);
+        setError(null);
+
+        try {
+            await installPluginFiles(await downloadPlugin(plugin));
+        } catch (error) {
+            setError(error instanceof Error ? error.message : "Could not install plugin");
+        } finally {
+            setInstalling(null);
+        }
+    }
+
+    if (!remote) return <p>{error ?? "Loading..."}</p>;
+
+    const results = remote.filter(plugin =>
+        [plugin.name, plugin.creator, plugin.description].some(matches)
+    );
+
+    return (<>
+        {error &&
+            <p role="alert" className="text-sm text-[rgb(var(--md-color-error))]">{error}</p>
+        }
+
+        {results.length === 0 &&
+            <p>No plugins found</p>
+        }
+
+        {results.map(plugin => {
+            const installed = plugins.find(item => item.id === plugin.id);
+            const upToDate = installed?.version === plugin.version;
+
+            return (
+                <div
+                    key={plugin.id}
+                    className="plugin-card flex flex-col gap-[1em]"
+                    onClick={() => onSelectPlugin(plugin.id)}
+                >
+                    <div className="flex gap-[1em]">
+                        <div>
+                            <img className="plugin-icon object-contain" src={plugin.iconUrl} alt={`${plugin.name} icon`} />
+                        </div>
+                        <div>
+                            <h3>{plugin.name}</h3>
+                            <p className="text-[rgb(var(--md-color-primary))] text-sm">{plugin.version} | {plugin.creator}</p>
+                            <p className="plugin-description">{plugin.description}</p>
+                        </div>
+                    </div>
+
+                    <div className="flex gap-[8px]">
+                        <button
+                            type="button"
+                            className="btn ibtn primary small pl-4! pr-4!"
+                            disabled={upToDate || installing !== null}
+                            onClick={() => install(plugin)}
+                        >
+                            {installing === plugin.id
+                                ? "Installing..."
+                                : upToDate
+                                ? "Installed"
+                                : installed
+                                ? "Update"
+                                : "Install"
+                            }
+                        </button>
+                    </div>
+                </div>
+            );
+        })}
+    </>);
+}

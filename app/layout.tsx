@@ -24,6 +24,8 @@ import FontScript, { FontProvider } from '@/components/fontscript';
 import ButtonWidthTransition from '@/components/md3/ButtonWidthTransition';
 import "material-symbols";
 
+import { PluginProvider } from "@/components/page/plugins/PluginProvider";
+
 const nunitoSans = Nunito_Sans({
     subsets: ["latin"],
     variable: "--font-nunito-sans",
@@ -133,7 +135,9 @@ export default function RootLayout({children}: Readonly<{children: React.ReactNo
                 <ButtonWidthTransition />
                 <MenuProvider><ThemeProvider><FontProvider>
                     <Header />
-                    {children}
+                    <PluginProvider>
+                        {children}
+                    </PluginProvider>
                 </FontProvider></ThemeProvider></MenuProvider>
             </body>
         </html>
