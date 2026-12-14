@@ -256,13 +256,11 @@ export default function PluginUploadPanel({ onClose }: PluginUploadPanelProps) {
             <div className="btn-group">
                 <button
                     type="button"
-                    className={`btn small primary w-full! ${files.length === 0 || !plugin ? "disabled" : ""}`}
+                    className={`btn small primary w-full! justify-center ${files.length === 0 || !plugin ? "disabled" : ""}`}
                     disabled={files.length === 0 || !plugin}
                     onClick={handleInstall}
                 >
-                    <div className="w-full flex gap-[1em] justify-center items-center">
-                        <i className="icon">download</i>Install
-                    </div>
+                    <i className="icon">download</i>Install
                 </button>
             </div>
         </div>
