@@ -108,7 +108,7 @@ export default function Body() {
                 </div>
             }
             <main className="flex flex-col flex-1 min-w-0 ascroll-y docs-page">
-                <div className="mt-[8px] min-[700px]:hidden sticky top-2 z-490000 flex w-full justify-center">
+                <div className="mt-[8px] min-[700px]:hidden sticky top-2 z-70 flex w-full justify-center">
                     {files !== null && (<>
                         <style>
                             {`.menu { width: calc(100% - 24px);  left: 12px !important;}`}

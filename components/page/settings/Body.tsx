@@ -1010,11 +1010,11 @@ export default function Body() {
                                 />
 
                                 {
-                                    // Version 
+                                    // Version Marker
                                 }
 
                                 <div className="emph z-1 text-[2rem] text-[rgb(var(--md-color-on-tertiary-container))]! pointer-events-none">
-                                    v0.127
+                                    v0.127.1
                                 </div>
                             </Link>
                         </div>
