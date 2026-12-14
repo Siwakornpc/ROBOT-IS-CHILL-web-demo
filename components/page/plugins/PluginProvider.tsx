@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
-import { transform } from "@babel/standalone";
+import { transformAsync } from "@babel/standalone";
 import { addSettingsComponent, addSettingsSection } from "./PluginSettings";
 
 import Slider from "@/components/md3/slider";
@@ -116,10 +116,13 @@ function runPlugin(pack: PluginPack) {
             if (code === undefined) throw new Error(`File not found: ${path}`);
 
             if (/\.jsx$/.test(path)) {
-                const result = transform(code, {
+                const result = await transformAsync(code, {
                     filename: path,
+                    sourceType: "module",
                     presets: [["react", { runtime: "classic" }]],
+                    plugins: ["transform-modules-commonjs"],
                 });
+
                 const pluginModule = { exports: {} as Record<string, unknown> };
 
                 await new AsyncFunction(
@@ -130,6 +133,7 @@ function runPlugin(pack: PluginPack) {
                     "require", // check MODULE
                     result?.code ?? "",
                 )(api, React, pluginModule, pluginModule.exports, pluginRequire);
+                
                 return;
             }
 
