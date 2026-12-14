@@ -1,7 +1,18 @@
 "use client";
 
-import { useRef, useState, type ChangeEvent, type DragEvent } from "react";
-import { usePluginStore } from "./PluginProvider";
+import {
+    useEffect,
+    useRef,
+    useState,
+    type ChangeEvent,
+    type DragEvent,
+} from "react";
+
+import {
+    usePluginStore,
+    parsePluginPack,
+    type PluginPack,
+} from "./PluginProvider";
 
 type PluginUploadPanelProps = {
     onClose: () => void;
@@ -77,17 +88,52 @@ async function getDroppedFiles(items: DataTransferItemList) {
     return files;
 }
 
+async function readPluginManifest(files: File[]) {
+    const manifestFile = files.find(file => file.name === "pack.json");
+
+    if (!manifestFile) {
+        throw new Error("Could not find pack.json");
+    }
+
+    const content = await manifestFile.text();
+    const manifest = parsePluginPack(JSON.parse(content));
+
+    const folder = manifestFile.webkitRelativePath.replace(/[^/]+$/, "");
+    const iconPath = manifest.icon.replace(/^\.\//, "");
+
+    const iconFile = files.find(
+        file => file.webkitRelativePath === folder + iconPath
+    );
+
+    if (!iconFile) {
+        throw new Error(`Could not find plugin icon: ${manifest.icon}`);
+    }
+
+    return {
+        manifest,
+        iconUrl: URL.createObjectURL(iconFile),
+    };
+}
+
 export default function PluginUploadPanel({ onClose }: PluginUploadPanelProps) {
     const fileInputRef = useRef<HTMLInputElement>(null);
     const { installPluginFiles } = usePluginStore();
     const [files, setFiles] = useState<File[]>([]);
-    const [description, setDescription] = useState("");
     const [isDragging, setIsDragging] = useState(false);
     const [error, setError] = useState<string | null>(null);
+    const [plugin, setPlugin] = useState<PluginPack | null>(null);
+    const [previewIcon, setPreviewIcon] = useState<string | null>(null);
+
+    useEffect(() => {
+        return () => {
+            if (previewIcon) {
+                URL.revokeObjectURL(previewIcon);
+            }
+        };
+    }, [previewIcon]);
 
     function handleFileChange(event: ChangeEvent<HTMLInputElement>) {
-        setFiles(Array.from(event.currentTarget.files ?? []));
-        setError(null);
+        void processFiles(Array.from(event.currentTarget.files ?? []));
     }
 
     function handleDragOver(event: DragEvent<HTMLButtonElement>) {
@@ -108,7 +154,7 @@ export default function PluginUploadPanel({ onClose }: PluginUploadPanelProps) {
         setError(null);
 
         try {
-            setFiles(await getDroppedFiles(event.dataTransfer.items));
+            await processFiles(await getDroppedFiles(event.dataTransfer.items));
         } catch (dropError) {
             setError(dropError instanceof Error ? dropError.message : "Could not read dropped folder");
         }
@@ -123,7 +169,29 @@ export default function PluginUploadPanel({ onClose }: PluginUploadPanelProps) {
         }
     }
 
+    async function processFiles(nextFiles: File[]) {
+        setFiles(nextFiles);
+        setPlugin(null);
+        setPreviewIcon(null);
+        setError(null);
+
+        try {
+            const { manifest, iconUrl } = await readPluginManifest(nextFiles);
+
+            setPlugin(manifest);
+            setPreviewIcon(iconUrl);
+        } catch (error) {
+            setError(
+                error instanceof Error
+                    ? error.message
+                    : "Could not read plugin manifest"
+            );
+        }
+    }
+
     const folderName = files[0]?.webkitRelativePath.split("/")[0] ?? files[0]?.name;
+
+    console.log(files);
 
     return (<>
         <p className="text-label search-details-name">Add a plugin</p>
@@ -155,34 +223,46 @@ export default function PluginUploadPanel({ onClose }: PluginUploadPanelProps) {
                     onDrop={handleDrop}
                     aria-label="Choose a plugin file or drop it here"
                 >
-                    <i className="icon">upload</i>
-                    <span>{folderName ?? "Upload folder"}</span>
+                    <div className="flex flex-col justify-center gap-[1em]">
+                    {plugin ? (
+                        <div className="plugin-card flex flex-col gap-[1em] select-none pointer-events-none text-left">
+                            <div className="flex gap-[1em]">
+                                <div>
+                                    <img
+                                        className="plugin-icon object-contain"
+                                        src={previewIcon ?? ""}
+                                        alt={`${plugin.name} icon`}
+                                    />
+                                </div>
+
+                                <div>
+                                    <h3>{plugin.name}</h3>
+                                    <p className="text-[rgb(var(--md-color-primary))] text-sm">{plugin.version} | {plugin.publisher.username}</p>
+                                    <p className="plugin-description">{plugin.description}</p>
+                                </div>
+                            </div>
+                        </div>
+                    ) : folderName
+                    ? folderName
+                    : <>
+                        <i className="icon">upload</i>
+                        <span>Upload Folder</span>
+                    </>}
+                    </div>
                 </button>
                 {error && <p className="text-sm text-[rgb(var(--md-color-error))]">{error}</p>}
             </div>
 
-            <label className="text-field bg-[rgb(var(--md-color-surface-container-high))]!">
-                <span className="text-field-label">Description</span>
-                <textarea
-                    placeholder=" "
-                    rows={4}
-                    value={description}
-                    onChange={(event) => setDescription(event.target.value)}
-                />
-            </label>
-
             <div className="btn-group">
-                <button type="button" className="btn small primary" disabled>
-                    <i className="icon">publish</i>Publish
-                </button>
-
                 <button
                     type="button"
-                    className="btn small secondary-container"
-                    disabled={files.length === 0}
+                    className={`btn small primary w-full! ${files.length === 0 || !plugin ? "disabled" : ""}`}
+                    disabled={files.length === 0 || !plugin}
                     onClick={handleInstall}
                 >
-                    <i className="icon">download</i>Install
+                    <div className="w-full flex gap-[1em] justify-center items-center">
+                        <i className="icon">download</i>Install
+                    </div>
                 </button>
             </div>
         </div>

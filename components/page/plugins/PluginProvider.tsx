@@ -57,6 +57,27 @@ function isPluginPack(value: unknown): value is PluginPack {
         && (pack.main === undefined || typeof pack.main === "string");
 }
 
+export function parsePluginPack(value: unknown): PluginPack {
+    if (typeof value !== "object" || value === null) {
+        throw new Error("Invalid pack.json");
+    }
+
+    const pack = { ...value as Record<string, unknown> };
+
+    if (pack.publisher === undefined) {
+        pack.publisher = {
+            id: "0",
+            username: "Local import",
+        };
+    }
+
+    if (!isPluginPack(pack)) {
+        throw new Error("pack.json does not match the supported plugin format");
+    }
+
+    return pack as PluginPack;
+}
+
 function hasLoadableIcon(value: unknown): value is PluginPack {
     return isPluginPack(value)
         && (value.icon.startsWith("data:image/") || value.icon.startsWith("https://"));
@@ -191,18 +212,18 @@ export function PluginProvider({ children }: { children: ReactNode }) {
         const manifestFile = files.find(file => file.name === "pack.json");
         if (!manifestFile) throw new Error("No pack.json found");
 
-        const parsed: unknown = JSON.parse(await manifestFile.text());
-        if (!isPluginPack(parsed)) {
-            throw new Error("pack.json does not match the supported plugin format");
-        }
+        const parsedPack = parsePluginPack(
+            JSON.parse(await manifestFile.text())
+        );
 
-        const existing = plugins.find(plugin => plugin.id === parsed.id);
+        const existing = plugins.find(plugin => plugin.id === parsedPack.id);
 
-        if (existing && existing.publisher.id !== parsed.publisher.id) {
+        // Prevent replacing another publisher's plugin
+        if (existing && existing.publisher.id !== parsedPack.publisher.id) {
             throw new Error(
-                `Cannot update "${parsed.name}": publisher mismatch. ` +
+                `Cannot update "${parsedPack.name}": publisher mismatch. ` +
                 `Expected ${existing.publisher.username} (${existing.publisher.id}), ` +
-                `received ${parsed.publisher.username} (${parsed.publisher.id}).`
+                `received ${parsedPack.publisher.username} (${parsedPack.publisher.id}).`
             );
         }
 
@@ -225,9 +246,9 @@ export function PluginProvider({ children }: { children: ReactNode }) {
         }
 
         const importedPack: PluginPack = {
-            ...parsed,
-            icon: await readFileAsDataUrl(findInPack(parsed.icon)),
-            script: parsed.main ? await findInPack(parsed.main).text() : undefined,
+            ...parsedPack,
+            icon: await readFileAsDataUrl(findInPack(parsedPack.icon)),
+            script: parsedPack.main ? await findInPack(parsedPack.main).text() : undefined,
             files: textFiles,
             enabled: existing?.enabled !== false,
         };
