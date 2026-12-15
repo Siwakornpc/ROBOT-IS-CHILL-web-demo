@@ -23,6 +23,7 @@ export default function PluginDetails({ selected, onClose }: DetailsProps) {
     const [remotePlugin, setRemotePlugin] = useState<RemotePlugin | null>(null);
     const [installing, setInstalling] = useState(false);
     const [error, setError] = useState<string | null>(null);
+    const [pluginTab, setPluginTab] = useState<string | null>("desc");
 
     useEffect(() => {
         let cancelled = false;
@@ -97,6 +98,10 @@ export default function PluginDetails({ selected, onClose }: DetailsProps) {
         } finally {
             setInstalling(false);
         }
+    }
+
+    function handlePluginTab(tab: string) {
+        setPluginTab(tab);
     }
 
     return (<>
@@ -237,10 +242,16 @@ export default function PluginDetails({ selected, onClose }: DetailsProps) {
             }
             
             <div className="cbtn-group small">
-                <button className="btn cbtn selected">
+                <button
+                    className={`btn cbtn ${pluginTab === "desc" ? "selected" : ""}`}
+                    onClick={() => handlePluginTab("desc")}
+                >
                     Description
                 </button>
-                <button className="btn cbtn selected">
+                <button
+                    className={`btn cbtn ${pluginTab === "settings" ? "selected" : ""}`}
+                    onClick={() => handlePluginTab("settings")}
+                >
                     Settings
                 </button>
             </div>
