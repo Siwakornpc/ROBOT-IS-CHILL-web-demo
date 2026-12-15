@@ -2367,7 +2367,6 @@ main.ascroll-y .main-body.main-body {
 }
 .nav-btn:active {
     background: var(--surface-pressed);
-    border-radius: 10px;
 }
 .nav-btn.selected {
     cursor: default;

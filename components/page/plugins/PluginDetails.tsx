@@ -110,7 +110,7 @@ export default function PluginDetails({ selected, onClose }: DetailsProps) {
             <div className="flex justify-between items-center">
                 <button
                     type="button"
-                    className={`btn${installing ? " ibtn" : ""} primary medium pi-4!`}
+                    className={`btn${installing ? " ibtn" : ""} primary medium px-4!`}
                     data-auto-size-transition="width"
                     disabled={installing}
                     onClick={installedPlugin
@@ -121,7 +121,7 @@ export default function PluginDetails({ selected, onClose }: DetailsProps) {
                     {installedPlugin
                         ? <><i className="icon">delete</i>Uninstall</>
                         : installing
-                        ? <LoadingIndicator className="-m-[4px]" size="calc(1px * var(--icon-opsz) + 8px)" color="rgb(var(--md-color-on-primary))" />
+                        ? <LoadingIndicator className="icon -m-[4px]" size="calc(1px * var(--icon-opsz) + 8px)" color="rgb(var(--md-color-on-primary))" />
                         : <><i className="icon">download</i>Install</>
                     }
                 </button>

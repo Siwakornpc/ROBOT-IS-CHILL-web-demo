@@ -43,10 +43,8 @@ export default function FindPlugins({ query, useRegex, onSelectPlugin }: {
         }
     }
 
-    if (!remote) return error ?? 
-        <span className="search-loading" role="status">
-            <LoadingIndicator size="max(min(10dvw, 240px), 48px)" />
-        </span>;
+    if (!remote) return error ??
+        <LoadingIndicator className="absolute! h-full!" size="max(min(10dvw, 240px), 48px)" />;
 
     const results = remote.filter(plugin =>
         [plugin.name, plugin.publisher.id, plugin.description].some(matches)
@@ -79,16 +77,16 @@ export default function FindPlugins({ query, useRegex, onSelectPlugin }: {
                         </div>
                     </div>
 
-                    <div className="flex gap-[8px]">
+                    <div className="flex">
                         <button
                             type="button"
-                            className={`btn primary small pl-4! pr-4!${installed ? " disabled" : ""}`}
+                            className={`btn${installing ? " ibtn" : ""} primary small px-4!${installed ? " disabled" : ""}`}
                             data-auto-size-transition="width"
                             disabled={upToDate || Boolean(installing) || Boolean(installed)}
-                            onClick={() => install(plugin)}
+                            onClick={(e) => { e.stopPropagation(); install(plugin); }}
                         >
                             {installing === plugin.id
-                                ? <LoadingIndicator className="-m-[4px]" size="calc(1px * var(--icon-opsz) + 8px)" color="rgb(var(--md-color-on-primary))" />
+                                ? <LoadingIndicator className="icon -m-[4px]" size="calc(1px * var(--icon-opsz) + 8px)" color="rgb(var(--md-color-on-primary))" />
                                 : upToDate
                                 ? <><i className="icon">download_done</i>Installed</>
                                 : installed
