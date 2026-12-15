@@ -65,7 +65,19 @@ Supported controls are `color`, `slider`, `badge`, `button`, `buttonGroup`, `sel
 
 ## Control presentation and conditions
 
-Sliders accept `size` (`xsmall`, `small`, `medium`, `large`, or `xlarge`), an optional `icon`, and `showTicks`. Buttons accept `size`, `variant` (`primary`, `secondary`, `tertiary`, their `*-container` variants, `outlined`, or `plain`), optional `icon` and `width`, and `iconOnly`. Text buttons require `label`; icon-only buttons require `icon` and an accessible `ariaLabel` (or `label`). Button `width` can be a positive pixel number, supported CSS length, or `auto`/`fit-content`/`max-content`/`min-content`.
+Sliders accept `size` (`xsmall`, `small`, `medium`, `large`, or `xlarge`), an optional `icon`, and `showTicks`. Ticks are off by default; set `showTicks` to `true` and provide a positive `step` to display them:
+
+```json
+{
+    "type": "slider",
+    "min": 0,
+    "max": 10,
+    "step": 1,
+    "showTicks": true
+}
+```
+
+Buttons accept `size`, `variant` (`primary`, `secondary`, `tertiary`, their `*-container` variants, `outlined`, or `plain`), optional `icon` and `width`, and `iconOnly`. Text buttons require `label`; icon-only buttons require `icon` and an accessible `ariaLabel` (or `label`). Button `width` can be a positive pixel number, supported CSS length, or `auto`/`fit-content`/`max-content`/`min-content`.
 
 Row, slider, and button icons, plus `select` and `segmented` option icons, can be a Material Symbols name or an SVG object with either a plugin-relative `src` path or inline `markup` (up to 128 KB):
 

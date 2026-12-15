@@ -5,6 +5,7 @@ import { getPluginFormatStatus, type PluginPack } from "./PluginProvider";
 import { type RemotePlugin } from "./pluginRegistery";
 import { compareVersions } from "../settings/logs/Body";
 import LoadingIndicator from "@/components/md3/LoadingIndicator";
+import PluginIcon from "./PluginIcon";
 
 export default function FindPlugins({
     query,
@@ -76,7 +77,7 @@ export default function FindPlugins({
                 >
                     <div className="flex gap-[1em]">
                         <div>
-                            <img
+                            <PluginIcon
                                 className="plugin-icon object-contain"
                                 src={plugin.iconUrl}
                                 alt={`${plugin.name} icon`}

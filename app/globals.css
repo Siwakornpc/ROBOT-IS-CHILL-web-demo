@@ -4475,6 +4475,7 @@ a.committer:hover {
     width: 72px;
     min-width: 72px;
     aspect-ratio: 1/1;
+    color: rgb(var(--md-color-primary));
     /* background: rgb(var(--md-color-surface-container)); */
     background-position: center;
     background-repeat: no-repeat;

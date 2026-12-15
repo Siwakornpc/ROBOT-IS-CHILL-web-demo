@@ -812,12 +812,41 @@ function SettingsIconView({
         );
     }
 
+    const dataUrl = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(source)}`;
+    const iconSize = "calc(1px * var(--icon-opsz, 24))";
+    if (/\bcurrentColor\b/i.test(source)) {
+        return (
+            <span
+                className="icon flex-none"
+                aria-hidden="true"
+                style={{
+                    width: iconSize,
+                    height: iconSize,
+                    backgroundColor: "currentColor",
+                    maskImage: `url("${dataUrl}")`,
+                    WebkitMaskImage: `url("${dataUrl}")`,
+                    maskMode: "alpha",
+                    maskRepeat: "no-repeat",
+                    WebkitMaskRepeat: "no-repeat",
+                    maskPosition: "center",
+                    WebkitMaskPosition: "center",
+                    maskSize: "contain",
+                    WebkitMaskSize: "contain",
+                }}
+            />
+        );
+    }
+
     return (
         <img
-            className="icon size-[calc(1px * var(--icon-opsz))] object-contain flex-none"
-            src={`data:image/svg+xml;charset=utf-8,${encodeURIComponent(source)}`}
+            className="icon object-contain flex-none"
+            src={dataUrl}
             alt=""
             aria-hidden="true"
+            style={{
+                width: iconSize,
+                height: iconSize,
+            }}
         />
     );
 }

@@ -16,6 +16,7 @@ import {
 } from "./PluginProvider";
 import { compareVersions } from "../settings/logs/Body";
 import { loadRemotePlugins, type RemotePlugin } from "./pluginRegistery";
+import PluginIcon from "./PluginIcon";
 
 type PluginUploadPanelProps = {
     onClose: () => void;
@@ -264,7 +265,7 @@ export default function PluginUploadPanel({ onClose }: PluginUploadPanelProps) {
                         <div className="plugin-card flex flex-col gap-[1em] select-none pointer-events-none text-left">
                             <div className="flex gap-[1em]">
                                 <div>
-                                    <img
+                                    <PluginIcon
                                         className="plugin-icon object-contain"
                                         src={previewIcon ?? ""}
                                         alt={`${plugin.name} icon`}

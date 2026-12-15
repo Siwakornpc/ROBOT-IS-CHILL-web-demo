@@ -13,6 +13,7 @@ import {
 } from "./pluginRegistery";
 import LoadingIndicator from "@/components/md3/LoadingIndicator";
 import { PluginJsonSettings } from "./PluginJsonSettings";
+import PluginIcon from "./PluginIcon";
 
 type DetailsProps = {
     selected: string;
@@ -122,11 +123,13 @@ export default function PluginDetails({ selected, onClose }: DetailsProps) {
                 // Plugin Card
             }
             <div className="flex gap-[1em]">
-                <img
-                    className="plugin-icon object-contain self-center"
-                    src={icon}
-                    alt={`${plugin.name} icon`}
-                />
+                {icon && (
+                    <PluginIcon
+                        className="plugin-icon object-contain self-center"
+                        src={icon}
+                        alt={`${plugin.name} icon`}
+                    />
+                )}
                 <div>
                     <h3 className="mr-[8px]">{plugin.name}</h3>
                     <span className="text-[rgb(var(--md-color-primary))] text-sm">

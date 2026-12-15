@@ -11,6 +11,7 @@ import {
     type RemotePlugin
 } from "./pluginRegistery";
 import LoadingIndicator from "@/components/md3/LoadingIndicator";
+import PluginIcon from "./PluginIcon";
 
 export function comparePluginVersions(
     installed: PluginPack[],
@@ -190,7 +191,7 @@ export default function Body({ onAddPlugin, onSelectPlugin }: {
                                 >
                                     <div className="flex gap-[1em]">
                                         <div>
-                                            <img
+                                            <PluginIcon
                                                 className="plugin-icon object-contain"
                                                 src={plugin.icon}
                                                 alt={`${plugin.name} icon`}
