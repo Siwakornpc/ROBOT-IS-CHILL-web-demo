@@ -38,11 +38,7 @@ export default function FindPlugins({
     }
 
     if (!remote) {
-        return (
-            <span className="search-loading" role="status">
-                <LoadingIndicator size="max(min(10dvw, 240px), 48px)" />
-            </span>
-        );
+        return <LoadingIndicator className="absolute! h-full!" size="max(min(10dvw, 240px), 48px)" />;
     }
 
     const results = remote.filter(plugin =>
