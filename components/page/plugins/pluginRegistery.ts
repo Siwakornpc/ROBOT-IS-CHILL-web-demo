@@ -42,7 +42,7 @@ async function load(): Promise<RemotePlugin[]> {
         return {
             id: pack.id,
             name: pack.name,
-            plugin_format: Number(pack.plugin_format), // Add this!
+            plugin_format: Number(pack.plugin_format),
             publisher: {
                 id: String(pack.publisher.id ?? ""),
                 username: pack.publisher.username,
