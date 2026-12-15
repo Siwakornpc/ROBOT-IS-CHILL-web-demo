@@ -84,12 +84,8 @@ export default function FindPlugins({
                         </div>
                         <div className="min-w-0">
                             <h3>{plugin.name}</h3>
-                            <p className="text-[rgb(var(--md-color-primary))] text-sm">
-                                {plugin.version} | {plugin.publisher.username}
-                            </p>
-                            <p className="plugin-description">
-                                {plugin.description}
-                            </p>
+                            <p className="primary-text text-sm">{plugin.version} | {plugin.publisher.username}</p>
+                            <p className="plugin-description">{plugin.description}</p>
                         </div>
                     </div>
 
@@ -146,11 +142,11 @@ export default function FindPlugins({
 
                     {plugin_status === "older"
                         ? (<div className="generic-label warning">
-                                <i className="icon">warning</i>This plugin is compatible for an older version!
+                                <i className="icon">warning</i>This plugin is for an older version
                             </div>
                         ) : plugin_status === "newer"
                         ? (<div className="generic-label warning">
-                                <i className="icon">warning</i>This plugin has a higher plugin format!
+                                <i className="icon">warning</i>This plugin has a higher plugin format
                             </div>
                         ) : ""
                     }

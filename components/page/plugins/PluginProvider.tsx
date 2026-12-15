@@ -3,7 +3,20 @@
 import * as React from "react";
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 import { transformAsync } from "@babel/standalone";
-import { addSettingsComponent, addSettingsSection } from "./PluginSettings";
+import {
+    addSettingsComponent,
+    addSettingsSection,
+    readPluginSettings,
+    registerSettingsAction,
+    registerSettingsRenderer,
+    removePluginSettings,
+    resetPluginSettings,
+    writePluginSettings,
+} from "./PluginSettings";
+import {
+    getPluginSettingsDefaults,
+    parsePluginSettingsDefinition,
+} from "./PluginJsonSettings";
 
 import Slider from "@/components/md3/slider";
 import MenuSelect from "@/components/md3/MenuSelect";
@@ -182,9 +195,45 @@ function runPlugin(pack: PluginPack) {
         || getPluginFormatStatus(pack.plugin_format, pack.supported_formats ?? null) !== "supported"
     ) return;
 
+    const settingsText = pack.settings
+        ? pack.files?.[pack.settings.replace(/^\.\//, "")]
+        : undefined;
+    const defaultSettings: Record<string, unknown> = settingsText
+        ? getPluginSettingsDefaults(parsePluginSettingsDefinition(settingsText))
+        : {};
+
     const api = {
         // plugin.files
         files: pack.files ?? {},
+
+        settings: {
+            get(key?: string) {
+                const settings = { ...defaultSettings, ...readPluginSettings(pack.id) };
+                return key === undefined ? settings : settings[key];
+            },
+            set(key: string, value: unknown) {
+                writePluginSettings(pack.id, {
+                    ...defaultSettings,
+                    ...readPluginSettings(pack.id),
+                    [key]: value,
+                });
+            },
+            reset() {
+                resetPluginSettings(pack.id);
+            },
+        },
+
+        registerSettingsAction(name: string, action: (value: unknown, settings: Record<string, unknown>) => void | Promise<void>) {
+            registerSettingsAction(pack.id, name, action);
+        },
+
+        registerSettingsRenderer(name: string, Renderer: React.ComponentType<{
+            value: unknown;
+            settings: Record<string, unknown>;
+            onChange: (value: unknown) => void;
+        }>) {
+            registerSettingsRenderer(pack.id, name, Renderer);
+        },
 
         // plugin.run()
         async run(path: string) {
@@ -321,7 +370,7 @@ export function PluginProvider({ children }: { children: ReactNode }) {
         for (const file of files) {
             const path = file.webkitRelativePath;
 
-            if (path.startsWith(folder) && /\.(js|jsx|json|html|css|txt|md)$/.test(path)) {
+            if (path.startsWith(folder) && /\.(js|jsx|json|html|css|txt|md|svg)$/i.test(path)) {
                 textFiles[path.slice(folder.length)] = await file.text();
             }
         }
@@ -333,6 +382,15 @@ export function PluginProvider({ children }: { children: ReactNode }) {
             files: textFiles,
             enabled: existing?.enabled !== false,
         };
+
+        if (parsedPack.settings) {
+            const settingsPath = parsedPack.settings.replace(/^\.\//, "");
+            const settingsText = textFiles[settingsPath];
+            if (settingsText === undefined) {
+                throw new Error(`Settings file not found: ${parsedPack.settings}`);
+            }
+            parsePluginSettingsDefinition(settingsText);
+        }
 
         await withStore("readwrite", store => store.put(importedPack));
 
@@ -361,6 +419,7 @@ export function PluginProvider({ children }: { children: ReactNode }) {
 
     async function uninstallPlugin(id: string) {
         await withStore("readwrite", store => store.delete(id));
+        removePluginSettings(id);
 
         if (ran.has(id)) return window.location.reload();
         setPlugins(current => current.filter(plugin => plugin.id !== id));

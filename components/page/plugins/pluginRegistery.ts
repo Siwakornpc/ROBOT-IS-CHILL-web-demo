@@ -51,6 +51,7 @@ async function load(): Promise<RemotePlugin[]> {
                 : undefined,
             iconUrl: rawUrl(folder + pack.icon.replace(/^\.\//, "")),
             description: String(pack.description ?? ""),
+            settings: typeof pack.settings === "string" ? pack.settings : undefined,
             folder,
             paths: files.filter(path => path.startsWith(folder)),
             publisher: {

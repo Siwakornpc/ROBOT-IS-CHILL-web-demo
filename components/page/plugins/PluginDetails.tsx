@@ -12,6 +12,7 @@ import {
     type RemotePlugin,
 } from "./pluginRegistery";
 import LoadingIndicator from "@/components/md3/LoadingIndicator";
+import { PluginJsonSettings } from "./PluginJsonSettings";
 
 type DetailsProps = {
     selected: string;
@@ -82,7 +83,7 @@ export default function PluginDetails({ selected, onClose }: DetailsProps) {
     const readmePath = files.find(path => path.toLowerCase() === "readme.md");
     const readme = readmePath ? installedPlugin?.files?.[readmePath] : undefined;
     const pluginStatus = getPluginFormatStatus(plugin.plugin_format);
-    const hasSettings = Boolean(plugin.settings);
+    const hasSettings = Boolean(installedPlugin?.settings ?? plugin.settings);
 
     async function installRemotePlugin() {
         if (!remotePlugin) return;
@@ -144,13 +145,13 @@ export default function PluginDetails({ selected, onClose }: DetailsProps) {
                 ? (
                     <div className="generic-label warning">
                         <i className="icon">warning</i>
-                        This plugin is compatible for an older version!
+                        This plugin is for an older version
                     </div>
                 ) : pluginStatus === "newer"
                 ? (
                     <div className="generic-label warning">
                         <i className="icon">warning</i>
-                        This plugin has a higher plugin format!
+                        This plugin has a higher plugin format
                     </div>
                 ) : null
             }
@@ -272,7 +273,14 @@ export default function PluginDetails({ selected, onClose }: DetailsProps) {
             }
 
             {hasSettings && pluginTab === "settings" && (
-                <></>
+                installedPlugin?.settings
+                    ? <PluginJsonSettings
+                        pluginId={installedPlugin.id}
+                        pluginName={installedPlugin.name}
+                        settingsText={installedPlugin.files?.[installedPlugin.settings.replace(/^\.\//, "")] ?? ""}
+                        files={installedPlugin.files ?? {}}
+                    />
+                    : <p>Install this plugin to configure its settings.</p>
             )}
         </div>
     </>);

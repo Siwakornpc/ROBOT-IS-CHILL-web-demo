@@ -38,8 +38,6 @@ import { createSettingsOverrides, parseSettingsOverrides } from "./settingsTrans
 import type { SettingsOverrides } from "./settingsTransfer";
 import Link from "next/link";
 
-import PluginSettings from "../plugins/PluginSettings";
-
 type CollapsibleSectionId = string;
 
 const SYNTAX_HIGHLIGHT_OPTIONS: { key: SyntaxHighlightKey; label: string }[] = [
@@ -1008,7 +1006,7 @@ export default function Body() {
                                 }
 
                                 <div className="emph z-1 text-[2rem] text-[rgb(var(--md-color-on-tertiary-container))]! pointer-events-none">
-                                    v0.127.6
+                                    v0.128
                                 </div>
                             </Link>
                         </div>

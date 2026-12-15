@@ -208,8 +208,28 @@ export default function Body({ onAddPlugin, onSelectPlugin }: {
 
                                     <div className="flex justify-between items-center">
                                         <div className="flex gap-[8px]">
+                                            {updateAvailable && remotePlugin && (
+                                                <button
+                                                    className={`btn${installing ? " ibtn" : ""} primary small`}
+                                                    disabled={Boolean(installing)}
+                                                    onClick={(e) => {
+                                                        e.stopPropagation();
+                                                        installOrUpdate(remotePlugin);
+                                                    }}
+                                                >
+                                                    {installing
+                                                        ? <LoadingIndicator
+                                                            className="icon -m-[4px]"
+                                                            size="calc(1px * var(--icon-opsz) + 8px)"
+                                                            color="rgb(var(--md-color-on-primary))"
+                                                        />
+                                                        : <><i className="icon">upgrade</i>Update</>
+                                                    }
+                                                </button>
+                                            )}
+
                                             <button
-                                                className="btn secondary-container small pl-4! pr-4!"
+                                                className="btn secondary-container small"
                                                 onClick={(e) => {
                                                     e.stopPropagation();
                                                     uninstallPlugin(plugin.id).catch(console.error);
@@ -217,23 +237,6 @@ export default function Body({ onAddPlugin, onSelectPlugin }: {
                                             >
                                                 <i className="icon">delete</i>Uninstall
                                             </button>
-
-                                            {updateAvailable && remotePlugin && (
-                                                <button
-                                                    className="btn primary small pl-4! pr-4!"
-                                                    disabled={Boolean(installing)}
-                                                    onClick={(e) => {
-                                                        e.stopPropagation();
-                                                        installOrUpdate(remotePlugin);
-                                                    }}
-                                                >
-                                                    {installing === plugin.id
-                                                        ? <i className="icon">progress_activity</i>
-                                                        : <i className="icon">upgrade</i>
-                                                    }
-                                                    Update
-                                                </button>
-                                            )}
                                         </div>
 
                                         <input
@@ -265,13 +268,13 @@ export default function Body({ onAddPlugin, onSelectPlugin }: {
                                         ? (
                                             <div className="generic-label warning">
                                                 <i className="icon">warning</i>
-                                                This plugin is compatible for an older version!
+                                                This plugin is for an older version
                                             </div>
                                         ) : plugin_status === "newer"
                                         ? (
                                             <div className="generic-label warning">
                                                 <i className="icon">warning</i>
-                                                This plugin has a higher plugin format!
+                                                This plugin has a higher plugin format
                                             </div>
                                         ) : ""
                                     }
