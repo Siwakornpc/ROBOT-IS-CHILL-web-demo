@@ -110,7 +110,7 @@ export default function PluginDetails({ selected, onClose }: DetailsProps) {
             <div className="flex justify-between items-center">
                 <button
                     type="button"
-                    className={`btn${installing ? " ibtn" : ""} primary medium px-4!`}
+                    className={`btn${installing ? " ibtn" : ""} primary medium`}
                     data-auto-size-transition="width"
                     disabled={installing}
                     onClick={installedPlugin

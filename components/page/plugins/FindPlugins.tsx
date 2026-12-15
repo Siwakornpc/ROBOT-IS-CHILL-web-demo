@@ -80,7 +80,7 @@ export default function FindPlugins({ query, useRegex, onSelectPlugin }: {
                     <div className="flex">
                         <button
                             type="button"
-                            className={`btn${installing ? " ibtn" : ""} primary small px-4!${installed ? " disabled" : ""}`}
+                            className={`btn${installing === plugin.id ? " ibtn" : ""} primary small${installed ? " disabled" : ""}`}
                             data-auto-size-transition="width"
                             disabled={upToDate || Boolean(installing) || Boolean(installed)}
                             onClick={(e) => { e.stopPropagation(); install(plugin); }}
