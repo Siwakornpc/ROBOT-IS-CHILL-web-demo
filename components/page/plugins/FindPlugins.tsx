@@ -96,8 +96,7 @@ export default function FindPlugins({
                     <div className="flex">
                         <button
                             type="button"
-                            className={`btn primary small pl-4! pr-4!${
-                                Boolean(installing) ||
+                            className={`btn${installing === plugin.id ? " ibtn" : ""} primary small${
                                 upToDate ||
                                 localNewer ||
                                 Boolean(installed && !updateAvailable) ? " disabled" : ""}`
@@ -116,7 +115,7 @@ export default function FindPlugins({
                         >
                             {installing === plugin.id
                                 ? <LoadingIndicator
-                                    className="-m-[4px]"
+                                    className="icon -m-[4px]"
                                     size="calc(1px * var(--icon-opsz) + 8px)"
                                     color="rgb(var(--md-color-on-primary))"
                                 />

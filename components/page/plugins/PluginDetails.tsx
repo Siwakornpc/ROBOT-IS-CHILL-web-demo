@@ -164,13 +164,13 @@ export default function PluginDetails({ selected, onClose }: DetailsProps) {
                     {installedPlugin && updateAvailable && remotePlugin && (
                         <button
                             type="button"
-                            className="btn primary medium pi-4!"
+                            className={`btn${installing ? " ibtn" : ""} primary medium`}
                             disabled={installing}
                             onClick={installRemotePlugin}
                         >
                             {installing
                                 ? <LoadingIndicator
-                                    className="-m-[4px]"
+                                    className="icon -m-[4px]"
                                     size="calc(1px * var(--icon-opsz) + 8px)"
                                     color="rgb(var(--md-color-on-primary))"
                                 />
@@ -181,7 +181,7 @@ export default function PluginDetails({ selected, onClose }: DetailsProps) {
 
                     <button
                         type="button"
-                        className={`btn${installing ? " ibtn" : ""} ${installedPlugin ? "secondary-container" : "primary"} medium pi-4!`}
+                        className={`btn${installing ? " ibtn" : ""} ${installedPlugin ? "secondary-container" : "primary"} medium`}
                         data-auto-size-transition="width"
                         disabled={installing}
                         onClick={installedPlugin
@@ -193,7 +193,7 @@ export default function PluginDetails({ selected, onClose }: DetailsProps) {
                             ? <><i className="icon">delete</i>Uninstall</>
                             : installing
                             ? <LoadingIndicator
-                                className="-m-[4px]"
+                                className="icon -m-[4px]"
                                 size="calc(1px * var(--icon-opsz) + 8px)"
                                 color="rgb(var(--md-color-on-primary))"
                             />
