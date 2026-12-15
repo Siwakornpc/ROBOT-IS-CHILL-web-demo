@@ -96,7 +96,7 @@ export default function FindPlugins({
                         </div>
                     </div>
 
-                    <div className="flex gap-[8px]">
+                    <div className="flex">
                         <button
                             type="button"
                             className={`btn primary small pl-4! pr-4!${
