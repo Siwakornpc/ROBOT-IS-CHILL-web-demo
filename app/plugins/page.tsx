@@ -10,6 +10,7 @@ import PluginDetails from "@/components/page/plugins/PluginDetails";
 export default function Home() {
     const [showUploadPanel, setShowUploadPanel] = useState(false);
     const [selectedId, setSelectedId] = useState<string | null>(null);
+    const [showSettingsPanel, setShowSettingsPanel] = useState(false);
 
     useEffect(() => {
         nav_btn_select("Plugins");

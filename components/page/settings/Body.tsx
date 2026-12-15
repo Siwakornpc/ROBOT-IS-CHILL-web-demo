@@ -940,12 +940,6 @@ export default function Body() {
                 <hr />
 
                 {
-                    // Plugins stuff
-                }
-
-                <PluginSettings />
-
-                {
                     // Info
                 }
                 

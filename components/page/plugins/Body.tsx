@@ -51,12 +51,11 @@ export default function Body({ onAddPlugin, onSelectPlugin }: {
     const [useRegex, setUseRegex] = useState(false);
 
     useEffect(() => {
-        const searchTabLS = localStorage.getItem("plugins.searchtab");
-        if (searchTabLS === null) {
-            localStorage.setItem("plugins.searchtab", searchTab);
-        }
-        setSearchTab(String(searchTabLS));
-    }, [])
+        const savedTab = localStorage.getItem("plugins.searchtab") ?? "find";
+
+        setSearchTab(savedTab);
+        localStorage.setItem("plugins.searchtab", savedTab);
+    }, []);
 
     const [remote, setRemote] = useState<RemotePlugin[] | null>(null);
     const [installing, setInstalling] = useState<string | null>(null);

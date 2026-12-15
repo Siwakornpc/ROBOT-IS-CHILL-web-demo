@@ -110,6 +110,10 @@ export default function PluginDetails({ selected, onClose }: DetailsProps) {
         </button>
 
         <div className="search-details-contents-flexbox">
+
+            {
+                // Plugin Card
+            }
             <div className="flex gap-[1em]">
                 <img
                     className="plugin-icon object-contain self-center"
@@ -143,6 +147,10 @@ export default function PluginDetails({ selected, onClose }: DetailsProps) {
                         This plugin has a higher plugin format!
                     </div>
                 ) : null
+            }
+            
+            {
+                // Plugin Manager
             }
 
             <div className="flex justify-between items-center gap-2">
@@ -196,6 +204,10 @@ export default function PluginDetails({ selected, onClose }: DetailsProps) {
                 />}
             </div>
 
+            {
+                // Mention Label
+            }
+
             {updateAvailable && installedPlugin && remotePlugin &&
                 <p className="generic-label update">
                     <i className="icon">upgrade</i>
@@ -219,6 +231,23 @@ export default function PluginDetails({ selected, onClose }: DetailsProps) {
             )}
 
             <hr />
+
+            {
+                // TODO: Create a handler for this btn group, then check for if there is settings
+            }
+            
+            <div className="cbtn-group small">
+                <button className="btn cbtn selected">
+                    Description
+                </button>
+                <button className="btn cbtn selected">
+                    Settings
+                </button>
+            </div>
+            
+            {
+                // Detailed Description
+            }
 
             {readme !== undefined && <DiscordMarkdown>{readme}</DiscordMarkdown>}
         </div>
