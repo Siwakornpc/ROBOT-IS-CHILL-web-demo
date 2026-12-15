@@ -4557,6 +4557,10 @@ a.committer:hover {
         display: inline;
     }
 
+    .sb-right-search {
+        width: 100% !important;
+    }
+
     .header-link {
         padding: 8px;
     }
