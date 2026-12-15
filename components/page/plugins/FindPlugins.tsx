@@ -1,25 +1,32 @@
+
 "use client";
 
-import { useEffect, useState } from "react";
-import { usePluginStore, getPluginFormatStatus } from "./PluginProvider";
-import { downloadPlugin, loadRemotePlugins, type RemotePlugin } from "./pluginRegistery";
-import LoadingIndicator from "@/components/md3/LoadingIndicator"
+import { getPluginFormatStatus, type PluginPack } from "./PluginProvider";
+import { type RemotePlugin } from "./pluginRegistery";
+import { compareVersions } from "../settings/logs/Body";
+import LoadingIndicator from "@/components/md3/LoadingIndicator";
 
-export default function FindPlugins({ query, useRegex, onSelectPlugin }: {
+export default function FindPlugins({
+    query,
+    useRegex,
+    remote,
+    installedPlugins,
+    installing,
+    error,
+    onInstall,
+    onSelectPlugin,
+}: {
     query: string;
     useRegex: boolean;
+    remote: RemotePlugin[] | null;
+    installedPlugins: PluginPack[];
+    installing: string | null;
+    error: string | null;
+    onInstall: (plugin: RemotePlugin) => void;
     onSelectPlugin: (id: string) => void;
 }) {
-    const { plugins, installPluginFiles } = usePluginStore();
-    const [remote, setRemote] = useState<RemotePlugin[] | null>(null);
-    const [installing, setInstalling] = useState<string | null>(null);
-    const [error, setError] = useState<string | null>(null);
-
-    useEffect(() => {
-        loadRemotePlugins().then(setRemote).catch(error => setError(String(error.message ?? error)));
-    }, []);
-
-    let matches = (text: string) => text.toLowerCase().includes(query.toLowerCase());
+    let matches = (text: string) =>
+        text.toLowerCase().includes(query.toLowerCase());
 
     if (useRegex) {
         try {
@@ -30,23 +37,13 @@ export default function FindPlugins({ query, useRegex, onSelectPlugin }: {
         }
     }
 
-    async function install(plugin: RemotePlugin) {
-        setInstalling(plugin.id);
-        setError(null);
-
-        try {
-            await installPluginFiles(await downloadPlugin(plugin));
-        } catch (error) {
-            setError(error instanceof Error ? error.message : "Could not install plugin");
-        } finally {
-            setInstalling(null);
-        }
+    if (!remote) {
+        return (
+            <span className="search-loading" role="status">
+                <LoadingIndicator size="max(min(10dvw, 240px), 48px)" />
+            </span>
+        );
     }
-
-    if (!remote) return error ?? 
-        <span className="search-loading" role="status">
-            <LoadingIndicator size="max(min(10dvw, 240px), 48px)" />
-        </span>;
 
     const results = remote.filter(plugin =>
         [plugin.name, plugin.publisher.id, plugin.description].some(matches)
@@ -58,9 +55,21 @@ export default function FindPlugins({ query, useRegex, onSelectPlugin }: {
         }
 
         {results.map(plugin => {
-            const installed = plugins.find(item => item.id === plugin.id);
-            const upToDate = installed?.version === plugin.version;
-            const plugin_status = getPluginFormatStatus(plugin.plugin_format);
+            const installed = installedPlugins.find(
+                item => item.id === plugin.id
+            );
+
+            const comparison = installed
+                ? compareVersions(plugin.version, installed.version)
+                : null;
+
+            const upToDate = comparison === 0;
+            const updateAvailable = comparison !== null && comparison > 0;
+            const localNewer = comparison !== null && comparison < 0;
+
+            const plugin_status = getPluginFormatStatus(
+                plugin.plugin_format
+            );
 
             return (
                 <div
@@ -70,50 +79,93 @@ export default function FindPlugins({ query, useRegex, onSelectPlugin }: {
                 >
                     <div className="flex gap-[1em]">
                         <div>
-                            <img className="plugin-icon object-contain" src={plugin.iconUrl} alt={`${plugin.name} icon`} />
+                            <img
+                                className="plugin-icon object-contain"
+                                src={plugin.iconUrl}
+                                alt={`${plugin.name} icon`}
+                            />
                         </div>
                         <div className="min-w-0">
                             <h3>{plugin.name}</h3>
-                            <p className="text-[rgb(var(--md-color-primary))] text-sm">{plugin.version} | {plugin.publisher.username}</p>
-                            <p className="plugin-description">{plugin.description}</p>
+                            <p className="text-[rgb(var(--md-color-primary))] text-sm">
+                                {plugin.version} | {plugin.publisher.username}
+                            </p>
+                            <p className="plugin-description">
+                                {plugin.description}
+                            </p>
                         </div>
                     </div>
 
                     <div className="flex gap-[8px]">
                         <button
                             type="button"
-                            className={`btn primary small pl-4! pr-4!${installed ? " disabled" : ""}`}
+                            className={`btn primary small pl-4! pr-4!${
+                                Boolean(installing) ||
+                                upToDate ||
+                                localNewer ||
+                                Boolean(installed && !updateAvailable) ? " disabled" : ""}`
+                            }
                             data-auto-size-transition="width"
-                            disabled={upToDate || Boolean(installing) || Boolean(installed)}
-                            onClick={() => install(plugin)}
+                            disabled={
+                                Boolean(installing) ||
+                                upToDate ||
+                                localNewer ||
+                                Boolean(installed && !updateAvailable)
+                            }
+                            onClick={e => {
+                                e.stopPropagation();
+                                onInstall(plugin);
+                            }}
                         >
                             {installing === plugin.id
-                                ? <LoadingIndicator className="-m-[4px]" size="calc(1px * var(--icon-opsz) + 8px)" color="rgb(var(--md-color-on-primary))" />
+                                ? <LoadingIndicator
+                                    className="-m-[4px]"
+                                    size="calc(1px * var(--icon-opsz) + 8px)"
+                                    color="rgb(var(--md-color-on-primary))"
+                                />
                                 : upToDate
-                                ? <><i className="icon">download_done</i>Installed</>
-                                : installed
-                                ? <><i className="icon">upgrade</i>Update</>
-                                : <><i className="icon">download</i>Install</>
+                                    ? <><i className="icon">download_done</i>Installed</>
+                                    : updateAvailable
+                                    ? <><i className="icon">upgrade</i>Update</>
+                                    : localNewer
+                                    ? <>Local version is newer</>
+                                    : <><i className="icon">download</i>Install</>
                             }
                         </button>
                     </div>
 
+                    {updateAvailable &&
+                        <p className="generic-label update">
+                            <i className="icon">upgrade</i>
+                            Update available: {installed?.version} <i className="icon">arrow_right_alt</i> {plugin.version}
+                        </p>
+                    }
+
+                    {localNewer &&
+                        <div className="generic-label warning">
+                            <i className="icon">warning</i>
+                            Your installed version is newer than GitHub's version!
+                        </div>
+                    }
+
                     {plugin_status === "older"
-                        ? (
-                            <div className="warning-label">
+                        ? (<div className="generic-label warning">
                                 <i className="icon">warning</i>This plugin is compatible for an older version!
                             </div>
                         ) : plugin_status === "newer"
-                        ? (
-                            <div className="warning-label">
-                                <i className="icon">warning</i>This plugin is compatible for a newer version!
+                        ? (<div className="generic-label warning">
+                                <i className="icon">warning</i>This plugin has a higher plugin format!
                             </div>
                         ) : ""
                     }
 
-                    {error &&
-                        <p role="alert" className="text-sm text-[rgb(var(--md-color-error))]">{error}</p>
-                    }
+
+
+                    {error && installing === null && (
+                        <p role="alert" className="text-sm text-[rgb(var(--md-color-error))]">
+                            {error}
+                        </p>
+                    )}
                 </div>
             );
         })}

@@ -94,7 +94,7 @@ function resolveUnknownVersions(
     return resolved.reverse();
 }
 
-function compareVersions(a: string, b: string): number {
+export function compareVersions(a: string, b: string): number {
     const parse = (version: string) =>
         version
             .replace(/^v\.?/, "")
@@ -371,7 +371,7 @@ hr:not(:first-child, :nth-child(2)) {
                                                     </div>
                                                     : "Unknown conflict reason."
                                                 }>
-                                                    <span className="warning-label"><i className="icon">warning</i></span>
+                                                    <span className="generic-label warning"><i className="icon">warning</i></span>
                                                 </HoverTooltip>
                                             </div>
                                         }

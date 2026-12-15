@@ -14,6 +14,8 @@ import {
     getPluginFormatStatus,
     type PluginPack,
 } from "./PluginProvider";
+import { compareVersions } from "../settings/logs/Body";
+import { loadRemotePlugins, type RemotePlugin } from "./pluginRegistery";
 
 type PluginUploadPanelProps = {
     onClose: () => void;
@@ -124,6 +126,34 @@ export default function PluginUploadPanel({ onClose }: PluginUploadPanelProps) {
     const [error, setError] = useState<string | null>(null);
     const [plugin, setPlugin] = useState<PluginPack | null>(null);
     const [previewIcon, setPreviewIcon] = useState<string | null>(null);
+    const [remotePlugins, setRemotePlugins] = useState<RemotePlugin[] | null>(null);
+
+    useEffect(() => {
+        let cancelled = false;
+
+        loadRemotePlugins()
+            .then(remote => {
+                if (!cancelled) setRemotePlugins(remote);
+            })
+            .catch(loadError => {
+                console.warn("Could not check plugin versions against GitHub", loadError);
+            });
+
+        return () => {
+            cancelled = true;
+        };
+    }, []);
+
+    const remotePlugin = plugin
+        ? remotePlugins?.find(item => item.id === plugin.id)
+        : undefined;
+
+    const comparison = plugin && remotePlugin
+        ? compareVersions(remotePlugin.version, plugin.version)
+        : null;
+
+    const updateAvailable = comparison !== null && comparison > 0;
+    const localNewer = comparison !== null && comparison < 0;
 
     const plugin_status = plugin
         ? getPluginFormatStatus(plugin.plugin_format)
@@ -196,8 +226,6 @@ export default function PluginUploadPanel({ onClose }: PluginUploadPanelProps) {
 
     const folderName = files[0]?.webkitRelativePath.split("/")[0] ?? files[0]?.name;
 
-    console.log(files);
-
     return (<>
         <p className="text-label search-details-name">Add a plugin</p>
 
@@ -246,17 +274,33 @@ export default function PluginUploadPanel({ onClose }: PluginUploadPanelProps) {
                                 </div>
                             </div>
                             
+                            {updateAvailable && remotePlugin &&
+                                <p className="generic-label update">
+                                    <i className="icon">upgrade</i>
+                                    Update available: {plugin.version}
+                                    <i className="icon">arrow_right_alt</i>
+                                    {remotePlugin.version}
+                                </p>
+                            }
+
+                            {localNewer && remotePlugin &&
+                                <div className="generic-label warning">
+                                    <i className="icon">warning</i>
+                                    This plugin is newer than GitHub's version ({remotePlugin.version})!
+                                </div>
+                            }
+
                             {plugin_status === "older"
                                 ? (
-                                    <div className="warning-label">
+                                    <div className="generic-label warning">
                                         <i className="icon">warning</i>This plugin is compatible for an older version!
                                     </div>
                                 ) : plugin_status === "newer"
                                 ? (
-                                    <div className="warning-label">
-                                        <i className="icon">warning</i>This plugin is compatible for a newer version!
+                                    <div className="generic-label warning">
+                                        <i className="icon">warning</i>This plugin has a higher plugin format!
                                     </div>
-                                ) : ""
+                                ) : null
                             }
                         </div>
                     ) : folderName

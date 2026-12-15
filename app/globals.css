@@ -4432,7 +4432,7 @@ a.committer:hover {
     text-decoration: underline;
 }
 
-.warning-label {
+.generic-label {
     display: flex;
     align-items: center;
     justify-content: center;
@@ -4443,9 +4443,17 @@ a.committer:hover {
     --icon-opsz: calc(18 / 16px * var(--font-size));
     padding: 4px;
     border-radius: 8px;
+    transition: var(--easing-fast-ex-effect);
+}
+
+.generic-label.warning {
     background: rgb(var(--md-color-error-container), .375);
     color: rgb(var(--md-color-error));
-    transition: var(--easing-fast-ex-effect);
+}
+
+.generic-label.update {
+    background: rgb(var(--md-color-on-primary));
+    color: rgb(var(--md-color-on-primary-container));
 }
 
 /*
