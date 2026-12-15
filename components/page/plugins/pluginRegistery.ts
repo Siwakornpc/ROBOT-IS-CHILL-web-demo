@@ -8,15 +8,16 @@ const rawUrl = (path: string) =>
 export type RemotePlugin = {
     id: string;
     name: string;
-    publisher: {
-        id: string;         // user id
-        username: string;   // username for display, even if the name is changed, the id is not
-    }
+    plugin_format: number;
     version: string;
     description: string;
     iconUrl: string;
     folder: string;
     paths: string[];
+    publisher: {
+        id: string;         // user id
+        username: string;   // username for display, even if the name is changed, the id is not
+    }
 };
 
 async function request(url: string) {
@@ -41,6 +42,7 @@ async function load(): Promise<RemotePlugin[]> {
         return {
             id: pack.id,
             name: pack.name,
+            plugin_format: Number(pack.plugin_format), // Add this!
             publisher: {
                 id: String(pack.publisher.id ?? ""),
                 username: pack.publisher.username,

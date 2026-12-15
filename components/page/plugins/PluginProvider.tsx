@@ -51,10 +51,22 @@ function isPluginPack(value: unknown): value is PluginPack {
         && typeof pub.id === "string" && /^\d+$/.test(pub.id)
         && typeof pub.username === "string" && pub.username.trim().length > 0
         && typeof pack.version === "string" && pack.version.trim().length > 0
-        && pack.plugin_format === 1
+        && typeof pack.plugin_format === "number"
+        && Number.isInteger(pack.plugin_format)
+        && pack.plugin_format > 0
         && typeof pack.icon === "string" && pack.icon.trim().length > 0
         && typeof pack.description === "string"
         && (pack.main === undefined || typeof pack.main === "string");
+}
+
+const plugin_format = 2;
+
+type PluginFormatStatus = "supported" | "older" | "newer";
+
+export function getPluginFormatStatus(format: number): PluginFormatStatus {
+    if (format < plugin_format) return "older";
+    if (format > plugin_format) return "newer";
+    return "supported";
 }
 
 export function parsePluginPack(value: unknown): PluginPack {
@@ -136,11 +148,18 @@ const ran = new Set<string>(); // stops a plugin running twice
 const AsyncFunction = (async () => {}).constructor as FunctionConstructor;
 
 function runPlugin(pack: PluginPack) {
-    if (!pack.script || pack.enabled === false || ran.has(pack.id)) return;
-    ran.add(pack.id);
+    if (
+        !pack.script
+        || pack.enabled === false
+        || ran.has(pack.id)
+        || getPluginFormatStatus(pack.plugin_format) !== "supported"
+    ) return;
 
     const api = {
+        // plugin.files
         files: pack.files ?? {},
+
+        // plugin.run()
         async run(path: string) {
             const code = api.files[path];
 
@@ -170,12 +189,31 @@ function runPlugin(pack: PluginPack) {
 
             await new AsyncFunction("plugin", code)(api);
         },
+        
+        // plugin.addSettings()
         addSettings(name: string, render: (container: HTMLElement) => void) {
             addSettingsSection(`${pack.id}/${name}`, render);
         },
+        
+        // plugin.addSettingsComponent()
         addSettingsComponent(name: string, Component: React.ComponentType) {
             addSettingsComponent(`${pack.id}/${name}`, Component);
         },
+
+        // plugin.loadCSS()
+        loadCSS(path: string) {
+            const css = api.files[path];
+
+            if (css === undefined) {
+                throw new Error(`CSS file not found: ${path}`);
+            }
+
+            const style = document.createElement("style");
+            style.dataset.plugin = pack.id;
+            style.textContent = css;
+
+            document.head.appendChild(style);
+        }
     };
 
     new AsyncFunction("plugin", pack.script)(api)
@@ -195,17 +233,33 @@ export function PluginProvider({ children }: { children: ReactNode }) {
     const [plugins, setPlugins] = useState<PluginPack[]>([]);
 
     useEffect(() => {
+        let cancelled = false;
+
         async function load() {
             await migrateFromLocalStorage();
+            const saved: unknown[] = await withStore(
+                "readonly",
+                store => store.getAll()
+            );
 
-            const saved: unknown[] = await withStore("readonly", store => store.getAll());
+            if (cancelled) return;
+
             const loaded = saved.filter(hasLoadableIcon);
-
             setPlugins(loaded);
-            loaded.forEach(runPlugin);
+            loaded.forEach(plugin => {
+                if (!cancelled) runPlugin(plugin);
+            });
         }
 
-        load().catch(error => console.error("Could not load saved plugins", error));
+        load().catch(error => {
+            if (!cancelled) {
+                console.error("Could not load saved plugins", error);
+            }
+        });
+
+        return () => {
+            cancelled = true;
+        };
     }, []);
 
     async function installPluginFiles(files: File[]) {

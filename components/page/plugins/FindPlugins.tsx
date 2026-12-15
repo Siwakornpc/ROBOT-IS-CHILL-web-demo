@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { usePluginStore } from "./PluginProvider";
+import { usePluginStore, getPluginFormatStatus } from "./PluginProvider";
 import { downloadPlugin, loadRemotePlugins, type RemotePlugin } from "./pluginRegistery";
 import LoadingIndicator from "@/components/md3/LoadingIndicator"
 
@@ -60,6 +60,7 @@ export default function FindPlugins({ query, useRegex, onSelectPlugin }: {
         {results.map(plugin => {
             const installed = plugins.find(item => item.id === plugin.id);
             const upToDate = installed?.version === plugin.version;
+            const plugin_status = getPluginFormatStatus(plugin.plugin_format);
 
             return (
                 <div
@@ -96,7 +97,20 @@ export default function FindPlugins({ query, useRegex, onSelectPlugin }: {
                             }
                         </button>
                     </div>
-                    
+
+                    {plugin_status === "older"
+                        ? (
+                            <div className="warning-label">
+                                <i className="icon">warning</i>This plugin is compatible for an older version!
+                            </div>
+                        ) : plugin_status === "newer"
+                        ? (
+                            <div className="warning-label">
+                                <i className="icon">warning</i>This plugin is compatible for a newer version!
+                            </div>
+                        ) : ""
+                    }
+
                     {error &&
                         <p role="alert" className="text-sm text-[rgb(var(--md-color-error))]">{error}</p>
                     }

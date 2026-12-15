@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { usePluginStore } from "./PluginProvider";
+import { usePluginStore, getPluginFormatStatus } from "./PluginProvider";
 import FindPlugins from "./FindPlugins";
 
 export default function Body({ onAddPlugin, onSelectPlugin }: {
@@ -65,43 +65,59 @@ export default function Body({ onAddPlugin, onSelectPlugin }: {
                     }
                     
                     {searchTab === "installed" && (
-                        plugins.map(plugin =>
-                            <div
-                                key={plugin.id}
-                                className="plugin-card flex flex-col gap-[1em]"
-                                onClick={() => onSelectPlugin(plugin.id)}
-                            >
-                                <div className="flex gap-[1em]">
-                                    <div>
-                                        <img
-                                            className="plugin-icon object-contain"
-                                            src={plugin.icon}
-                                            alt={`${plugin.name} icon`}
+                        plugins.map(plugin => {
+                            const plugin_status = getPluginFormatStatus(plugin.plugin_format);
+                            
+                            return (
+                                <div
+                                    key={plugin.id}
+                                    className="plugin-card flex flex-col gap-[1em]"
+                                    onClick={() => onSelectPlugin(plugin.id)}
+                                >
+                                    <div className="flex gap-[1em]">
+                                        <div>
+                                            <img
+                                                className="plugin-icon object-contain"
+                                                src={plugin.icon}
+                                                alt={`${plugin.name} icon`}
+                                            />
+                                        </div>
+                                        <div className="min-w-0">
+                                            <h3>{plugin.name}</h3>
+                                            <p className="text-[rgb(var(--md-color-primary))] text-sm">{plugin.version} | {plugin.publisher.username}</p>
+                                            <p className="plugin-description">{plugin.description}</p>
+                                        </div>
+                                    </div>
+                                    <div className="flex justify-between items-center">
+                                        <button
+                                            className="btn secondary-container small pl-4! pr-4!"
+                                            onClick={() => uninstallPlugin(plugin.id).catch(console.error)}
+                                        >
+                                            <i className="icon">delete</i>Uninstall
+                                        </button>
+                                        <input
+                                            type="checkbox"
+                                            className="switch"
+                                            checked={plugin.enabled}
+                                            onClick={(e) => e.stopPropagation()}
+                                            onChange={(e) => setEnabledPlugin(plugin.id, e.target.checked).catch(console.error)}
                                         />
                                     </div>
-                                    <div className="min-w-0">
-                                        <h3>{plugin.name}</h3>
-                                        <p className="text-[rgb(var(--md-color-primary))] text-sm">{plugin.version} | {plugin.publisher.username}</p>
-                                        <p className="plugin-description">{plugin.description}</p>
-                                    </div>
+                                    {plugin_status === "older"
+                                        ? (
+                                            <div className="warning-label">
+                                                <i className="icon">warning</i>This plugin is compatible for an older version!
+                                            </div>
+                                        ) : plugin_status === "newer"
+                                        ? (
+                                            <div className="warning-label">
+                                                <i className="icon">warning</i>This plugin is compatible for a newer version!
+                                            </div>
+                                        ) : ""
+                                    }
                                 </div>
-                                <div className="flex justify-between items-center">
-                                    <button
-                                        className="btn secondary-container small pl-4! pr-4!"
-                                        onClick={() => uninstallPlugin(plugin.id).catch(console.error)}
-                                    >
-                                        <i className="icon">delete</i>Uninstall
-                                    </button>
-                                    <input
-                                        type="checkbox"
-                                        className="switch"
-                                        checked={plugin.enabled}
-                                        onClick={(e) => e.stopPropagation()}
-                                        onChange={(e) => setEnabledPlugin(plugin.id, e.target.checked).catch(console.error)}
-                                    />
-                                </div>
-                            </div>
-                        )
+                            )
+                        })
                     )}
                 </div>
             </div>

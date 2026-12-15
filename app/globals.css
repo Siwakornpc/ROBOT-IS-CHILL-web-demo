@@ -2165,13 +2165,13 @@ hr {
 }
 
 .split-handle-hitbox {
+    cursor: row-resize;
     display: flex;
     justify-content: center;
     align-items: center;
     padding: 2px;
 }
 .split-handle {
-    cursor: row-resize;
     touch-action: none;
     width: 40%;
     height: 4px;
@@ -2937,8 +2937,10 @@ main.ascroll-y .main-body.main-body {
     width: auto;
 }
 
-.left-right .split-handle {
+.left-right .split-handle-hitbox {
     cursor: col-resize;
+}
+.left-right .split-handle {
     width: 4px;
     height: 40%;
 }
@@ -4435,12 +4437,6 @@ a.committer:hover {
     align-items: center;
     justify-content: center;
     gap: 8px;
-    font-family: var(--font-family-mono);
-    font-variant-ligatures: none;
-    font-feature-settings:
-        "liga" 0,
-        "clig" 0,
-        "calt" 0;
     font-size: calc(14 / 16 * var(--font-size));
     font-weight: 500;
     line-height: calc(20 / 16 * var(--font-size));
@@ -4599,7 +4595,6 @@ a.committer:hover {
     .filter-controls {
         display: flex;
         position: absolute;
-        /* inset-inline-start: 56px; */
         box-shadow: var(--elevation-0);
         transform: translate(-300px);
         transition: transform 200ms var(--easing-standard);

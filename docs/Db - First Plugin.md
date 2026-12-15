@@ -23,7 +23,7 @@ Use the following structure:
     "id": "<string>",
     "name": "<string>",
     "version": "<string>",
-    "plugin_format": 1,
+    "plugin_format": 2,
     "icon": "<string>",
     "main": "<string>",
     "description": "<string>"
@@ -33,7 +33,7 @@ __Required fields__
 - `id`: The unique ID of your plugin. Once a plugin has been published, its ID should remain unchanged. Do not use another plugin's ID or reuse an existing ID.
 - `name`: The name of the plugin.
 - `version`: The version of the plugin.
-- `plugin_format`: The plugin API format version. It determines which properties and functions are available to the plugin. The current format version is `1`.
+- `plugin_format`: The plugin API format version. It determines which properties and functions are available to the plugin. The current format version is `2`.
 - `icon`: The path to the plugin's icon file.
 - `main`: The path to the main script (entry point) of your plugin.
 - `description`: A short description of the plugin.
@@ -51,7 +51,7 @@ For example, your `pack.json` could look like this:
     "id": "rottiki.myplugin",
     "name": "My First Plugin",
     "version": "1.0.0",
-    "plugin_format": 1,
+    "plugin_format": 2,
     "icon": "plugin-icon.svg",
     "main": "runner.js",
     "description": "This is my first plugin"
@@ -115,6 +115,7 @@ Your main script and additional scripts receive a `plugin` object that provides 
 - `plugin.run(path)`: Executes a JavaScript or JSX file from your plugin package.
 - `plugin.addSettings(name, render)`: Registers a settings section for your plugin.
 - `plugin.addSettingsComponent(name, component)`: Registers a React component in the plugin settings system.
+- `plugin.loadCSS(path)`: Loads the CSS file into the web.
 
 For example, to access a file:
 ```js

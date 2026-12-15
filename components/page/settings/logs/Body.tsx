@@ -257,6 +257,14 @@ function getVersionInfo(version: string): VersionInfo {
 `- Added Plugins (WIP)
 - extra stuffs`,
         },
+        "v0.127.4": {
+            description:
+`- Working Version of Plugins:
+- - Added a check for if the plugin format is older or newer.
+- - Added \`plugin.loadCSS(path)\` to load CSS files
+- Plugin Format is 2. 
+- `,
+        },
     };
 
     return info[version] ?? {};

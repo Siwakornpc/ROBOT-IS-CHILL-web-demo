@@ -11,6 +11,7 @@ import {
 import {
     usePluginStore,
     parsePluginPack,
+    getPluginFormatStatus,
     type PluginPack,
 } from "./PluginProvider";
 
@@ -123,6 +124,10 @@ export default function PluginUploadPanel({ onClose }: PluginUploadPanelProps) {
     const [error, setError] = useState<string | null>(null);
     const [plugin, setPlugin] = useState<PluginPack | null>(null);
     const [previewIcon, setPreviewIcon] = useState<string | null>(null);
+
+    const plugin_status = plugin
+        ? getPluginFormatStatus(plugin.plugin_format)
+        : null;
 
     useEffect(() => {
         return () => {
@@ -240,6 +245,19 @@ export default function PluginUploadPanel({ onClose }: PluginUploadPanelProps) {
                                     <p className="plugin-description">{plugin.description}</p>
                                 </div>
                             </div>
+                            
+                            {plugin_status === "older"
+                                ? (
+                                    <div className="warning-label">
+                                        <i className="icon">warning</i>This plugin is compatible for an older version!
+                                    </div>
+                                ) : plugin_status === "newer"
+                                ? (
+                                    <div className="warning-label">
+                                        <i className="icon">warning</i>This plugin is compatible for a newer version!
+                                    </div>
+                                ) : ""
+                            }
                         </div>
                     ) : folderName
                     ? folderName

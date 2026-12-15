@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { usePluginStore } from "./PluginProvider";
+import { usePluginStore, getPluginFormatStatus } from "./PluginProvider";
 import { DiscordMarkdown } from "@/components/DiscordMarkdown";
 import { downloadPlugin, loadRemotePlugins, type RemotePlugin } from "./pluginRegistery";
 import LoadingIndicator from "@/components/md3/LoadingIndicator"
@@ -62,6 +62,8 @@ export default function PluginDetails({ selected, onClose }: DetailsProps) {
         }
     }
 
+    const plugin_status = getPluginFormatStatus(plugin.plugin_format);
+
     return (<>
         <button
             type="button"
@@ -91,6 +93,19 @@ export default function PluginDetails({ selected, onClose }: DetailsProps) {
             </div>
 
             {plugin.description}
+
+            {plugin_status === "older"
+                ? (
+                    <div className="warning-label">
+                        <i className="icon">warning</i>This plugin is compatible for an older version!
+                    </div>
+                ) : plugin_status === "newer"
+                ? (
+                    <div className="warning-label">
+                        <i className="icon">warning</i>This plugin is compatible for a newer version!
+                    </div>
+                ) : ""
+            }
 
             <div className="flex justify-between items-center">
                 <button
