@@ -156,7 +156,10 @@ export default function PluginUploadPanel({ onClose }: PluginUploadPanelProps) {
     const localNewer = comparison !== null && comparison < 0;
 
     const plugin_status = plugin
-        ? getPluginFormatStatus(plugin.plugin_format)
+        ? getPluginFormatStatus(
+            plugin.plugin_format, 
+            plugin.supported_formats ?? null
+        )
         : null;
 
     useEffect(() => {

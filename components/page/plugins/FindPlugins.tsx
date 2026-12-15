@@ -68,7 +68,8 @@ export default function FindPlugins({
             const localNewer = comparison !== null && comparison < 0;
 
             const plugin_status = getPluginFormatStatus(
-                plugin.plugin_format
+                plugin.plugin_format,
+                plugin.supported_formats ?? null
             );
 
             return (

@@ -17,9 +17,11 @@ export type PluginPack = {
     }
     version: string;
     plugin_format: number;
+    supported_formats?: [number, number];       // pack_format range
     icon: string;
     description: string;
-    main?: string;
+    main?: string;          // main plugin runner
+    settings?: string;      // main json file for settings
     script?: string;
     files?: Record<string, string>; // text files in the folder, by relative path
     enabled?: boolean;
@@ -52,20 +54,45 @@ function isPluginPack(value: unknown): value is PluginPack {
         && typeof pub.username === "string" && pub.username.trim().length > 0
         && typeof pack.version === "string" && pack.version.trim().length > 0
         && typeof pack.plugin_format === "number"
-        && Number.isInteger(pack.plugin_format)
-        && pack.plugin_format > 0
+            && Number.isInteger(pack.plugin_format)
+            && pack.plugin_format > 0
+        && (
+            pack.supported_formats === undefined ||
+            (
+                Array.isArray(pack.supported_formats) &&
+                pack.supported_formats.length === 2 &&
+                pack.supported_formats.every(
+                    fmt => typeof fmt === "number" &&
+                        Number.isInteger(fmt) &&
+                        fmt > 0
+                ) &&
+                pack.supported_formats[0] <= pack.supported_formats[1]
+            )
+        )
         && typeof pack.icon === "string" && pack.icon.trim().length > 0
         && typeof pack.description === "string"
-        && (pack.main === undefined || typeof pack.main === "string");
+        && (pack.main === undefined || typeof pack.main === "string")
+        && (pack.settings === undefined || typeof pack.settings === "string");
 }
 
-const plugin_format = 2;
+const plugin_format = 3;
 
 type PluginFormatStatus = "supported" | "older" | "newer";
 
-export function getPluginFormatStatus(format: number): PluginFormatStatus {
+export function getPluginFormatStatus(
+    format: number,
+    supported_formats: [number, number] | null = null
+): PluginFormatStatus {
+    if (supported_formats !== null) {
+        const [min, max] = supported_formats;
+        if (plugin_format < min) return "newer";
+        if (plugin_format > max) return "older";
+        return "supported";
+    }
+
     if (format < plugin_format) return "older";
     if (format > plugin_format) return "newer";
+
     return "supported";
 }
 
@@ -152,7 +179,7 @@ function runPlugin(pack: PluginPack) {
         !pack.script
         || pack.enabled === false
         || ran.has(pack.id)
-        || getPluginFormatStatus(pack.plugin_format) !== "supported"
+        || getPluginFormatStatus(pack.plugin_format, pack.supported_formats ?? null) !== "supported"
     ) return;
 
     const api = {

@@ -8,12 +8,14 @@ const rawUrl = (path: string) =>
 export type RemotePlugin = {
     id: string;
     name: string;
-    plugin_format: number;
     version: string;
-    description: string;
+    plugin_format: number;
+    supported_formats?: [number, number];
     iconUrl: string;
+    description: string;
     folder: string;
     paths: string[];
+    settings?: string;
     publisher: {
         id: string;         // user id
         username: string;   // username for display, even if the name is changed, the id is not
@@ -42,16 +44,19 @@ async function load(): Promise<RemotePlugin[]> {
         return {
             id: pack.id,
             name: pack.name,
+            version: String(pack.version ?? ""),
             plugin_format: Number(pack.plugin_format),
+            supported_formats: Array.isArray(pack.supported_formats)
+                ? pack.supported_formats.map(Number) as [number, number]
+                : undefined,
+            iconUrl: rawUrl(folder + pack.icon.replace(/^\.\//, "")),
+            description: String(pack.description ?? ""),
+            folder,
+            paths: files.filter(path => path.startsWith(folder)),
             publisher: {
                 id: String(pack.publisher.id ?? ""),
                 username: pack.publisher.username,
             },
-            version: String(pack.version ?? ""),
-            description: String(pack.description ?? ""),
-            iconUrl: rawUrl(folder + pack.icon.replace(/^\.\//, "")),
-            folder,
-            paths: files.filter(path => path.startsWith(folder)),
         };
     }));
 

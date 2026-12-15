@@ -82,6 +82,7 @@ export default function PluginDetails({ selected, onClose }: DetailsProps) {
     const readmePath = files.find(path => path.toLowerCase() === "readme.md");
     const readme = readmePath ? installedPlugin?.files?.[readmePath] : undefined;
     const pluginStatus = getPluginFormatStatus(plugin.plugin_format);
+    const hasSettings = Boolean(plugin.settings);
 
     async function installRemotePlugin() {
         if (!remotePlugin) return;
@@ -241,26 +242,38 @@ export default function PluginDetails({ selected, onClose }: DetailsProps) {
                 // TODO: Create a handler for this btn group, then check for if there is settings
             }
             
-            <div className="cbtn-group small">
-                <button
-                    className={`btn cbtn ${pluginTab === "desc" ? "selected" : ""}`}
-                    onClick={() => handlePluginTab("desc")}
-                >
-                    Description
-                </button>
-                <button
-                    className={`btn cbtn ${pluginTab === "settings" ? "selected" : ""}`}
-                    onClick={() => handlePluginTab("settings")}
-                >
-                    Settings
-                </button>
-            </div>
+            {hasSettings
+                ? (
+                    <div className="cbtn-group small">
+                        <button
+                            className={`btn cbtn ${pluginTab === "desc" ? "selected" : ""}`}
+                            onClick={() => handlePluginTab("desc")}
+                        >
+                            Description
+                        </button>
+                        <button
+                            className={`btn cbtn ${pluginTab === "settings" ? "selected" : ""}`}
+                            onClick={() => handlePluginTab("settings")}
+                        >
+                            Settings
+                        </button>
+                    </div>
+                ) : ""
+            }
             
             {
                 // Detailed Description
             }
 
-            {readme !== undefined && <DiscordMarkdown>{readme}</DiscordMarkdown>}
+            {readme !== undefined && pluginTab === "desc" && <DiscordMarkdown>{readme}</DiscordMarkdown>}
+
+            {
+                // Settings Tab
+            }
+
+            {hasSettings && pluginTab === "settings" && (
+                <></>
+            )}
         </div>
     </>);
 }
