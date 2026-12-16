@@ -13,6 +13,8 @@ import {
 import LoadingIndicator from "@/components/md3/LoadingIndicator";
 import PluginIcon from "./PluginIcon";
 
+import applyOverflowFade from "@/components/OverflowFade";
+
 export function comparePluginVersions(
     installed: PluginPack[],
     remote: RemotePlugin[]
@@ -158,7 +160,10 @@ export default function Body({ onAddPlugin, onSelectPlugin }: {
                     <i className="icon">add</i>
                 </button>
 
-                <div className="search-results plugins h-[calc(100dvh-153px-74px)]!">
+                <div
+                    ref={(el) => applyOverflowFade(el, "y")}
+                    className="search-results plugins h-[calc(100dvh-153px)]! ascroll-y"
+                >
                     {searchTab === "find" &&
                         <FindPlugins
                             query={query}
