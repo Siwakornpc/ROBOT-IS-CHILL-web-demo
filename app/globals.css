@@ -1062,7 +1062,9 @@ hr {
 }
 
 .fab {
-    position: absolute;
+    position: fixed;
+    right: 20px;
+    bottom: 20px;
     width: 56px;
     height: 56px;
     padding: 16px;
