@@ -111,7 +111,7 @@ export default function Body({ onAddPlugin, onSelectPlugin }: {
     });
 
     return (
-        <main className="ascroll-y" style={{ width: "stretch" }}>
+        <main style={{ width: "stretch" }}>
             <div className="main-body">
                 <div className="search">
                     <i className="icon">search</i>
