@@ -20,13 +20,13 @@ Use the following structure:
 
 ```json
 {
-    "id": "<string>",
-    "name": "<string>",
-    "version": "<string>",
+    "id": <string>,
+    "name": <string>,
+    "version": <string>,
     "plugin_format": 2,
-    "icon": "<string>",
-    "main": "<string>",
-    "description": "<string>"
+    "icon": <string>,
+    "main": <string>,
+    "description": <string>
 }
 ```
 __Required fields__
