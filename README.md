@@ -13,7 +13,7 @@ This also includes:
 
 ## What's next
 
-An additional features to Plugins, and with a pre-installed built-in plugins where:
+An additional features to Plugins, and with a built-in plugins where:
 - Users can edit renders inside the render without having to look inside code.
 - Be able to add variants on the tile inside renders, and a dynamic editing on each variants.
 - A side bar for layers, object palette and others.
