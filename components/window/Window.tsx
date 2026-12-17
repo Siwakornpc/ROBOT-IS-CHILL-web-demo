@@ -63,6 +63,11 @@ export function Window({
     const isOpen = open ?? internalOpen;
     const wasOpenRef = useRef(false);
 
+    const isMacOS =
+    'userAgentData' in navigator && (navigator as any).userAgentData?.platform
+        ? (navigator as any).userAgentData.platform === 'macOS'
+        : /Macintosh|MacIntel|MacPPC|Mac68K/i.test(navigator.userAgent);
+
     const dragRef = useRef({
         active: false,
         sx: 0,
@@ -255,25 +260,44 @@ export function Window({
                         onPointerUp={handleHeaderPointerUp}
                         onPointerCancel={handleHeaderPointerUp}
                     >
-                        <div className="flex gap-[4px] items-center min-w-0">
-                            {icon && (
-                                <img
-                                    className="aspect-square"
-                                    src={icon}
-                                    alt=""
-                                />
-                            )}
+                        {!isMacOS
+                            ? (<>
+                                <div className="flex gap-[4px] items-center min-w-0">
+                                    <span className="window-header-title">{title}</span>
+                                </div>
 
-                            <span className="window-header-title">{title}</span>
-                        </div>
+                                <button
+                                    className={`btn ibtn xxsmall primary ${!closable ? "disabled" : ""}`}
+                                    disabled={!closable}
+                                    onClick={handleClose}
+                                >
+                                    <i className="icon">close</i>
+                                </button>
+                            </>)
+                            : (<>
+                                <button
+                                    className={`btn ibtn xxsmall primary ${!closable ? "disabled" : ""}`}
+                                    disabled={!closable}
+                                    onClick={handleClose}
+                                >
+                                    <i className="icon">close</i>
+                                </button>
 
-                        <button
-                            className={`btn ibtn xxsmall primary ${!closable ? "disabled" : ""}`}
-                            disabled={!closable}
-                            onClick={handleClose}
-                        >
-                            <i className="icon">close</i>
-                        </button>
+                                <div className="flex gap-[4px] justify-center items-center min-w-0 w-full">
+                                    {icon && (
+                                        <img
+                                            className="aspect-square"
+                                            src={icon}
+                                            alt=""
+                                        />
+                                    )}
+
+                                    <span className="window-header-title">{title}</span>
+                                </div>
+
+                                <div className="aspect-square h-full"/>
+                            </>)
+                        }
                     </div>
 
                     <div className="window-body">
