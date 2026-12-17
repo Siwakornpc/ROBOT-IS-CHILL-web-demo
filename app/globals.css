@@ -1474,6 +1474,13 @@ hr {
 .dropzone.dragging {
     color: rgb(var(--md-color-on-primary-container));
     background: rgb(var(--md-color-primary-container));
+    border: 2px dashed rgb(var(--md-color-on-primary-container));
+}
+.dropzone:hover:not(.dragging) {
+    background: var(--surface-hovered);
+}
+.dropzone:active:not(.dragging) {
+    background: var(--surface-pressed);
 }
 
 /*

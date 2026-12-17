@@ -253,7 +253,7 @@ export default function PluginUploadPanel({ onClose }: PluginUploadPanelProps) {
                 />
                 <button
                     type="button"
-                    className={`dropzone flex justify-center *:${isDragging ? "dragging" : ""}`}
+                    className={`dropzone flex justify-center ${isDragging ? "dragging" : ""}`}
                     onClick={() => fileInputRef.current?.click()}
                     onDragOver={handleDragOver}
                     onDragLeave={handleDragLeave}
