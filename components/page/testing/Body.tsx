@@ -454,14 +454,13 @@ export default function Body() {
                     title={`What chu know aboout rol lin' down in the deep`}
                     open={openWindow}
                     onClose={() => setOpenWindow(false)}
+                    width={800}
+                    height={700}
                 >
-                    <div className="p-[8px]">
-                        This is a test.
-                        <div className="cbtn-group small">
-                            <button className="cbtn">Hello</button>
-                            <button className="cbtn selected">World!</button>
-                        </div>
-                    </div>
+                    <iframe
+                        src={`${window.location.origin}/settings`}
+                        className={`w-full h-full`}
+                    />
                 </Window>
             </div>
         </main>

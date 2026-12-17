@@ -4627,7 +4627,9 @@ a.committer:hover {
     box-shadow: var(--elevation-5);
 }
 .window-body {
-    background: var(--body);
+    /* background: var(--body); */
+
+    background: white;
     flex: 1;
     min-height: 0;
     min-width: 0;
