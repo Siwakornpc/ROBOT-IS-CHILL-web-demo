@@ -4571,8 +4571,8 @@ a.committer:hover {
     transform: scale(0.9);
 
     transition:
-        opacity var(--easing-fast-effect),
-        transform var(--easing-fast-effect),
+        opacity var(--easing-fast),
+        transform var(--easing-fast),
         visibility 0s linear var(--easing-duration, 180ms);
 }
 .window-wrapper.opened {
@@ -4582,8 +4582,8 @@ a.committer:hover {
     transform: scale(1);
 
     transition:
-        opacity var(--easing-fast-effect),
-        transform var(--easing-fast-effect),
+        opacity var(--easing-fast),
+        transform var(--easing-fast),
         visibility 0s;
 }
 .window {
