@@ -4460,7 +4460,7 @@ a.committer:hover {
     padding: 1rem;
     background: rgb(var(--md-color-surface-container-low));
     border-radius: 16px;
-    width: min(100%, 360px);
+    width: 360px;
 }
 .plugin-card:hover {
     background: rgb(var(--md-color-surface-container-high));
