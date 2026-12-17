@@ -3,6 +3,8 @@
 import { useEffect, useState, useRef } from "react";
 import { useDiscordUser } from "../DiscordUser";
 
+import { createPortal } from "react-dom";
+
 export interface SuggestionItem {
     label: string;
     type: "macro" | "variant" | "flag" | "var";
@@ -38,6 +40,9 @@ export function AutocompleteDropdown({
     const [selectedIndex, setSelectedIndex] = useState(0);
     const dropdownRef = useRef<HTMLDivElement | null>(null);
     const itemRefs = useRef<(HTMLDivElement | null)[]>([]);
+    const [isMounted, setIsMounted] = useState(false);
+
+    useEffect(() => {setIsMounted(true)}, []);
 
     const filtered = suggestions.filter((item) => 
         item.label.toLowerCase().includes(query.toLowerCase())
@@ -118,48 +123,51 @@ export function AutocompleteDropdown({
 
     if (!isOpen || filtered.length === 0) return null;
 
-    return (
-        <div
-            ref={dropdownRef}
-            className="ac-dropdown inset-scrollbar"
-            style={{ top: position.top, left: position.left }}
-        >
-            {visibleSuggestions.map((item, index) => {
-                const isSelected = index === selectedIndex;
-                return (
-                    <div
-                        key={`${index}-${item.type}-${item.label}`}
-                        ref={(el) => {
-                            itemRefs.current[index] = el;
-                        }}
-                        className={`ac-dropdown-option ${item.type === "var" ? "macro-variable" : `${item.type}-name`} ${isSelected ? "selected" : ""}`}
-                        onClick={(e) => {
-                            e.preventDefault();
-                            onSelect(item, "mouse");
-                        }}
-                    >
-                        <span className="flex gap-[4px]">
-                            {item.type === "macro"
-                                ? <span className="custom icon ac-icon">macrosia</span>
-                                : item.type === "variant"
-                                ? <span className="icon ac-icon">format_paint</span>
-                                : item.type === "flag"
-                                ? <span className="icon ac-icon">flag</span>
-                                : item.type === "var"
-                                ? <span className="icon ac-icon">label</span>
-                                : ""
-                            }
-                            <span className="this-name">
-                                {item.type === "variant" ? (triggerChar || ":") : ""}
-                                {item.label.replace(/[\r\n]/g, "")}
+    return (<>
+        {isMounted && createPortal(
+            <div
+                ref={dropdownRef}
+                className="ac-dropdown inset-scrollbar"
+                style={{ top: position.top, left: position.left }}
+            >
+                {visibleSuggestions.map((item, index) => {
+                    const isSelected = index === selectedIndex;
+                    return (
+                        <div
+                            key={`${index}-${item.type}-${item.label}`}
+                            ref={(el) => {
+                                itemRefs.current[index] = el;
+                            }}
+                            className={`ac-dropdown-option ${item.type === "var" ? "macro-variable" : `${item.type}-name`} ${isSelected ? "selected" : ""}`}
+                            onClick={(e) => {
+                                e.preventDefault();
+                                onSelect(item, "mouse");
+                            }}
+                        >
+                            <span className="flex gap-[4px]">
+                                {item.type === "macro"
+                                    ? <span className="custom icon ac-icon">macrosia</span>
+                                    : item.type === "variant"
+                                    ? <span className="icon ac-icon">format_paint</span>
+                                    : item.type === "flag"
+                                    ? <span className="icon ac-icon">flag</span>
+                                    : item.type === "var"
+                                    ? <span className="icon ac-icon">label</span>
+                                    : ""
+                                }
+                                <span className="this-name">
+                                    {item.type === "variant" ? (triggerChar || ":") : ""}
+                                    {item.label.replace(/[\r\n]/g, "")}
+                                </span>
                             </span>
-                        </span>
-                        {item.detail && (item.type === "macro" && !item.builtin
-                            ? <MacroCreator id={item.detail} />
-                            : <p>{`(${item.detail})`}</p>)}
-                    </div>
-                );
-            })}
-        </div>
-    );
+                            {item.detail && (item.type === "macro" && !item.builtin
+                                ? <MacroCreator id={item.detail} />
+                                : <p>{`(${item.detail})`}</p>)}
+                        </div>
+                    );
+                })}
+            </div>,
+            document.body
+        )}
+   </>);
 }

@@ -11,7 +11,7 @@ export async function initMacro() {
     );
 
     const mod = await dynamicImport(
-        "https://cdn.jsdelivr.net/gh/Siwakornpc/macrosia_changes@trunk/wasm-demo/crate/pkg/glue.js"
+        "https://cdn.jsdelivr.net/gh/Siwakornpc/macrosia_changes/wasm-demo/crate/pkg/glue.js"
     );
 
     const {
@@ -190,7 +190,18 @@ ${Object.keys(dbMacros).length} macros.`;
                 output.textContent = result;
                 run_button_icon.textContent = "play_arrow";
 
-                console.log(debug);
+                const dbl_lines = debug.join("\n");
+                const dbl_steps = [...dbl_lines.matchAll(/^\s*\[Step \d+\]/gm)];
+
+                const dbl_result = (
+                    dbl_steps.length >= 2
+                        ? dbl_lines.slice(0, dbl_steps[dbl_steps.length - 2].index)
+                        : dbl_lines
+                )
+                .replace(/^\s*<--.*$/gm, "")
+                .trimEnd();
+
+                console.log("[Debug Log]\n" + dbl_result);
             }
             catch (err) {
                 output.classList.add("error");
