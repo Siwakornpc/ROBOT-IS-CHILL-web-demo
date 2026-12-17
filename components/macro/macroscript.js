@@ -10,8 +10,10 @@ export async function initMacro() {
         "return import(url)"
     );
 
-    const mod = await import("@/components/editor/glue/glue.js");
-    
+    const mod = await dynamicImport(
+        "https://cdn.jsdelivr.net/gh/Siwakornpc/macrosia_changes@trunk/wasm-demo/crate/pkg/glue.js"
+    );
+
     const {
         default: init,
         evaluate,
@@ -148,8 +150,13 @@ ${Object.keys(dbMacros).length} macros.`;
 
             try {
                 const start = performance.now();
-                let result = await evaluate(`${editor.value}
-    <--[add/[step]/-2]`);
+                const {
+                    result: outputText,
+                    debug
+                } = await evaluate(`${editor.value}
+                    <--[add/[step]/-2]`);
+
+                let result = outputText;
                 const executionTime = (performance.now() - start).toFixed(3);
 
                 const stepMatch = /<--(\d+)$/gm;
@@ -182,6 +189,8 @@ ${Object.keys(dbMacros).length} macros.`;
 
                 output.textContent = result;
                 run_button_icon.textContent = "play_arrow";
+
+                console.log(debug);
             }
             catch (err) {
                 output.classList.add("error");
