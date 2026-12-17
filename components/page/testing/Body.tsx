@@ -458,8 +458,8 @@ export default function Body() {
                     height={700}
                 >
                     <iframe
-                        src={`${window.location.origin}/settings`}
-                        className={`w-full h-full`}
+                        src="/settings"
+                        className="w-full h-full"
                     />
                 </Window>
             </div>

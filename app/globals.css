@@ -4599,7 +4599,7 @@ a.committer:hover {
     outline-color: rgb(var(--md-color-surface-variant));
     padding: 2px;
     border-radius: 12px;
-    box-shadow: var(--elevation-4);
+    box-shadow: var(--elevation-3);
     color: var(--normal);
     background: var(--editor-titlebar);
     backdrop-filter: blur(10px);
@@ -4621,6 +4621,7 @@ a.committer:hover {
     text-wrap: nowrap;
     overflow: hidden;
     min-width: 0;
+    padding-inline: 8px;
 }
 .window.selected {
     outline-color: var(--editor-outline-selected);
@@ -4635,7 +4636,7 @@ a.committer:hover {
     min-width: 0;
     position: relative;
     overflow: auto;
-    border-radius: 10px;
+    border-radius:  4px 4px 10px 10px;
 }
 
 /*

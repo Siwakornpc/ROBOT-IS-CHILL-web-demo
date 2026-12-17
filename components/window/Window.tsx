@@ -269,7 +269,7 @@ export function Window({
                                 </div>
 
                                 <button
-                                    className={`btn ibtn xxsmall primary ${!closable ? "disabled" : ""}`}
+                                    className={`btn ibtn xxsmall wide plain ${!closable ? "disabled" : ""}`}
                                     disabled={!closable}
                                     onClick={handleClose}
                                 >
@@ -278,7 +278,7 @@ export function Window({
                             </>)
                             : (<>
                                 <button
-                                    className={`btn ibtn xxsmall primary ${!closable ? "disabled" : ""}`}
+                                    className={`btn ibtn xxsmall wide plain ${!closable ? "disabled" : ""}`}
                                     disabled={!closable}
                                     onClick={handleClose}
                                 >
