@@ -615,24 +615,24 @@ hr {
 */
 
 @property --fade-top {
-  syntax: '<length-percentage>';
-  inherits: false;
-  initial-value: 0px;
+    syntax: '<length-percentage>';
+    inherits: false;
+    initial-value: 0px;
 }
 @property --fade-bottom {
-  syntax: '<length-percentage>';
-  inherits: false;
-  initial-value: 0px;
+    syntax: '<length-percentage>';
+    inherits: false;
+    initial-value: 0px;
 }
 @property --fade-left {
-  syntax: '<length-percentage>';
-  inherits: false;
-  initial-value: 0px;
+    syntax: '<length-percentage>';
+    inherits: false;
+    initial-value: 0px;
 }
 @property --fade-right {
-  syntax: '<length-percentage>';
-  inherits: false;
-  initial-value: 0px;
+    syntax: '<length-percentage>';
+    inherits: false;
+    initial-value: 0px;
 }
 .can-overflow {
     mask-image:
@@ -1062,7 +1062,7 @@ hr {
 }
 
 .fab {
-    position: fixed;
+    position: absolute;
     right: 20px;
     bottom: 20px;
     width: 56px;
@@ -4483,8 +4483,6 @@ a.committer:hover {
     overflow: hidden;
     text-overflow: ellipsis;
 }
-
-
 
 /*
     FLEXIBILITY
