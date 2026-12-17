@@ -9,6 +9,8 @@ import Slider from "@/components/md3/slider";
 import MaterialShape from "@/components/md3/MaterialShape";
 import LoadingIndicator from "@/components/md3/LoadingIndicator";
 
+import { Window } from "@/components/window/Window";
+
 const materialShapeNames = [
     "4-leaf_clover",
     "4-sided_cookie",
@@ -201,6 +203,10 @@ export default function Body() {
     const shapeLabel = /^[Mm](?:\s|[+\-.0-9])/.test(shape.trim())
         ? "Custom SVG path"
         : shape.replace(/_/g, " ");
+
+        
+        
+    const [openWindow, setOpenWindow] = useState(false);
 
     return (
         <main className="ascroll-y" style={{ width: "stretch" }}>
@@ -436,6 +442,27 @@ export default function Body() {
                 </div>
 
                 <LoadingIndicator contained />
+
+                <button
+                    className="btn medium primary"
+                    onClick={() => setOpenWindow(true)}
+                >
+                    Open Window
+                </button>
+
+                <Window
+                    title={`What chu know aboout rol lin' down in the deep`}
+                    open={openWindow}
+                    onClose={() => setOpenWindow(false)}
+                >
+                    <div className="p-[8px]">
+                        This is a test.
+                        <div className="cbtn-group small">
+                            <button className="cbtn">Hello</button>
+                            <button className="cbtn selected">World!</button>
+                        </div>
+                    </div>
+                </Window>
             </div>
         </main>
     );
