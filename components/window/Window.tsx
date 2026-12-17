@@ -153,6 +153,8 @@ export function Window({
     ) {
         if (!resize || e.button !== 0 || !windowRef.current) return;
 
+        setIsWindowFocused(true);
+
         const rect = windowRef.current.getBoundingClientRect();
 
         resizeRef.current = {
