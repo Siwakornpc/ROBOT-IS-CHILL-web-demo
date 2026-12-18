@@ -3,6 +3,9 @@ import { updateMacroStaticHighlight } from "@/components/highlight/macro-highlig
 import Slider from "@/components/md3/slider";
 import { debug } from "console";
 
+function clamp(val: number, min: number, max: number) {
+    return Math.min(max, Math.max(val, min));
+}
 
 export default function Body({
     debugLog,
@@ -13,6 +16,7 @@ export default function Body({
     const [stepSlider, setStepSlider] = useState(1);
     const [autoPlay, setAutoPlay] = useState(false);
     const [isLoaded, setIsLoaded] = useState(false);
+    const [stepSpeed, setStepSpeed] = useState(1);
 
     useEffect(() => setIsLoaded(true), []);
 
@@ -109,7 +113,7 @@ export default function Body({
 
                 return currentStep + 1;
             });
-        }, 800);
+        }, 800 / stepSpeed);
 
         return () => window.clearInterval(interval);
     }, [autoPlay, debugLog_structured.length]);
@@ -204,6 +208,24 @@ export default function Body({
                         >
                             <i className="icon">fast_forward</i>
                         </button>
+                       
+
+                    <label className="text-field small has-placeholder">
+                        <input
+                            type="number"
+                            min={0.1}
+                            max={10}
+                            step={0.1}
+                            value={stepSpeed}
+                            placeholder="1"
+                            onChange={(e) => {
+                                const value = Number(e.target.value);
+                                if (Number.isFinite(value)) {
+                                    setStepSpeed(clamp(value, 0.1, 10));
+                                }
+                            }}
+                        />
+                    </label>
                     </div>
                 </div>
             </div>
