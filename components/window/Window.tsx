@@ -67,8 +67,24 @@ export function Window({
     const [isWindowFocused, setIsWindowFocused] = useState<boolean | null>(false);
     const [internalOpen, setInternalOpen] = useState(defaultOpen);
 
+    const [showChildren, setShowChildren] = useState(open ?? defaultOpen);
+
     const isOpen = open ?? internalOpen;
     const wasOpenRef = useRef(false);
+
+    const handleTransitionEnd = (
+        e: React.TransitionEvent<HTMLDivElement>
+    ) => {
+        if (e.target !== e.currentTarget) return;
+
+        if (e.propertyName === "transform" && isOpen) {
+            setShowChildren(true);
+        }
+
+        if (e.propertyName === "transform" && !isOpen) {
+            setShowChildren(false);
+        }
+    };
 
     const padding = 2;
     const pad = padding * 2;
@@ -290,19 +306,30 @@ export function Window({
 
     if (!isMounted) return null;
 
+    /*
+        gng it's here
+    */
+
     return (<>
         {isMounted && createPortal(
             <div
                 ref={wrapperRef}
                 className={`window-wrapper ${isOpen ? "opened" : ""}`}
                 style={wrapperStyle}
+                onTransitionEnd={handleTransitionEnd}
             >
+                {
+                    // Insides
+                }
                 <div
                     ref={windowRef}
                     className={`window ${isWindowFocused ? "selected" : ""}`}
                     style={windowStyle}
                     onPointerDown={handleWindowPointerDown}
                 >
+                    {
+                        // Header
+                    }
                     <div
                         ref={headerRef}
                         className="window-header"
@@ -351,8 +378,11 @@ export function Window({
                         }
                     </div>
 
+                    {
+                        // Body Content
+                    }
                     <div className="window-body">
-                        {children}
+                        {showChildren && children}
                     </div>
                 </div>
 

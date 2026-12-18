@@ -170,6 +170,7 @@ export default function Body({
                             <input
                                 type="checkbox"
                                 className="hidden"
+                                onChange={() => []}
                                 onClick={() => {
                                     if (!autoPlay) {
                                         if (stepSlider >= debugLog_structured.length) {

@@ -115,6 +115,8 @@ export function StatusBar({
                 onClose={() => setOpenDebugWindow(false)}
                 width={dblw_w}
                 height={dblw_h}
+                maxWidth={dblw_w}
+                maxHeight={dblw_h}
                 position={{
                     x: windowSize
                         ? (windowSize.width / 2) - (dblw_w / 2)
