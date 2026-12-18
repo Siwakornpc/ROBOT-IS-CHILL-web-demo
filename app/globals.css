@@ -475,6 +475,7 @@ s {
 */
 
 ::selection, .selection {
+    padding-block: 1px;
     background: var(--selection);
 }
 ::placeholder {
@@ -2722,7 +2723,7 @@ main.ascroll-y .main-body.main-body {
     color: var(--macro-empty) !important;
 }
 .macro-bracket-match.macro-bracket-match {
-    padding-block: 2px;
+    padding-block: 1px;
     color: rgb(var(--md-color-on-tertiary-container)) !important;
     background: rgb(var(--md-color-tertiary-container), .32);
     outline: 1px solid rgb(var(--md-color-on-tertiary-container), .32);
@@ -4657,8 +4658,8 @@ a.committer:hover {
     height: 6px;
     cursor: ns-resize;
 }
-.resize-n { top: -6px; }
-.resize-s { bottom: -6px; }
+.resize-n { top: -4px; }
+.resize-s { bottom: -4px; }
 
 .resize-e,
 .resize-w {
@@ -4667,8 +4668,8 @@ a.committer:hover {
     width: 6px;
     cursor: ew-resize;
 }
-.resize-e { right: -6px; }
-.resize-w { left: -6px; }
+.resize-e { right: -4px; }
+.resize-w { left: -4px; }
 
 .resize-ne,
 .resize-nw,
@@ -4677,13 +4678,53 @@ a.committer:hover {
     width: 12px;
     height: 12px;
 }
-.resize-ne { top: -6px; right: -6px; cursor: nesw-resize; }
-.resize-nw { top: -6px; left: -6px; cursor: nwse-resize; }
-.resize-se { bottom: -6px; right: -6px; cursor: nwse-resize; }
-.resize-sw { bottom: -6px; left: -6px; cursor: nesw-resize; }
+.resize-ne { top: -4px; right: -4px; cursor: nesw-resize; }
+.resize-nw { top: -4px; left: -4px; cursor: nwse-resize; }
+.resize-se { bottom: -4px; right: -4px; cursor: nwse-resize; }
+.resize-sw { bottom: -4px; left: -4px; cursor: nesw-resize; }
 
+.resize-n.mobile,
+.resize-s.mobile {
+    left: 8px;
+    right: 8px;
+    height: 12px;
+    cursor: ns-resize;
+}
+.resize-n.mobile { top: -10px; }
+.resize-s.mobile { bottom: -10px; }
 
+.resize-e.mobile,
+.resize-w.mobile {
+    top: 8px;
+    bottom: 8px;
+    width: 12px;
+    cursor: ew-resize;
+}
+.resize-e.mobile { right: -10px; }
+.resize-w.mobile { left: -10px; }
 
+.resize-ne.mobile,
+.resize-nw.mobile,
+.resize-se.mobile,
+.resize-sw.mobile {
+    width: 18px;
+    height: 18px;
+}
+.resize-ne.mobile { top: -10px; right: -10px; cursor: nesw-resize; }
+.resize-nw.mobile { top: -10px; left: -10px; cursor: nwse-resize; }
+.resize-se.mobile { bottom: -10px; right: -10px; cursor: nwse-resize; }
+.resize-sw.mobile { bottom: -10px; left: -10px; cursor: nesw-resize; }
+
+/*
+    debug (component)
+*/
+
+.macro .target {
+    border-radius: 2px;
+    padding-block: 1px;
+    background: #ff930640;
+    border: 1px solid #ffcd06;
+}
 
 /*
     FLEXIBILITY

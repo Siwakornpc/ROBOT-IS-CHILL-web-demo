@@ -26,6 +26,7 @@ export async function initMacro() {
     const editorArea = document.getElementById("editor-area");
     const output = document.getElementById("render-output") ?? document.getElementById("macrosia-output");
     const run_button = document.getElementById("run-button");
+    const debug_button = document.getElementById("debug-button");
 
     if (!editor.value) {
         hasCodeInEditor = false;
@@ -200,6 +201,34 @@ ${Object.keys(dbMacros).length} macros.`;
                 )
                 .replace(/^\s*<--.*$/gm, "")
                 .trimEnd();
+
+                let hasBrackets = false;
+
+                if (editor.value) {
+                    for (let i = 0; i < editor.value.length; i++) {
+                        const c = editor.value[i];
+                        const nc = editor.value[i + 1];
+
+                        if (c === "\\" && nc === "]") {
+                            i++;
+                            continue;
+                        }
+
+                        if (c === "[" || c === "]") {
+                            hasBrackets = true;
+                            break;
+                        }
+                    }
+                }
+
+                window.dispatchEvent(
+                    new CustomEvent("macro-debug-update", {
+                        detail: {
+                            hasBrackets,
+                            debugLog: dbl_result,
+                        },
+                    })
+                );
 
                 console.log("[Debug Log]\n" + dbl_result);
             }

@@ -1,4 +1,12 @@
 import MenuSelect from "@/components/md3/MenuSelect";
+import { Window } from "@/components/window/Window";
+import { useState, useEffect } from "react";
+
+import { default as DebugBody } from "@/components/page/debug/Body";
+
+function clamp(val: number, min: number, max: number) {
+    return Math.min(max, Math.max(val, min));
+}
 
 export function StatusBar({
     small = false,
@@ -7,6 +15,42 @@ export function StatusBar({
     small?: boolean;
     collapse?: boolean;
 }) {
+    const [openDebugWindow, setOpenDebugWindow] = useState(false);
+
+    const [showDebug, setShowDebug] = useState(false);
+    const [debugLog, setDebugLog] = useState("");
+
+    const [windowSize, setWindowSize] = useState<{
+        width: number,
+        height: number,
+    } | null>(null);
+
+    useEffect(() => {
+        setWindowSize({
+            width: window.innerWidth,
+            height: window.innerHeight,
+        });
+    }, []);
+
+    const dblw_w = clamp(700, 0, windowSize ? windowSize?.width : 1000 - (40 * 2));
+    const dblw_h = clamp(500, 0, windowSize ? windowSize?.height : 1000 - (40 * 2));
+
+    useEffect(() => {
+        const handleDebugUpdate = (event: Event) => {
+            const { hasBrackets, debugLog } = (
+                event as CustomEvent<{ hasBrackets: boolean; debugLog: string }>
+            ).detail;
+
+            setShowDebug(hasBrackets);
+            setDebugLog(debugLog);
+        };
+
+        window.addEventListener("macro-debug-update", handleDebugUpdate);
+        return () => {
+            window.removeEventListener("macro-debug-update", handleDebugUpdate);
+        };
+    }, []);
+
     return (
         <div className="status-bar">
             {!collapse && <>
@@ -57,6 +101,33 @@ export function StatusBar({
                 className="secondary-container status status-btn"
             ><i className="icon">play_arrow</i>
             </button>
+            {showDebug && (
+                <button
+                    id="debug-button"
+                    className="secondary-container status status-btn"
+                    onClick={() => setOpenDebugWindow(true)}
+                ><i className="icon">frame_bug</i>
+                </button>
+            )}
+            <Window
+                title="Debug Log"
+                open={openDebugWindow}
+                onClose={() => setOpenDebugWindow(false)}
+                width={dblw_w}
+                height={dblw_h}
+                position={{
+                    x: windowSize
+                        ? (windowSize.width / 2) - (dblw_w / 2)
+                        : 100,
+                    y: windowSize
+                        ? (windowSize.height / 2) - (dblw_h / 2)
+                        : 100,
+                }}
+            >
+                <DebugBody
+                    debugLog={debugLog}
+                />
+            </Window>
         </div>
     );
 }

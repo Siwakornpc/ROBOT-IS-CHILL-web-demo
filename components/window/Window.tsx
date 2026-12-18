@@ -1,28 +1,31 @@
 
-import { ReactNode, useEffect, useState, useRef, CSSProperties } from "react";
+import { ReactNode, useEffect, useLayoutEffect, useState, useRef, CSSProperties } from "react";
 import { createPortal } from "react-dom";
 
 interface WindowProps {
     width?: number | string;
     height?: number | string;
-
     minWidth?: number;
-    minHeight?: number;
     maxWidth?: number;
+    minHeight?: number;
     maxHeight?: number;
-
+    position?: {
+        x?: number;
+        y?: number;
+        top?: number;
+        left?: number;
+        bottom?: number;
+        right?: number;
+    }
     resize?: boolean;
     draggable?: boolean;
+    icon?: string;
     title?: string;
     closable?: boolean;
-
-    icon?: string;
-
     open?: boolean;
     defaultOpen?: boolean;
     onOpen?: () => void;
     onClose?: () => void;
-
     children?: ReactNode;
 }
 
@@ -34,14 +37,15 @@ export function Window({
     width = 600,
     height = 400,
     minWidth = 200,
-    minHeight = 31,
     maxWidth,
+    minHeight = 0,
     maxHeight,
+    position: initialPosition = {},
     resize = true,
     draggable = true,
+    icon,
     title,
     closable = true,
-    icon,
     open,
     defaultOpen = true,
     onOpen,
@@ -49,7 +53,7 @@ export function Window({
     children,
 }: WindowProps) {
     const [isMounted, setIsMounted] = useState<boolean | null>(false);
-    const [position, setPosition] = useState({ x: 100, y: 100 });
+    const [this_position, setThis_Position] = useState({ x: 100, y: 100 });
     const [size, setSize] = useState({
         width: typeof width === "number" ? width : 600,
         height: typeof height === "number" ? height : 400,
@@ -57,11 +61,17 @@ export function Window({
     const windowRef = useRef<HTMLDivElement>(null);
     const wrapperRef = useRef<HTMLDivElement>(null);
 
+    const headerRef = useRef<HTMLDivElement>(null);
+    const [headerHeight, setHeaderHeight] = useState(0);
+
     const [isWindowFocused, setIsWindowFocused] = useState<boolean | null>(false);
     const [internalOpen, setInternalOpen] = useState(defaultOpen);
 
     const isOpen = open ?? internalOpen;
     const wasOpenRef = useRef(false);
+
+    const padding = 2;
+    const pad = padding * 2;
 
     const isMacOS =
     'userAgentData' in navigator && (navigator as any).userAgentData?.platform
@@ -92,6 +102,31 @@ export function Window({
         "ne", "nw", "se", "sw",
     ];
 
+    const placedRef = useRef(false);
+
+    useLayoutEffect(() => {
+        if (placedRef.current || !headerHeight) return;
+        placedRef.current = true;
+
+        const totalW = size.width + pad;
+        const totalH = size.height + headerHeight + pad;
+        const p = initialPosition;
+
+        const x =
+            p.x ??
+            p.left ??
+            (p.right !== undefined ? window.innerWidth - totalW - p.right : 100);
+
+        const y =
+            p.y ??
+            p.top ??
+            (p.bottom !== undefined ? window.innerHeight - totalH - p.bottom : 100);
+
+        setThis_Position({ x, y });
+    }, [headerHeight]);
+
+    const isMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
+
     useEffect(() => setIsMounted(true), []);
 
     function handleWindowPointerDown() {
@@ -99,6 +134,19 @@ export function Window({
 
         // Bring window to front here ...
     }
+
+    useLayoutEffect(() => {
+        const el = headerRef.current;
+        if (!el) return;
+
+        const update = () => setHeaderHeight(el.offsetHeight);
+        update();
+
+        const ro = new ResizeObserver(update);
+        ro.observe(el);
+
+        return () => ro.disconnect();
+    }, [isMounted]);
 
     useEffect(() => {
         function handleOutsidePointerDown(e: PointerEvent) {
@@ -122,8 +170,8 @@ export function Window({
             active: true,
             sx: e.clientX,
             sy: e.clientY,
-            initx: position.x,
-            inity: position.y,
+            initx: this_position.x,
+            inity: this_position.y,
         };
 
         e.currentTarget.setPointerCapture(e.pointerId);
@@ -133,7 +181,7 @@ export function Window({
         if (!dragRef.current.active) return;
         const drag = dragRef.current;
 
-        setPosition({
+        setThis_Position({
             x: drag.initx + e.clientX - drag.sx,
             y: clamp(
                 drag.inity + e.clientY - drag.sy,
@@ -162,10 +210,10 @@ export function Window({
             direction,
             sx: e.clientX,
             sy: e.clientY,
-            initx: position.x,
-            inity: position.y,
-            initw: rect.width,
-            inith: rect.height,
+            initx: this_position.x,
+            inity: this_position.y,
+            initw: size.width,
+            inith: size.height,
         };
 
         e.currentTarget.setPointerCapture(e.pointerId);
@@ -201,7 +249,7 @@ export function Window({
         }
 
         setSize({ width: nw, height: nh });
-        setPosition({ x: nx, y: ny });
+        setThis_Position({ x: nx, y: ny });
     }
 
     function handleResizePointerUp() {
@@ -210,19 +258,19 @@ export function Window({
 
     const wrapperStyle: CSSProperties = {
         position: "fixed",
-        left: position.x,
-        top: position.y,
-        width: size.width,
-        height: size.height,
+        left: this_position.x,
+        top: this_position.y,
+        width: size.width + pad,
+        height: size.height + headerHeight + pad,
     };
 
     const windowStyle: CSSProperties = {
         width: "100%",
         height: "100%",
-        minWidth,
-        minHeight,
-        maxWidth,
-        maxHeight,
+        minWidth: minWidth + pad,
+        maxWidth: maxWidth !== undefined ? maxWidth + pad : undefined,
+        minHeight: minHeight + headerHeight + pad,
+        maxHeight: maxHeight !== undefined ? maxHeight + headerHeight + pad : undefined,
     };
 
     useEffect(() => {
@@ -256,6 +304,7 @@ export function Window({
                     onPointerDown={handleWindowPointerDown}
                 >
                     <div
+                        ref={headerRef}
                         className="window-header"
                         onPointerDown={handleHeaderPointerDown}
                         onPointerMove={handleHeaderPointerMove}
@@ -310,7 +359,7 @@ export function Window({
                 {resize && directions.map((direction) => (
                     <div
                         key={direction}
-                        className={`resize-handle resize-${direction}`}
+                        className={`resize-handle resize-${direction} ${isMobile ? "mobile" : ""}`}
                         onPointerDown={(e) => {
                             handleResizePointerDown(e, direction);
                         }}
