@@ -48,7 +48,7 @@ export default function Body({
         }));
     }, [debugLog]);
 
-    const currentStep = debugLog_structured[stepSlider - 1];
+    const currentStep = debugLog_structured[stepSlider];
     const activeText = currentStep?.context ?? "";
 
     function markTarget(root: HTMLElement, target: string) {
@@ -114,6 +114,12 @@ export default function Body({
     }, [activeText, activeTarget]);
 
     useEffect(() => {
+        if (autoPlay && stepSlider >= debugLog_structured.length - 1){
+            setAutoPlay(false);
+        }
+    }, [stepSlider, autoPlay, debugLog_structured.length]);
+
+    useEffect(() => {
         if (!autoPlay) return;
 
         if (debugLog_structured.length === 0) {
@@ -123,7 +129,7 @@ export default function Body({
 
         const interval = window.setInterval(() => {
             setStepSlider((currentStep) => {
-                if (currentStep >= debugLog_structured.length) {
+                if (currentStep >= debugLog_structured.length - 1) {
                     setAutoPlay(false);
                     return currentStep;
                 }
