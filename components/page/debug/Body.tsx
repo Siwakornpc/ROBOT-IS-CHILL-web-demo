@@ -13,7 +13,7 @@ export default function Body({
     debugLog?: string | null
 }) {
     const macroElementRef = useRef<HTMLDivElement>(null);
-    const [stepSlider, setStepSlider] = useState(1);
+    const [stepSlider, setStepSlider] = useState(0);
     const [autoPlay, setAutoPlay] = useState(false);
     const [isLoaded, setIsLoaded] = useState(false);
     const [stepSpeed, setStepSpeed] = useState(1);
@@ -31,7 +31,7 @@ export default function Body({
         }));
     }, [debugLog]);
 
-    const currentStep = debugLog_structured[stepSlider - 1];
+    const currentStep = debugLog_structured[stepSlider];
     const activeText = currentStep?.context ?? "";
 
     function markTarget(root: HTMLElement, target: string) {
@@ -97,6 +97,12 @@ export default function Body({
     }, [activeText, activeTarget]);
 
     useEffect(() => {
+        if (autoPlay && stepSlider >= debugLog_structured.length - 1){
+            setAutoPlay(false);
+        }
+    }, [stepSlider, autoPlay, debugLog_structured.length]);
+
+    useEffect(() => {
         if (!autoPlay) return;
 
         if (debugLog_structured.length === 0) {
@@ -106,7 +112,7 @@ export default function Body({
 
         const interval = window.setInterval(() => {
             setStepSlider((currentStep) => {
-                if (currentStep >= debugLog_structured.length) {
+                if (currentStep >= debugLog_structured.length - 1) {
                     setAutoPlay(false);
                     return currentStep;
                 }
@@ -138,14 +144,12 @@ export default function Body({
                     className="search-details-detailbox macro h-[300px] overflow-auto"
                 >{activeText}
                 </div>
-
-                <div className="h-4"></div>
                 
                 {isLoaded &&
                     <Slider
                         value={stepSlider}
-                        min={1}
-                        max={debugLog_structured.length}
+                        min={0}
+                        max={debugLog_structured.length - 1}
                         step={1}
                         onChange={(value) => {
                             setStepSlider(value);
@@ -156,14 +160,14 @@ export default function Body({
                     <div className="btn-group">
                         <button
                             className="btn ibtn small outlined wide"
-                            onClick={() => setStepSlider(1)}
+                            onClick={() => setStepSlider(0)}
                         >
                             <i className="icon">fast_rewind</i>
                         </button>
                         <button
                             type="button"
                             className="btn ibtn small outlined wide"
-                            onClick={() => setStepSlider((value) => Math.max(1, value - 1))}
+                            onClick={() => setStepSlider((value) => Math.max(0, value - 1))}
                         >
                             <i className="icon">skip_previous</i>
                         </button>
@@ -177,8 +181,8 @@ export default function Body({
                                 onChange={() => []}
                                 onClick={() => {
                                     if (!autoPlay) {
-                                        if (stepSlider >= debugLog_structured.length) {
-                                            setStepSlider(1);
+                                        if (stepSlider >= debugLog_structured.length - 1) {
+                                            setStepSlider(0);
                                         }
 
                                         setAutoPlay(true);
@@ -189,7 +193,7 @@ export default function Body({
                                 checked={autoPlay}
                                 aria-pressed={autoPlay}
                             />
-                            {stepSlider === debugLog_structured.length && !autoPlay ?
+                            {stepSlider === debugLog_structured.length - 1 && !autoPlay ?
                                 <span className="btn-false"><i className="icon">replay</i>Replay</span> :
                                 <span className="btn-false"><i className="icon">play_arrow</i>Play</span>
                             }
@@ -198,13 +202,13 @@ export default function Body({
                         </label>
                         <button
                             className="btn ibtn small outlined wide"
-                            onClick={() => setStepSlider((value) => Math.min(debugLog_structured.length, value + 1))}
+                            onClick={() => setStepSlider((value) => Math.min(debugLog_structured.length - 1, value + 1))}
                         >
                             <i className="icon">skip_next</i>
                         </button>
                         <button
                             className="btn ibtn small outlined wide"
-                            onClick={() => setStepSlider(debugLog_structured.length)}
+                            onClick={() => setStepSlider(debugLog_structured.length - 1)}
                         >
                             <i className="icon">fast_forward</i>
                         </button>
@@ -221,7 +225,7 @@ export default function Body({
                             onChange={(e) => {
                                 const value = Number(e.target.value);
                                 if (Number.isFinite(value)) {
-                                    setStepSpeed(clamp(value, 0.1, 10));
+                                    setStepSpeed(clamp(value, 0.1, 1000));
                                 }
                             }}
                         />

@@ -195,8 +195,8 @@ ${Object.keys(dbMacros).length} macros.`;
                 const dbl_steps = [...dbl_lines.matchAll(/^\s*\[Step \d+\]/gm)];
 
                 const dbl_result = (
-                    dbl_steps.length >= 2
-                        ? dbl_lines.slice(0, dbl_steps[dbl_steps.length - 2].index)
+                    dbl_steps.length >= 1
+                        ? dbl_lines.slice(0, dbl_steps[dbl_steps.length - 1].index)
                         : dbl_lines
                 )
                 .replace(/^\s*<--.*$/gm, "")
