@@ -1,5 +1,3 @@
-# Plugin Settings
-
 Plugins can optionally provide declarative settings in a JSON file in their plugin folder. Add its relative path to `pack.json`:
 
 ```json
@@ -10,7 +8,7 @@ Plugins can optionally provide declarative settings in a JSON file in their plug
 
 When this property is present, the plugin details panel has a **Settings** tab. Settings are persisted in the browser per plugin; plugins without the property do not show the tab. Declared defaults are available through the settings API even before a user changes them.
 
-## Definition
+# Definition
 
 A settings file contains a title and groups of rows. A row has a unique `key`, a label, and one or more controls. Every control in a row shares that row's value.
 
@@ -63,7 +61,7 @@ A settings file contains a title and groups of rows. A row has a unique `key`, a
 
 Supported controls are `color`, `slider`, `badge`, `button`, `buttonGroup`, `select`, `segmented`, `switch`, and `file`. Rows can combine controls. `children` are shown when their parent is expanded; when a collapsible row contains a switch, the switch gates its children. A collapsible row without a switch uses `defaultExpanded` for its initial state. Use a child row with `"type": "control"` and the same `"key"` as its parent to put controls in a separate full-width row while showing a bound badge in the collapsible header.
 
-## Control presentation and conditions
+# Control presentation and conditions
 
 Sliders accept `size` (`xsmall`, `small`, `medium`, `large`, or `xlarge`), an optional `icon`, and `showTicks`. Ticks are off by default; set `showTicks` to `true` and provide a positive `step` to display them:
 
@@ -157,7 +155,7 @@ Use `visibleWhen` on a row or control to conditionally show it based on another 
 
 Conditions support `equals`, `notEquals`, `truthy`, and `falsy`. They read the current value for the named setting and do not execute plugin code.
 
-## Actions and custom rows
+# Actions and custom rows
 
 Register button actions in the plugin script. Actions receive the row's current value and a snapshot of all settings:
 

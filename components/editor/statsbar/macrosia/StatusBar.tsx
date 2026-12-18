@@ -106,11 +106,12 @@ export function StatusBar({
                     id="debug-button"
                     className="secondary-container status status-btn"
                     onClick={() => setOpenDebugWindow(true)}
-                ><i className="icon">frame_bug</i>
+                ><i className="icon">bug_report</i>
                 </button>
             )}
             <Window
                 title="Debug Log"
+                icon="bug_report"
                 open={openDebugWindow}
                 onClose={() => setOpenDebugWindow(false)}
                 width={dblw_w}

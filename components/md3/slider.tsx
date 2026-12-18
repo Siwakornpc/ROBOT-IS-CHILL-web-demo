@@ -63,6 +63,8 @@ export default function Slider({
     icon,
 }: SliderProps) {
     const containerRef = useRef<HTMLDivElement>(null);
+    const handleRef = useRef<HTMLDivElement>(null);
+    const thumbLabelRef = useRef<HTMLSpanElement>(null);
     const dragRef = useRef(false);
     const [containerWidth, setContainerWidth] = useState(0);
     const [isPressed, setIsPressed] = useState(false);
@@ -90,6 +92,36 @@ export default function Slider({
     const hasZero = min < 0 && max > 0;
     const zeroAtStart = zeroPosition <= 0;
     const zeroAtEnd = zeroPosition >= sliderWidth;
+
+    useEffect(() => {
+        const container = containerRef.current;
+        const handle = handleRef.current;
+        const label = thumbLabelRef.current;
+        if (!container || !handle || !label) return;
+
+        const keepLabelInBounds = () => {
+            const containerRect = container.getBoundingClientRect();
+            const handleRect = handle.getBoundingClientRect();
+            const labelWidth = label.offsetWidth;
+            const centeredLeft = handleRect.left + handleRect.width / 2
+                - containerRect.left - labelWidth / 2;
+            const minLeft = 4;
+            const maxLeft = Math.max(minLeft, containerRect.width - labelWidth - 4);
+            const shift = Math.min(maxLeft, Math.max(minLeft, centeredLeft)) - centeredLeft;
+
+            const value = `${shift}px`;
+            if (label.style.getPropertyValue("--slider-thumb-label-shift") !== value) {
+                label.style.setProperty("--slider-thumb-label-shift", value);
+            }
+        };
+
+        keepLabelInBounds();
+        const observer = new ResizeObserver(keepLabelInBounds);
+        observer.observe(label);
+
+        return () => observer.disconnect();
+    }, [containerWidth, position, thumbLabel, hoveredValue, isPressed]);
+
     const leftTrackEnd = Math.max(-6, Math.min(zeroPosition - 2, position - thumbGapOffset));
     const leftFillStart = Math.max(-6, position - thumbGapOffset);
     const leftFillEnd = Math.max(
@@ -248,12 +280,7 @@ export default function Slider({
         <div
             ref={containerRef}
             className={`slider-container ${size} ${isPressed ? "is-pressed" : ""} ${className}`}
-            style={{
-                display: "flex",
-                alignItems: "center", 
-                position: "relative",
-                ...style
-            } as CSSProperties}
+            style={style as CSSProperties}
             onPointerDown={handlePointerDown}
             onPointerMove={handlePointerMove}
             onPointerLeave={() => setHoveredValue(null)}
@@ -278,17 +305,8 @@ export default function Slider({
                         : icon
                     : null}</div>
             ))}
-            <div
-                className="slider-handle primary"
-                style={{
-                    position: "absolute",
-                    insetInlineStart: position + 6,
-                    insetBlockStart: 0,
-                    height: "100%",
-                    flex: "none",
-                }}
-            >
-                <span className="slider-thumb-label">
+            <div ref={handleRef} className="slider-handle primary" style={{ insetInlineStart: position + 6 }}>
+                <span ref={thumbLabelRef} className="slider-thumb-label">
                     {thumbLabel}
                     {hoveredValue !== null && hoveredValue != thumbLabel &&
                         <>

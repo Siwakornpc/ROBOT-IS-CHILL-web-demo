@@ -389,22 +389,23 @@ export function Window({
                         onPointerCancel={handleHeaderPointerUp}
                     >
                         {!isMacOS
-                            ? (<>
-                                <div className="flex gap-[4px] items-center min-w-0">
+                            ? <>
+                                <div className="flex gap-[4px] items-center min-w-0 px-[8px]">
+                                    {icon && <i className="icon">{icon}</i>}
                                     <span className="window-header-title">{title}</span>
                                 </div>
 
                                 <button
-                                    className={`btn ibtn xxsmall wide plain ${!closable ? "disabled" : ""}`}
+                                    className={`btn ibtn xsmall wide square plain ${!closable ? "disabled" : ""}`}
                                     disabled={!closable}
                                     onClick={handleClose}
                                 >
                                     <i className="icon">close</i>
                                 </button>
-                            </>)
-                            : (<>
+                            </>
+                            : <>
                                 <button
-                                    className={`btn ibtn xxsmall wide plain ${!closable ? "disabled" : ""}`}
+                                    className={`btn ibtn xsmall wide square plain ${!closable ? "disabled" : ""}`}
                                     disabled={!closable}
                                     onClick={handleClose}
                                 >
@@ -424,7 +425,7 @@ export function Window({
                                 </div>
 
                                 <div className="aspect-square h-full"/>
-                            </>)
+                            </>
                         }
                     </div>
 
