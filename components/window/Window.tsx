@@ -33,6 +33,11 @@ function clamp (val: number, min: number, max: number) {
     return Math.min(max, Math.max(val, min));
 }
 
+function snap(v: number) {
+    const dpr = window.devicePixelRatio || 1;
+    return Math.round(v * dpr) / dpr;
+}
+
 export function Window({
     width = 600,
     height = 400,
@@ -71,6 +76,19 @@ export function Window({
 
     const isOpen = open ?? internalOpen;
     const wasOpenRef = useRef(false);
+
+    useLayoutEffect(() => {
+        const el = headerRef.current;
+        if (!el) return;
+
+        const update = () => setHeaderHeight(el.offsetHeight);
+        update();
+
+        const ro = new ResizeObserver(update);
+        ro.observe(el);
+
+        return () => ro.disconnect();
+    }, [isMounted]);
 
     const handleTransitionEnd = (
         e: React.TransitionEvent<HTMLDivElement>
@@ -138,7 +156,10 @@ export function Window({
             p.top ??
             (p.bottom !== undefined ? window.innerHeight - totalH - p.bottom : 100);
 
-        setThis_Position({ x, y });
+        setThis_Position({
+            x: snap(x),
+            y: snap(y),
+        });
     }, [headerHeight]);
 
     const isMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
@@ -150,19 +171,6 @@ export function Window({
 
         // Bring window to front here ...
     }
-
-    useLayoutEffect(() => {
-        const el = headerRef.current;
-        if (!el) return;
-
-        const update = () => setHeaderHeight(el.offsetHeight);
-        update();
-
-        const ro = new ResizeObserver(update);
-        ro.observe(el);
-
-        return () => ro.disconnect();
-    }, [isMounted]);
 
     useEffect(() => {
         function handleOutsidePointerDown(e: PointerEvent) {
@@ -196,14 +204,9 @@ export function Window({
     function handleHeaderPointerMove(e: React.PointerEvent<HTMLDivElement> ) {
         if (!dragRef.current.active) return;
         const drag = dragRef.current;
-
         setThis_Position({
-            x: drag.initx + e.clientX - drag.sx,
-            y: clamp(
-                drag.inity + e.clientY - drag.sy,
-                0,
-                window.innerHeight - 20
-            ),
+            x: snap(drag.initx + e.clientX - drag.sx),
+            y: snap(clamp(drag.inity + e.clientY - drag.sy, 0, window.innerHeight - 20)),
         });
     }
 
@@ -246,6 +249,15 @@ export function Window({
         let nh = r.inith;
         let nx = r.initx;
         let ny = r.inity;
+
+        setSize({
+            width: snap(nw),
+            height: snap(nh),
+        });
+        setThis_Position({
+            x: snap(nx),
+            y: snap(ny),
+        });
 
         if (r.direction.includes("e")) nw += dx;
         if (r.direction.includes("w")) nw -= dx;
@@ -303,6 +315,16 @@ export function Window({
 
         onClose?.();
     }
+
+    useEffect(() => {
+        const mq = window.matchMedia(`(resolution: ${window.devicePixelRatio}dppx)`);
+        const onChange = () => {
+            setThis_Position(p => ({ x: snap(p.x), y: snap(p.y) }));
+            setSize(s => ({ width: snap(s.width), height: snap(s.height) }));
+        };
+        mq.addEventListener("change", onChange);
+        return () => mq.removeEventListener("change", onChange);
+    }, [window.devicePixelRatio]);
 
     if (!isMounted) return null;
 
