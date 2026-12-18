@@ -1,3 +1,4 @@
+"use client";
 
 import { ReactNode, useEffect, useLayoutEffect, useState, useRef, CSSProperties } from "react";
 import { createPortal } from "react-dom";
@@ -34,7 +35,10 @@ function clamp (val: number, min: number, max: number) {
 }
 
 function snap(v: number) {
-    const dpr = window.devicePixelRatio || 1;
+    const dpr = typeof window !== "undefined"
+        ? window.devicePixelRatio || 1
+        : 1;
+
     return Math.round(v * dpr) / dpr;
 }
 
@@ -73,6 +77,25 @@ export function Window({
     const [internalOpen, setInternalOpen] = useState(defaultOpen);
 
     const [showChildren, setShowChildren] = useState(open ?? defaultOpen);
+    const [isMacOS, setIsMacOS] = useState(false);
+    const [isMobile, setIsMobile] = useState(false);
+
+    useEffect(() => {
+        const ua = navigator.userAgent;
+
+        const platform =
+            (navigator as any).userAgentData?.platform ??
+            navigator.platform;
+
+        setIsMacOS(
+            platform === "macOS" ||
+            /Macintosh|MacIntel|MacPPC|Mac68K/i.test(ua)
+        );
+
+        setIsMobile(
+            /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(ua)
+        );
+    }, []);
 
     const isOpen = open ?? internalOpen;
     const wasOpenRef = useRef(false);
@@ -106,11 +129,6 @@ export function Window({
 
     const padding = 2;
     const pad = padding * 2;
-
-    const isMacOS =
-    'userAgentData' in navigator && (navigator as any).userAgentData?.platform
-        ? (navigator as any).userAgentData.platform === 'macOS'
-        : /Macintosh|MacIntel|MacPPC|Mac68K/i.test(navigator.userAgent);
 
     const dragRef = useRef({
         active: false,
@@ -160,9 +178,7 @@ export function Window({
             x: snap(x),
             y: snap(y),
         });
-    }, [headerHeight]);
-
-    const isMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
+    }, [headerHeight, size.width, size.height, initialPosition]);
 
     useEffect(() => setIsMounted(true), []);
 
@@ -317,14 +333,26 @@ export function Window({
     }
 
     useEffect(() => {
-        const mq = window.matchMedia(`(resolution: ${window.devicePixelRatio}dppx)`);
+        const mq = window.matchMedia(
+            `(resolution: ${window.devicePixelRatio}dppx)`
+        );
+
         const onChange = () => {
-            setThis_Position(p => ({ x: snap(p.x), y: snap(p.y) }));
-            setSize(s => ({ width: snap(s.width), height: snap(s.height) }));
+            setThis_Position(p => ({
+                x: snap(p.x),
+                y: snap(p.y),
+            }));
+
+            setSize(s => ({
+                width: snap(s.width),
+                height: snap(s.height),
+            }));
         };
+
         mq.addEventListener("change", onChange);
+
         return () => mq.removeEventListener("change", onChange);
-    }, [window.devicePixelRatio]);
+    }, []);
 
     if (!isMounted) return null;
 
