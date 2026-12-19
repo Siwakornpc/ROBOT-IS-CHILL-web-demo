@@ -160,8 +160,11 @@ export default function Body({
                         className="search-details-detailbox macro h-full overflow-auto"
                     >{activeText}
                     </div>
-                    
-                    {isLoaded &&
+
+                    <div className="flex gap-[8px]">
+                        <div className="aspect-square h-full flex justify-center items-center">
+                            0
+                        </div>
                         <Slider
                             value={stepSlider - 1}
                             min={0}
@@ -172,7 +175,12 @@ export default function Body({
                             }}
                             showTicks={debugLog_structured.length < 31}
                         />
-                    }
+                        <div className="aspect-square h-full flex justify-center items-center">
+                            {debugLog_structured.length - 1}
+                            {eval("console.log(debugLog_structured);")}
+                        </div>
+                    </div>
+
                     <div
                         className={`btn-group justify-center ${playbackLayout === "medium" ? "flex-wrap" : ""}`}
                         style={playbackLayout === "narrow"

@@ -194,13 +194,22 @@ ${Object.keys(dbMacros).length} macros.`;
                 const dbl_lines = debug.join("\n");
                 const dbl_steps = [...dbl_lines.matchAll(/^\s*\[Step \d+\]/gm)];
 
-                const dbl_result = (
-                    dbl_steps.length >= 1
-                        ? dbl_lines.slice(0, dbl_steps[dbl_steps.length - 1].index)
-                        : dbl_lines
-                )
-                .replace(/^\s*<--.*$/gm, "")
-                .trimEnd();
+                let dbl_result = dbl_lines;
+
+                if (dbl_steps.length >= 1) {
+                    const lastStepIndex = dbl_steps[dbl_steps.length - 1].index;
+                    const lastStepContent = dbl_lines.slice(lastStepIndex);
+
+                    const hasEmptyContext = /^\s*\[Context\]\s*$/m.test(lastStepContent);
+
+                    if (!hasEmptyContext) {
+                        dbl_result = dbl_lines.slice(0, lastStepIndex);
+                    }
+                }
+
+                dbl_result = dbl_result
+                    .replace(/^\s*<--.*$/gm, "")
+                    .trimEnd();
 
                 let hasBrackets = false;
 
