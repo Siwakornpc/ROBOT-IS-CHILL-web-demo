@@ -217,7 +217,7 @@ export default function Body({
                             }
                             onClick={() => setStepSlider((value) => Math.max(1, value - 1))}
                         >
-                            <i className="icon">arrow_back_2</i>
+                            <i className="icon">fast_rewind</i>
                         </button>
                         <label
                             data-auto-size-transition="width"
@@ -254,7 +254,7 @@ export default function Body({
                             }
                             onClick={() => setStepSlider((value) => Math.min(debugLog_structured.length, value + 1))}
                         >
-                            <i className="icon">play_arrow</i>
+                            <i className="icon">fast_forward</i>
                         </button>
                         <button
                             className="btn ibtn small outlined"
