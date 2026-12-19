@@ -111,7 +111,14 @@ export default function Body({
 
         updateMacroStaticHighlight(element, activeText);
         markTarget(element, activeTarget);
-    }, [activeText, activeTarget]);
+
+        const target = element.querySelector(".target");
+
+        target?.scrollIntoView({
+            block: "center",
+            inline: "nearest",
+        });
+        }, [activeText, activeTarget]);
 
     useEffect(() => {
         if (!autoPlay) return;
