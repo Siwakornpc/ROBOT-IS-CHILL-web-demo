@@ -4612,8 +4612,7 @@ a.committer:hover {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 4px;
-    padding: 4px;
+    height: 40px;
 
     color: var(--normal);
     font-weight: bold;

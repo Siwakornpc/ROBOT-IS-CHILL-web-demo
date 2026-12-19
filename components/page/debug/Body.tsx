@@ -130,25 +130,34 @@ export default function Body({
 
                 return currentStep + 1;
             });
-        }, 800 / stepSpeed);
+        }, 500 / stepSpeed);
 
         return () => window.clearInterval(interval);
     }, [autoPlay, debugLog_structured.length]);
 
     return (
-        <div ref={playbackContainerRef} className="bg-background w-full h-full overflow-auto">
+        <div ref={playbackContainerRef} className="bg-background w-full h-full overflow-auto overflow-x-hidden">
             <main style={{ width: 'stretch'}} className="h-full!">
                 <div className="main-body h-full!">
                     <div className="status-bar">
                         <span className="status">
-                            <span className="status-value" id="status-steps">{"Step " + (stepSlider - 1)}</span>
+                            <span className="status-label gap-[1em]">
+                                Step
+                            </span>
+                            <span className="status-value gap-[1em]">
+                                <span className="font-[family-name:var(--font-family-code)]">
+                                    {stepSlider - 1}
+                                    /
+                                    {debugLog_structured.length - 1}
+                                </span>
+                            </span>
                         </span>
                     </div>
 
                     <div
                         hidden={false}
                         ref={macroElementRef}
-                        className="search-details-detailbox macro h-[300px] overflow-auto"
+                        className="search-details-detailbox macro h-full overflow-auto"
                     >{activeText}
                     </div>
                     
@@ -194,7 +203,7 @@ export default function Body({
                             }
                             onClick={() => setStepSlider((value) => Math.max(1, value - 1))}
                         >
-                            <i className="icon">fast_rewind</i>
+                            <i className="icon">arrow_back_2</i>
                         </button>
                         <label
                             data-auto-size-transition="width"
@@ -209,7 +218,7 @@ export default function Body({
                                 className="hidden"
                                 onChange={() => {
                                     setAutoPlay(!autoPlay);
-                                    if (!autoPlay && stepSlider >= debugLog_structured.length) {
+                                    if (!autoPlay && stepSlider >= debugLog_structured.length - 1) {
                                         setStepSlider(1);
                                     }
                                 }}
@@ -231,7 +240,7 @@ export default function Body({
                             }
                             onClick={() => setStepSlider((value) => Math.min(debugLog_structured.length, value + 1))}
                         >
-                            <i className="icon">fast_forward</i>
+                            <i className="icon">play_arrow</i>
                         </button>
                         <button
                             className="btn ibtn small outlined"
@@ -239,7 +248,7 @@ export default function Body({
                                 ? {width: "stretch", margin: 0}
                                 : undefined
                             }
-                            onClick={() => setStepSlider(debugLog_structured.length + 1)}
+                            onClick={() => setStepSlider(debugLog_structured.length)}
                         >
                             <i className="icon">skip_next</i>
                         </button>
@@ -257,10 +266,18 @@ export default function Body({
                                 min={0.1}
                                 max={10}
                                 step={0.1}
-                                value={stepSpeed}
+                                value={String(stepSpeed).replace(/^0+(?=\d)/, "")}
                                 placeholder="1"
                                 onChange={(e) => {
                                     const value = Number(e.target.value);
+
+                                    if (Number.isFinite(value)) {
+                                        setStepSpeed(value);
+                                    }
+                                }}
+                                onBlur={(e) => {
+                                    const value = Number(e.target.value);
+
                                     if (Number.isFinite(value)) {
                                         setStepSpeed(clamp(value, 0.1, 10));
                                     }

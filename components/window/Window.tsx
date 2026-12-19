@@ -127,9 +127,6 @@ export function Window({
         }
     };
 
-    const padding = 2;
-    const pad = padding * 2;
-
     const dragRef = useRef({
         active: false,
         sx: 0,
@@ -159,20 +156,17 @@ export function Window({
     useLayoutEffect(() => {
         if (placedRef.current || !headerHeight) return;
         placedRef.current = true;
-
-        const totalW = size.width + pad;
-        const totalH = size.height + headerHeight + pad;
         const p = initialPosition;
 
         const x =
             p.x ??
             p.left ??
-            (p.right !== undefined ? window.innerWidth - totalW - p.right : 100);
+            (p.right !== undefined ? window.innerWidth - size.width - p.right : 100);
 
         const y =
             p.y ??
             p.top ??
-            (p.bottom !== undefined ? window.innerHeight - totalH - p.bottom : 100);
+            (p.bottom !== undefined ? window.innerHeight - size.height - p.bottom : 100);
 
         setThis_Position({
             x: snap(x),
@@ -222,7 +216,7 @@ export function Window({
         const drag = dragRef.current;
         setThis_Position({
             x: snap(drag.initx + e.clientX - drag.sx),
-            y: snap(clamp(drag.inity + e.clientY - drag.sy, 0, window.innerHeight - 20)),
+            y: snap(clamp(drag.inity + e.clientY - drag.sy, 0, window.innerHeight - headerHeight)),
         });
     }
 
@@ -298,23 +292,27 @@ export function Window({
 
     function handleResizePointerUp() {
         resizeRef.current.active = false;
+        setThis_Position({
+            x: this_position.x,
+            y: clamp(this_position.y, 0, window.innerHeight - headerHeight),
+        });
     }
 
     const wrapperStyle: CSSProperties = {
         position: "fixed",
         left: this_position.x,
         top: this_position.y,
-        width: size.width + pad,
-        height: size.height + headerHeight + pad,
+        width: size.width,
+        height: size.height + headerHeight,
     };
 
     const windowStyle: CSSProperties = {
         width: "100%",
         height: "100%",
-        minWidth: minWidth + pad,
-        maxWidth: maxWidth !== undefined ? maxWidth + pad : undefined,
-        minHeight: minHeight + headerHeight + pad,
-        maxHeight: maxHeight !== undefined ? maxHeight + headerHeight + pad : undefined,
+        minWidth,
+        maxWidth: maxWidth !== undefined ? maxWidth : undefined,
+        minHeight: minHeight + headerHeight,
+        maxHeight: maxHeight !== undefined ? maxHeight + headerHeight : undefined,
     };
 
     useEffect(() => {
@@ -396,7 +394,7 @@ export function Window({
                                 </div>
 
                                 <button
-                                    className={`btn ibtn xsmall wide square plain ${!closable ? "disabled" : ""}`}
+                                    className={`btn ibtn xsmall wide h-full! square plain ${!closable ? "disabled" : ""} rounded-none!`}
                                     disabled={!closable}
                                     onClick={handleClose}
                                 >
@@ -405,22 +403,14 @@ export function Window({
                             </>
                             : <>
                                 <button
-                                    className={`btn ibtn xsmall wide square plain ${!closable ? "disabled" : ""}`}
+                                    className={`btn ibtn xsmall wide h-full! square plain ${!closable ? "disabled" : ""} rounded-none!`}
                                     disabled={!closable}
                                     onClick={handleClose}
                                 >
                                     <i className="icon">close</i>
                                 </button>
 
-                                <div className="flex gap-[4px] justify-center items-center min-w-0 w-full">
-                                    {icon && (
-                                        <img
-                                            className="aspect-square"
-                                            src={icon}
-                                            alt=""
-                                        />
-                                    )}
-
+                                <div className="flex p-[4px] gap-[4px] justify-center items-center min-w-0 w-full">
                                     <span className="window-header-title">{title}</span>
                                 </div>
 
