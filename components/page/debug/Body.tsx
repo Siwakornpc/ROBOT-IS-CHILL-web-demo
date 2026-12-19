@@ -48,7 +48,7 @@ export default function Body({
         }));
     }, [debugLog]);
 
-    const currentStep = debugLog_structured[stepSlider];
+    const currentStep = debugLog_structured[stepSlider - 1];
     const activeText = currentStep?.context ?? "";
 
     function markTarget(root: HTMLElement, target: string) {
@@ -114,12 +114,6 @@ export default function Body({
     }, [activeText, activeTarget]);
 
     useEffect(() => {
-        if (autoPlay && stepSlider >= debugLog_structured.length - 1){
-            setAutoPlay(false);
-        }
-    }, [stepSlider, autoPlay, debugLog_structured.length]);
-
-    useEffect(() => {
         if (!autoPlay) return;
 
         if (debugLog_structured.length === 0) {
@@ -131,7 +125,7 @@ export default function Body({
             setStepSlider((currentStep) => {
                 if (currentStep >= debugLog_structured.length - 1) {
                     setAutoPlay(false);
-                    return currentStep;
+                    return debugLog_structured.length;
                 }
 
                 return currentStep + 1;
@@ -141,146 +135,141 @@ export default function Body({
         return () => window.clearInterval(interval);
     }, [autoPlay, debugLog_structured.length]);
 
-    return (<div ref={playbackContainerRef} className="bg-background w-full h-full overflow-auto">
-        <main style={{ width: 'stretch'}} className="h-full!">
-            <div className="main-body h-full!">
-                <div className="status-bar">
-                    <span className="status">
-                        <span className="status-value" id="status-steps">{"Step " + (stepSlider - 1)}</span>
-                    </span>
-                </div>
+    return (
+        <div ref={playbackContainerRef} className="bg-background w-full h-full overflow-auto">
+            <main style={{ width: 'stretch'}} className="h-full!">
+                <div className="main-body h-full!">
+                    <div className="status-bar">
+                        <span className="status">
+                            <span className="status-value" id="status-steps">{"Step " + (stepSlider - 1)}</span>
+                        </span>
+                    </div>
 
-                <div
-                    hidden={false}
-                    ref={macroElementRef}
-                    className="search-details-detailbox macro h-[300px] overflow-auto"
-                >{activeText}
-                </div>
-                
-                {isLoaded &&
-                    <Slider
-                        value={stepSlider - 1}
-                        min={0}
-                        max={debugLog_structured.length - 1}
-                        step={1}
-                        onChange={(value) => {
-                            setStepSlider(value + 1);
-                        }}
-                        showTicks={debugLog_structured.length < 31}
-                    />
-                }
-                <div
-                    className={`btn-group justify-center ${playbackLayout === "medium" ? "flex-wrap" : ""}`}
-                    style={playbackLayout === "narrow"
-                        ? {
-                            display: "grid",
-                            gridTemplateColumns: "repeat(3, minmax(0, 1fr))",
-                            width: "100%",
-                            gap: "8px",
-                        }
-                        : undefined}
-                >
-                    <button
-                        className="btn ibtn small outlined"
+                    <div
+                        hidden={false}
+                        ref={macroElementRef}
+                        className="search-details-detailbox macro h-[300px] overflow-auto"
+                    >{activeText}
+                    </div>
+                    
+                    {isLoaded &&
+                        <Slider
+                            value={stepSlider - 1}
+                            min={0}
+                            max={debugLog_structured.length - 1}
+                            step={1}
+                            onChange={(value) => {
+                                setStepSlider(value + 1);
+                            }}
+                            showTicks={debugLog_structured.length < 31}
+                        />
+                    }
+                    <div
+                        className={`btn-group justify-center ${playbackLayout === "medium" ? "flex-wrap" : ""}`}
                         style={playbackLayout === "narrow"
-                            ? {width: "stretch", margin: 0}
-                            : undefined
-                        }
-                        onClick={() => setStepSlider(1)}
+                            ? {
+                                display: "grid",
+                                gridTemplateColumns: "repeat(3, minmax(0, 1fr))",
+                                width: "100%",
+                                gap: "8px",
+                            }
+                            : undefined}
                     >
-                        <i className="icon">skip_previous</i>
-                    </button>
-                    <button
-                        type="button"
-                        className="btn ibtn small outlined wide"
-                        style={playbackLayout === "narrow"
-                            ? {gridColumn: "span 2", width: "stretch", margin: 0}
-                            : undefined
-                        }
-                        onClick={() => setStepSlider((value) => Math.max(1, value - 1))}
-                    >
-                        <i className="icon">fast_rewind</i>
-                    </button>
-                    <label
-                        data-auto-size-transition="width"
-                        className="btn medium primary"
-                        style={playbackLayout === "narrow"
-                            ? {gridColumn: "span 3", width: "stretch", margin: 0}
-                            : undefined
-                        }
-                    >
-                        <input
-                            type="checkbox"
-                            className="hidden"
-                            onChange={() => []}
-                            onClick={() => {
-                                if (!autoPlay) {
-                                    if (stepSlider >= debugLog_structured.length) {
+                        <button
+                            className="btn ibtn small outlined"
+                            style={playbackLayout === "narrow"
+                                ? {width: "stretch", margin: 0}
+                                : undefined
+                            }
+                            onClick={() => setStepSlider(1)}
+                        >
+                            <i className="icon">skip_previous</i>
+                        </button>
+                        <button
+                            type="button"
+                            className="btn ibtn small outlined wide"
+                            style={playbackLayout === "narrow"
+                                ? {gridColumn: "span 2", width: "stretch", margin: 0}
+                                : undefined
+                            }
+                            onClick={() => setStepSlider((value) => Math.max(1, value - 1))}
+                        >
+                            <i className="icon">fast_rewind</i>
+                        </button>
+                        <label
+                            data-auto-size-transition="width"
+                            className="btn medium primary"
+                            style={playbackLayout === "narrow"
+                                ? {gridColumn: "span 3", width: "stretch", margin: 0}
+                                : undefined
+                            }
+                        >
+                            <input
+                                type="checkbox"
+                                className="hidden"
+                                onChange={() => {
+                                    setAutoPlay(!autoPlay);
+                                    if (!autoPlay && stepSlider >= debugLog_structured.length) {
                                         setStepSlider(1);
                                     }
-
-                                    setAutoPlay(true);
-                                } else {
-                                    setAutoPlay(false);
-                                }
-                            }}
-                            checked={autoPlay}
-                            aria-pressed={autoPlay}
-                        />
-                        {stepSlider === debugLog_structured.length && !autoPlay
-                            ? <span className="btn-false"><i className="icon">replay</i>Replay</span>
-                            : <span className="btn-false"><i className="icon">play_arrow</i>Play</span>
-                        }
-                        
-                        <span className="btn-true"><i className="icon">pause</i>Pause</span>
-                    </label>
-                    <button
-                        className="btn ibtn small outlined wide"
-                        style={playbackLayout === "narrow"
-                            ? {width: "stretch", margin: 0}
-                            : undefined
-                        }
-                        onClick={() => setStepSlider((value) => Math.min(debugLog_structured.length, value + 1))}
-                    >
-                        <i className="icon">fast_forward</i>
-                    </button>
-                    <button
-                        className="btn ibtn small outlined"
-                        style={playbackLayout === "narrow"
-                            ? {width: "stretch", margin: 0}
-                            : undefined
-                        }
-                        onClick={() => setStepSlider(debugLog_structured.length)}
-                    >
-                        <i className="icon">skip_next</i>
-                    </button>
-                    
-
-                <label
-                    className="text-field has-placeholder"
-                    style={playbackLayout === "narrow"
-                        ? {width: "stretch"}
-                        : undefined
-                    }
-                >
-                    <span className="text-field-label">Speed</span>
-                    <input
-                        type="number"
-                        min={0.1}
-                        max={10}
-                        step={0.1}
-                        value={stepSpeed}
-                        placeholder="1"
-                        onChange={(e) => {
-                            const value = Number(e.target.value);
-                            if (Number.isFinite(value)) {
-                                setStepSpeed(clamp(value, 0.1, 10));
+                                }}
+                                checked={autoPlay}
+                                aria-pressed={autoPlay}
+                            />
+                            {stepSlider === debugLog_structured.length && !autoPlay
+                                ? <span className="btn-false"><i className="icon">replay</i>Replay</span>
+                                : <span className="btn-false"><i className="icon">play_arrow</i>Play</span>
                             }
-                        }}
-                    />
-                </label>
+                            
+                            <span className="btn-true"><i className="icon">pause</i>Pause</span>
+                        </label>
+                        <button
+                            className="btn ibtn small outlined wide"
+                            style={playbackLayout === "narrow"
+                                ? {width: "stretch", margin: 0}
+                                : undefined
+                            }
+                            onClick={() => setStepSlider((value) => Math.min(debugLog_structured.length, value + 1))}
+                        >
+                            <i className="icon">fast_forward</i>
+                        </button>
+                        <button
+                            className="btn ibtn small outlined"
+                            style={playbackLayout === "narrow"
+                                ? {width: "stretch", margin: 0}
+                                : undefined
+                            }
+                            onClick={() => setStepSlider(debugLog_structured.length + 1)}
+                        >
+                            <i className="icon">skip_next</i>
+                        </button>
+                        
+                        <label
+                            className="text-field has-placeholder"
+                            style={playbackLayout === "narrow"
+                                ? {width: "stretch"}
+                                : undefined
+                            }
+                        >
+                            <span className="text-field-label">Speed</span>
+                            <input
+                                type="number"
+                                min={0.1}
+                                max={10}
+                                step={0.1}
+                                value={stepSpeed}
+                                placeholder="1"
+                                onChange={(e) => {
+                                    const value = Number(e.target.value);
+                                    if (Number.isFinite(value)) {
+                                        setStepSpeed(clamp(value, 0.1, 10));
+                                    }
+                                }}
+                            />
+                        </label>
+                    </div>
                 </div>
-            </div>
-        </main>
-    </div>)
+            </main>
+        </div>
+    )
 }
