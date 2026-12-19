@@ -177,7 +177,6 @@ export default function Body({
                         />
                         <div className="aspect-square h-full flex justify-center items-center">
                             {debugLog_structured.length - 1}
-                            {eval("console.log(debugLog_structured);")}
                         </div>
                     </div>
 
