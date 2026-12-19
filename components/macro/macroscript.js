@@ -238,8 +238,6 @@ ${Object.keys(dbMacros).length} macros.`;
                         },
                     })
                 );
-
-                console.log("[Debug Log]\n" + dbl_result);
             }
             catch (err) {
                 output.classList.add("error");
