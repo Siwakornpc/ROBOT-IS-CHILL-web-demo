@@ -52,7 +52,7 @@ type SettingOption = {
 type SettingGroup = { title?: string; rows: SettingRow[] };
 type SettingsDefinition = { title?: string; groups: SettingGroup[] };
 
-const CONTROL_TYPES = new Set(["color", "slider", "badge", "button", "buttonGroup", "segmented", "switch", "select", "file"]);
+const CONTROL_TYPES = new Set(["color", "slider", "badge", "button", "buttonGroup", "segmented", "switch", "toggleButton", "text", "select", "file"]);
 const CONTROL_SIZES = new Set<ControlSize>(["xsmall", "small", "medium", "large", "xlarge"]);
 const BUTTON_VARIANTS = new Set<ButtonVariant>(["primary", "secondary-container", "outlined", "plain"]);
 
@@ -298,9 +298,10 @@ function validateRows(value: unknown, where: string, keys: Set<string>): Setting
                     item.size !== undefined &&
                     item.type !== "slider" &&
                     item.type !== "button" &&
-                    item.type !== "segmented"
+                    item.type !== "segmented" &&
+                    item.type !== "toggleButton"
                 ) {
-                    throw new Error(`${controlPath}.size is only supported for sliders, buttons, and segmented controls`);
+                    throw new Error(`${controlPath}.size is only supported for sliders, buttons, segmented controls, and toggle buttons`);
                 }
                 if (item.icon !== undefined) {
                     if (item.type !== "slider" && item.type !== "button") {
@@ -311,6 +312,32 @@ function validateRows(value: unknown, where: string, keys: Set<string>): Setting
                 if (item.type === "slider") {
                     if (item.showTicks !== undefined && typeof item.showTicks !== "boolean") {
                         throw new Error(`${controlPath}.showTicks must be a boolean`);
+                    }
+                }
+                if (item.type === "toggleButton") {
+                    for (const label of ["trueLabel", "falseLabel", "ariaLabel"]) {
+                        if (item[label] !== undefined && typeof item[label] !== "string") {
+                            throw new Error(`${controlPath}.${label} must be a string`);
+                        }
+                    }
+                    if (item.default !== undefined && typeof item.default !== "boolean") {
+                        throw new Error(`${controlPath}.default must be a boolean`);
+                    }
+                    if (row.default !== undefined && typeof row.default !== "boolean") {
+                        throw new Error(`${path}.default must be a boolean for toggle buttons`);
+                    }
+                }
+                if (item.type === "text") {
+                    for (const property of ["placeholder", "ariaLabel"]) {
+                        if (item[property] !== undefined && typeof item[property] !== "string") {
+                            throw new Error(`${controlPath}.${property} must be a string`);
+                        }
+                    }
+                    if (item.default !== undefined && typeof item.default !== "string") {
+                        throw new Error(`${controlPath}.default must be a string`);
+                    }
+                    if (row.default !== undefined && typeof row.default !== "string") {
+                        throw new Error(`${path}.default must be a string for text controls`);
                     }
                 }
                 if (item.type === "button") {
@@ -466,7 +493,7 @@ function defaultForRow(row: SettingRow): unknown {
 
     const first = row.controls?.find(item => item.type !== "badge" && item.type !== "button");
     if (!first) return undefined;
-    if (first.type === "switch") return false;
+    if (first.type === "switch" || first.type === "toggleButton") return false;
     if (first.type === "slider") return first.min ?? 0;
     if (first.type === "color") return "#000000";
     if (first.type === "segmented" && first.multiple === true) return [];
@@ -1044,6 +1071,37 @@ function SettingControlView({
                     aria-label="Toggle setting"
                     onChange={event => onChange(event.currentTarget.checked)}
                 />
+            );
+        case "toggleButton":
+            return (
+                <label className={`btn ${isControlSize(control.size) ? control.size : "small"} secondary-container`}>
+                    <input
+                        type="checkbox"
+                        className="hidden"
+                        checked={value === true}
+                        aria-label={typeof control.ariaLabel === "string" ? control.ariaLabel : "Toggle setting"}
+                        onChange={event => onChange(event.currentTarget.checked)}
+                    />
+                    <span className="btn-false">
+                        {typeof control.falseLabel === "string" ? control.falseLabel : "Off"}
+                    </span>
+                    <span className="btn-true">
+                        {typeof control.trueLabel === "string" ? control.trueLabel : "On"}
+                    </span>
+                </label>
+            );
+        case "text":
+            return (
+                <label className="text-field small">
+                    <input
+                        type="text"
+                        value={stringValue}
+                        placeholder={typeof control.placeholder === "string" ? control.placeholder : undefined}
+                        aria-label={typeof control.ariaLabel === "string" ? control.ariaLabel : "Text setting"}
+                        autoComplete="off"
+                        onChange={event => onChange(event.currentTarget.value)}
+                    />
+                </label>
             );
         case "file":
             return (
