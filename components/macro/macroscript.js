@@ -39,8 +39,9 @@ export async function initMacro() {
         "return import(url)"
     );
 
+    // lesson learned: always include the version
     const mod = await dynamicImport(
-        "https://cdn.jsdelivr.net/gh/Siwakornpc/macrosia_changes/wasm-demo/crate/pkg/glue.js"
+        "https://cdn.jsdelivr.net/gh/Siwakornpc/macrosia_changes@a4376187d0ca497912ee191d55691bd781c8d415/wasm-demo/crate/pkg/glue.js"
     );
 
     const {
@@ -166,9 +167,11 @@ ${Object.keys(dbMacros).length} macros.`;
         const blob = new Blob(parts, { type: "text/plain;charset=utf-8" });
         const url = URL.createObjectURL(blob);
 
+        const now = new Date().toISOString().slice(0, -1);
+
         const a = document.createElement("a");
         a.href = url;
-        a.download = "macrosia-debug.log.txt";
+        a.download = `debug-${now}.log`;
 
         document.body.appendChild(a);
         a.click();
@@ -178,6 +181,58 @@ ${Object.keys(dbMacros).length} macros.`;
     }
 
     window.downloadDebugLog = downloadDebugLog;
+
+    let debugBusy = false;
+
+    async function debugRun({ download = true } = {}) {
+        if (debugBusy || running || delayTimer) return;
+        debugBusy = true;
+        debug_button?.classList.add("loading");
+
+        try {
+            const code = editor.value ?? "";
+            const { debug } = await evaluate(`${editor.value}
+    <--[add/[step]/-2]`);
+
+            window.__fullDebugLog = debug;
+
+            const total_steps = Math.floor(debug.length / 3);
+            const { line, truncated } = takeUiLog(debug);
+
+            const dbl_lines = lines.join("\n");
+            const dbl_steps = [...dbl_lines.matchAll(/^\s*\[Step \d+\]/gm)];
+            let dbl_result = dbl_lines;
+
+            if (dbl_steps.length >= 1) {
+                const lastStepIndex = dbl_steps[dbl_steps.length - 1].index;
+                const lastStepContent = dbl_lines.slice(lastStepIndex);
+
+                if (!/^\s*\[Context\]\s*$/m.test(lastStepContent)) {
+                    dbl_result = dbl_lines.slice(0, lastStepIndex);
+                }
+            }
+
+            dbl_result = dbl_result.replace(/^\s*<--.*$/gm, "").trimEnd();
+
+            window.dispatchEvent(new CustomEvent("macro-debug-update", {
+                detail: {
+                    hasBrackets: hasUnescapedBrackets(code),
+                    debugLog: dbl_result,
+                    truncated,
+                    totalSteps,
+                },
+            }));
+
+            if (download) downloadDebugLog();
+        } catch (err) {
+            console.error("debug run failed:", err);
+        } finally {
+            debugBusy = false;
+            debug_button?.classList.remove("loading");
+        }
+    }
+
+    debug_button?.addEventListener("click", () => debugRun());
 
     function macroRunner(skipDelay = false) {
         if (delayTimer) {
@@ -202,14 +257,9 @@ ${Object.keys(dbMacros).length} macros.`;
             output.textContent = "Evaluating...";
 
             try {
-                const wantDebug = hasUnescapedBrackets(editor.value ?? "");
-
                 const start = performance.now();
-                const {
-                    result: outputText,
-                    debug
-                } = await evaluate(`${editor.value}
-                    <--[add/[step]/-2]`, wantDebug);
+                const { result: outputText } = await evaluate(`${editor.value}
+    <--[add/[step]/-2]`);
 
                 let result = outputText;
                 const executionTime = (performance.now() - start).toFixed(3);
@@ -245,37 +295,14 @@ ${Object.keys(dbMacros).length} macros.`;
                 output.textContent = result;
                 run_button_icon.textContent = "play_arrow";
                 
-                window.__fullDebugLog = debug;
-                const totalSteps = Math.floor(debug.length / 3);
-                const { lines: uiLines, truncated } = takeUiLog(debug);
-
-                const dbl_lines = uiLines.join("\n");
-                const dbl_steps = [...dbl_lines.matchAll(/^\s*\[Step \d+\]/gm)];
-
-                let dbl_result = dbl_lines;
-
-                if (dbl_steps.length >= 1) {
-                    const lastStepIndex = dbl_steps[dbl_steps.length - 1].index;
-                    const lastStepContent = dbl_lines.slice(lastStepIndex);
-
-                    const hasEmptyContext = /^\s*\[Context\]\s*$/m.test(lastStepContent);
-
-                    if (!hasEmptyContext) {
-                        dbl_result = dbl_lines.slice(0, lastStepIndex);
-                    }
-                }
-
-                dbl_result = dbl_result
-                    .replace(/^\s*<--.*$/gm, "")
-                    .trimEnd();
-
+                window.__fullDebugLog = null;
                 window.dispatchEvent(
                     new CustomEvent("macro-debug-update", {
                         detail: {
-                            hasBrackets: wantDebug,
-                            debugLog: dbl_result,
-                            truncated,
-                            totalSteps,
+                            hasBrackets: hasUnescapedBrackets(editor.value ?? ""),
+                            debugLog: null,
+                            truncated: false,
+                            totalSteps: 0,
                         },
                     })
                 );
