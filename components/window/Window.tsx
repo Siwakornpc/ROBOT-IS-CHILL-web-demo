@@ -394,7 +394,7 @@ export function Window({
                                 </div>
 
                                 <button
-                                    className={`btn ibtn xsmall h-full! plain ${!closable ? "disabled" : ""} rounded-none!`}
+                                    className={`btn ibtn small aspect-square h-full! plain ${!closable ? "disabled" : ""} rounded-none!`}
                                     disabled={!closable}
                                     onClick={handleClose}
                                 >
@@ -403,7 +403,7 @@ export function Window({
                             </>
                             : <>
                                 <button
-                                    className={`btn ibtn xsmall h-full! plain ${!closable ? "disabled" : ""} rounded-none!`}
+                                    className={`btn ibtn small aspect-square h-full! plain ${!closable ? "disabled" : ""} rounded-none!`}
                                     disabled={!closable}
                                     onClick={handleClose}
                                 >
