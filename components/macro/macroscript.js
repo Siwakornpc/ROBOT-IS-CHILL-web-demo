@@ -4,35 +4,6 @@ import { flags, variants } from "../highlight/render-highlight";
 const EXECUTION_DELAY_MS = 800;
 let hasCodeInEditor = true;
 
-const limit_char_size = 16 * (10 ** 6);
-
-function takeUiLog(debug) {
-    let chars = 0;
-    let end = 0;
-
-    for (; end + 2 < debug.length; end += 3) {
-        chars += debug[end].length + debug[end + 1].length + debug[end + 2].length + 40;
-        
-        if (chars > limit_char_size && end > 0) break;
-    }
-
-    return {
-        lines: debug.slice(0, end),
-        truncated: end < debug.length
-    };
-}
-
-function hasUnescapedBrackets(code) {
-    for (let i = 0; i < code.length; i++) {
-        const c = code[i];
-        if (c === "\\") {
-            i++; continue;
-        }
-        if (c === "[" || c === "]") return true;
-    }
-    return false;
-}
-
 export async function initMacro() {
     const dynamicImport = new Function(
         "url",
@@ -156,28 +127,6 @@ ${Object.keys(dbMacros).length} macros.`;
         output.textContent = "Stopped.";
     }
 
-    function downloadDebugLog() {
-        const lines = window.__fullDebugLog;
-        if (!lines || lines.length === 0) return;
-
-        const parts = [];
-        for (const line of lines) parts.push(line, "\n");
-
-        const blob = new Blob(parts, { type: "text/plain;charset=utf-8" });
-        const url = URL.createObjectURL(blob);
-
-        const a = document.createElement("a");
-        a.href = url;
-        a.download = "macrosia-debug.log.txt";
-
-        document.body.appendChild(a);
-        a.click();
-        a.remove();
-
-        setTimeout(() => URL.revokeObjectURL(url), 1000);
-    }
-    window.downloadDebugLog = downloadDebugLog;
-
     function macroRunner(skipDelay = false) {
         if (delayTimer) {
             clearTimeout(delayTimer);
@@ -201,14 +150,12 @@ ${Object.keys(dbMacros).length} macros.`;
             output.textContent = "Evaluating...";
 
             try {
-                const wantDebug = hasUnescapedBrackets(editor.value ?? "");
-
                 const start = performance.now();
                 const {
                     result: outputText,
                     debug
                 } = await evaluate(`${editor.value}
-                    <--[add/[step]/-2]`, wantDebug);
+                    <--[add/[step]/-2]`);
 
                 let result = outputText;
                 const executionTime = (performance.now() - start).toFixed(3);
@@ -243,12 +190,8 @@ ${Object.keys(dbMacros).length} macros.`;
 
                 output.textContent = result;
                 run_button_icon.textContent = "play_arrow";
-                
-                window.__fullDebugLog = debug;
-                const totalSteps = Math.floor(debug.length / 3);
-                const { lines: uiLines, truncated } = takeUiLog(debug);
 
-                const dbl_lines = uiLines.join("\n");
+                const dbl_lines = debug.join("\n");
                 const dbl_steps = [...dbl_lines.matchAll(/^\s*\[Step \d+\]/gm)];
 
                 let dbl_result = dbl_lines;
@@ -268,13 +211,30 @@ ${Object.keys(dbMacros).length} macros.`;
                     .replace(/^\s*<--.*$/gm, "")
                     .trimEnd();
 
+                let hasBrackets = false;
+
+                if (editor.value) {
+                    for (let i = 0; i < editor.value.length; i++) {
+                        const c = editor.value[i];
+                        const nc = editor.value[i + 1];
+
+                        if (c === "\\" && nc === "]") {
+                            i++;
+                            continue;
+                        }
+
+                        if (c === "[" || c === "]") {
+                            hasBrackets = true;
+                            break;
+                        }
+                    }
+                }
+
                 window.dispatchEvent(
                     new CustomEvent("macro-debug-update", {
                         detail: {
-                            hasBrackets: wantDebug,
+                            hasBrackets,
                             debugLog: dbl_result,
-                            truncated,
-                            totalSteps,
                         },
                     })
                 );
