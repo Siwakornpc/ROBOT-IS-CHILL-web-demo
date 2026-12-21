@@ -105,7 +105,13 @@ export function StatusBar({
                 <button
                     id="debug-button"
                     className="secondary-container status status-btn"
-                    onClick={() => setOpenDebugWindow(true)}
+                    onClick={() => {
+                        setOpenDebugWindow(true);
+
+                        window.dispatchEvent(
+                            new CustomEvent("macro-debug-request")
+                        );
+                    }}
                 ><i className="icon">bug_report</i>
                 </button>
             )}

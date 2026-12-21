@@ -56,7 +56,6 @@ export async function initMacro() {
     const editorArea = document.getElementById("editor-area");
     const output = document.getElementById("render-output") ?? document.getElementById("macrosia-output");
     const run_button = document.getElementById("run-button");
-    const debug_button = document.getElementById("debug-button");
 
     if (!editor.value) {
         hasCodeInEditor = false;
@@ -187,17 +186,19 @@ ${Object.keys(dbMacros).length} macros.`;
     async function debugRun({ download = true } = {}) {
         if (debugBusy || running || delayTimer) return;
         debugBusy = true;
+        
+        const debug_button = document.getElementById("debug-button");
         debug_button?.classList.add("loading");
 
         try {
             const code = editor.value ?? "";
             const { debug } = await evaluate(`${editor.value}
-    <--[add/[step]/-2]`);
+    <--[add/[step]/-2]`, true);
 
             window.__fullDebugLog = debug;
 
-            const total_steps = Math.floor(debug.length / 3);
-            const { line, truncated } = takeUiLog(debug);
+            const totalSteps = Math.floor(debug.length / 3);
+            const { lines, truncated } = takeUiLog(debug);
 
             const dbl_lines = lines.join("\n");
             const dbl_steps = [...dbl_lines.matchAll(/^\s*\[Step \d+\]/gm)];
@@ -232,7 +233,9 @@ ${Object.keys(dbMacros).length} macros.`;
         }
     }
 
-    debug_button?.addEventListener("click", () => debugRun());
+    window.addEventListener("macro-debug-request", () => {
+        debugRun({ download: false });
+    });
 
     function macroRunner(skipDelay = false) {
         if (delayTimer) {
@@ -259,7 +262,7 @@ ${Object.keys(dbMacros).length} macros.`;
             try {
                 const start = performance.now();
                 const { result: outputText } = await evaluate(`${editor.value}
-    <--[add/[step]/-2]`);
+    <--[add/[step]/-2]`, false);
 
                 let result = outputText;
                 const executionTime = (performance.now() - start).toFixed(3);
