@@ -23,7 +23,8 @@ Use the following structure:
     "id": <string>,
     "name": <string>,
     "version": <string>,
-    "plugin_format": 2,
+    "plugin_format": 3,
+    "supported_formats": [<number>, <number>],
     "icon": <string>,
     "main": <string>,
     "description": <string>
@@ -33,7 +34,8 @@ __Required fields__
 - `id`: The unique ID of your plugin. Once a plugin has been published, its ID should remain unchanged. Do not use another plugin's ID or reuse an existing ID.
 - `name`: The name of the plugin.
 - `version`: The version of the plugin.
-- `plugin_format`: The plugin API format version. It determines which properties and functions are available to the plugin. The current format version is `2`.
+- `plugin_format`: The plugin API format version. It determines which properties and functions are available to the plugin. The current format version is `3`.
+- `supported_formats`: Supported formats for the plugin, if the range of the formats can still run the plugin.
 - `icon`: The path to the plugin's icon file.
 - `main`: The path to the main script (entry point) of your plugin.
 - `description`: A short description of the plugin.
@@ -51,7 +53,7 @@ For example, your `pack.json` could look like this:
     "id": "rottiki.myplugin",
     "name": "My First Plugin",
     "version": "1.0.0",
-    "plugin_format": 2,
+    "plugin_format": 3,
     "icon": "plugin-icon.svg",
     "main": "runner.js",
     "description": "This is my first plugin"
