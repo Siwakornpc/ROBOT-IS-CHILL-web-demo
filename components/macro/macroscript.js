@@ -54,7 +54,7 @@ export async function initMacro() {
 
     const editor = await window.editorReady;
     const editorArea = document.getElementById("editor-area");
-    const output = document.getElementById("render-output") ?? document.getElementById("macrosia-output");
+    const output = document.getElementById("render-output") ?? document.getElementById("macrosia-output") ?? document.getElementById("output");
     const run_button = document.getElementById("run-button");
 
     if (!editor.value) {
@@ -184,16 +184,59 @@ ${Object.keys(dbMacros).length} macros.`;
     let debugBusy = false;
 
     async function debugRun({ download = true } = {}) {
-        if (debugBusy || running || delayTimer) return;
+        if (debugBusy || running) return;
+
+        if (delayTimer) {
+            clearTimeout(delayTimer);
+            delayTimer = null;
+            run_button_icon.textContent = "play_arrow";
+        }
+
         debugBusy = true;
         
         const debug_button = document.getElementById("debug-button");
         debug_button?.classList.add("loading");
 
+        output.classList.remove("success");
+        output.classList.remove("error");
+        output.textContent = "Evaluating...";
+
+        const start = performance.now();
+
         try {
             const code = editor.value ?? "";
-            const { debug } = await evaluate(`${editor.value}
+            const { result: outputText, debug = [] } = await evaluate(`${code}
     <--[add/[step]/-2]`, true);
+
+            let result = outputText;
+
+            const executionTime = (performance.now() - start).toFixed(3);
+
+            const stepMatch = /<--(\d+)$/gm;
+            
+            const steps = [...result.matchAll(stepMatch)]
+                .map(match => Number(match[1]));
+
+            window.dispatchEvent(
+                new CustomEvent("macro-status-details", {
+                    detail: {
+                        steps:
+                            result.includes("[MACRO ERROR]")
+                            ? "Error"
+                            : steps[0]?.toLocaleString("en-US") ?? "0",
+                        time: `${executionTime}ms`
+                    }
+                })
+            );
+
+            result = result.replace(/\n? {4}<--(\d+)$/, "");
+
+            if (result.includes("[MACRO ERROR]")) {
+                output.classList.add("error");
+                result = result.replace(/\n? {4}<--\[add\/\[step\]\/-2\](\n-----)/, "$1");
+            }
+
+            output.textContent = result;
 
             window.__fullDebugLog = debug;
 
@@ -226,6 +269,18 @@ ${Object.keys(dbMacros).length} macros.`;
 
             if (download) downloadDebugLog();
         } catch (err) {
+            output.classList.add("error");
+            output.textContent = `[JAVASCRIPT ERROR]\n${err}`;
+
+            window.dispatchEvent(
+                new CustomEvent("macro-status-details", {
+                    detail: {
+                        steps: "Error",
+                        time: `${(performance.now() - start).toFixed(3)}ms`
+                    }
+                })
+            );
+
             console.error("debug run failed:", err);
         } finally {
             debugBusy = false;
@@ -233,11 +288,17 @@ ${Object.keys(dbMacros).length} macros.`;
         }
     }
 
+    document.getElementById("debug-button")?.addEventListener("click", () => {
+        debugRun({ download: false });
+    });
+
     window.addEventListener("macro-debug-request", () => {
         debugRun({ download: false });
     });
 
     function macroRunner(skipDelay = false) {
+        if (debugBusy) return;
+
         if (delayTimer) {
             clearTimeout(delayTimer);
             delayTimer = null;
