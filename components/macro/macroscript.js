@@ -272,10 +272,6 @@ ${Object.keys(dbMacros).length} macros.`;
                 const steps = [...result.matchAll(stepMatch)]
                     .map(match => Number(match[1]));
 
-                // document.querySelectorAll("#status-time").forEach(
-                //     time => time.textContent = `${executionTime}ms`
-                // );
-
                 window.dispatchEvent(
                     new CustomEvent("macro-status-details", {
                         detail: {
@@ -287,16 +283,6 @@ ${Object.keys(dbMacros).length} macros.`;
                         }
                     })
                 )
-
-                // document.querySelectorAll("#status-steps").forEach(step => {
-                //     if (result.includes("[MACRO ERROR]")) {
-                //         step.classList.add("error");
-                //         step.textContent = "Error";
-                //     } else {
-                //         step.classList.remove("error");
-                //         step.textContent = steps[0]?.toLocaleString("en-US") ?? "0";
-                //     }
-                // });
 
                 output.classList.remove("error");
 
