@@ -142,7 +142,8 @@ export default function PluginDetails({ selected, onClose }: DetailsProps) {
                 </div>
             </div>
 
-            {plugin.description}
+            <p>{plugin.description}</p>
+            <p className="text-[rgb(var(--md-color-primary))] text-xs opacity-75">{plugin.id}</p>
 
             {pluginStatus === "older"
                 ? (

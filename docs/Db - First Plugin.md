@@ -76,7 +76,7 @@ Install the plugin and open your browser's DevTools (`Ctrl` + `Shift` + `I` or `
 
 If the console displays `Hello World!` without any errors, your main script has been successfully loaded.
 
-Your plugin can contain the following file types: `js`, `jsx`, `json`, `html`, `css`, `txt`, and `md`.
+Your plugin can contain the following file types: `js`, `jsx`, `ts`, `tsx`, `json`, `html`, `css`, `txt`, and `md`.
 
 These files are stored in `plugin.files` and can be accessed using their relative paths.
 
@@ -136,8 +136,7 @@ JSX files are transformed using Babel and support a limited set of imports.
 Currently available imports:
 ```jsx
 import React from "react";
-import Slider from "@/components/md3/slider";
-import MenuSelect from "@/components/md3/MenuSelect";
+// all MD3 components;
 ```
 
 Other imports are not currently supported.

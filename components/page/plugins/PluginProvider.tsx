@@ -18,8 +18,7 @@ import {
     parsePluginSettingsDefinition,
 } from "./PluginJsonSettings";
 
-import Slider from "@/components/md3/slider";
-import MenuSelect from "@/components/md3/MenuSelect";
+import * as MD3 from "@/components/md3";
 
 export type PluginPack = {
     id: string;
@@ -42,8 +41,24 @@ export type PluginPack = {
 
 const MODULES: Record<string, unknown> = {
     "react": React,
-    "@/components/md3/slider": { __esModule: true, default: Slider },
-    "@/components/md3/MenuSelect": { __esModule: true, default: MenuSelect },
+    "@/components/md3": MD3,
+    "@/components/md3/ButtonWidthTransition": {
+        __esModule: true,
+        default: MD3.ButtonWidthTransition,
+        observeElementSizeTransition: MD3.observeElementSizeTransition,
+        transitionElementSize: MD3.transitionElementSize,
+    },
+    "@/components/md3/ColorPicker": { __esModule: true, default: MD3.ColorPicker },
+    "@/components/md3/hoverTooltip": { __esModule: true, HoverTooltip: MD3.HoverTooltip },
+    "@/components/md3/LoadingIndicator": { __esModule: true, default: MD3.LoadingIndicator },
+    "@/components/md3/MaterialShape": { __esModule: true, default: MD3.MaterialShape },
+    "@/components/md3/MenuContext": {
+        __esModule: true,
+        MenuProvider: MD3.MenuProvider,
+        useMenu: MD3.useMenu,
+    },
+    "@/components/md3/MenuSelect": { __esModule: true, default: MD3.MenuSelect },
+    "@/components/md3/slider": { __esModule: true, default: MD3.Slider },
 };
 
 function pluginRequire(name: string) {
@@ -88,7 +103,7 @@ function isPluginPack(value: unknown): value is PluginPack {
         && (pack.settings === undefined || typeof pack.settings === "string");
 }
 
-const plugin_format = 3;
+const plugin_format = 4;
 
 type PluginFormatStatus = "supported" | "older" | "newer";
 
@@ -202,6 +217,14 @@ function runPlugin(pack: PluginPack) {
         ? getPluginSettingsDefaults(parsePluginSettingsDefinition(settingsText))
         : {};
 
+    /*
+        +//==================================================================\\+
+        ||                                                                    ||
+        ||                         PLUGINS API MODULE                         ||
+        ||                                                                    ||
+        +\\==================================================================//+
+    */
+
     const api = {
         // plugin.files
         files: pack.files ?? {},
@@ -250,6 +273,13 @@ function runPlugin(pack: PluginPack) {
                 });
 
                 const pluginModule = { exports: {} as Record<string, unknown> };
+
+
+    /*
+        ===============
+            IMPORTS
+        ===============
+    */
 
                 await new AsyncFunction(
                     "plugin",
@@ -370,7 +400,7 @@ export function PluginProvider({ children }: { children: ReactNode }) {
         for (const file of files) {
             const path = file.webkitRelativePath;
 
-            if (path.startsWith(folder) && /\.(js|jsx|json|html|css|txt|md|svg)$/i.test(path)) {
+            if (path.startsWith(folder) && /\.(js|jsx|ts|tsx|json|html|css|txt|md|svg)$/i.test(path)) {
                 textFiles[path.slice(folder.length)] = await file.text();
             }
         }

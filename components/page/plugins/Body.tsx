@@ -179,7 +179,10 @@ export default function Body({ onAddPlugin, onSelectPlugin }: {
                     
                     {searchTab === "installed" && (
                         plugins.map(plugin => {
-                            const plugin_status = getPluginFormatStatus(plugin.plugin_format);
+                            const plugin_status = getPluginFormatStatus(
+                                plugin.plugin_format,
+                                plugin.supported_formats ?? null
+                            );
 
                             const remotePlugin = comparedPlugins?.find(
                                 item => item.id === plugin.id
