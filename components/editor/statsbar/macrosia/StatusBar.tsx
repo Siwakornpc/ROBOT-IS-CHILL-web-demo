@@ -20,6 +20,9 @@ export function StatusBar({
     const [showDebug, setShowDebug] = useState(false);
     const [debugLog, setDebugLog] = useState("");
 
+    const [showSteps, setShowSteps] = useState("0");
+    const [showTime, setShowTime] = useState("0ms");
+
     const [windowSize, setWindowSize] = useState<{
         width: number,
         height: number,
@@ -45,9 +48,21 @@ export function StatusBar({
             setDebugLog(debugLog);
         };
 
+        const handleMacrosiaStatusDetails = (event: Event) => {
+            const { steps, time } = (
+                event as CustomEvent<{ steps: string; time: string; }>
+            ).detail;
+
+            setShowSteps(steps);
+            setShowTime(time);
+        }
+
         window.addEventListener("macro-debug-update", handleDebugUpdate);
+        window.addEventListener("macro-status-details", handleMacrosiaStatusDetails);
+
         return () => {
             window.removeEventListener("macro-debug-update", handleDebugUpdate);
+            window.removeEventListener("macro-status-details", handleMacrosiaStatusDetails);
         };
     }, []);
 
@@ -59,14 +74,14 @@ export function StatusBar({
                         ? <span className="status-label icon emph">directions_walk</span>
                         : <span className="status-label emph">Steps</span>
                     }
-                    <span className="status-value" id="status-steps">0</span>
+                    <span className={`status-value ${showSteps === "Error" ? "error" : ""}`} id="status-steps">{showSteps}</span>
                 </div>
                 <div className="status">
                     {small
                         ? <span className="status-label icon">speed</span>
                         : <span className="status-label">Time</span>
                     }
-                    <span className="status-value" id="status-time">0ms</span>
+                    <span className="status-value" id="status-time">{showTime}</span>
                 </div>
             </>}
             {collapse && <MenuSelect
@@ -78,12 +93,12 @@ export function StatusBar({
                     <div className="flex flex-col ps-[4px]">
                         <div className="flex gap-[8px] items-center p-[12px]">
                             <i className="icon menu-option-icon">directions_walk</i>
-                            <div><span className="status-value" id="status-steps">0</span></div>
+                            <div><span className={`status-value ${showSteps === "Error" ? "error" : ""}`} id="status-steps">{showSteps}</span></div>
                         </div>
 
                         <div className="flex gap-[8px] items-center p-[12px]">
                             <i className="icon menu-option-icon">speed</i>
-                            <div><span className="status-value" id="status-time">0ms</span></div>
+                            <div><span className="status-value" id="status-time">{showTime}</span></div>
                         </div>
                     </div>
                 }

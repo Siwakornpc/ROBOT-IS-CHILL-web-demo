@@ -272,19 +272,31 @@ ${Object.keys(dbMacros).length} macros.`;
                 const steps = [...result.matchAll(stepMatch)]
                     .map(match => Number(match[1]));
 
-                document.querySelectorAll("#status-time").forEach(
-                    time => time.textContent = `${executionTime}ms`
-                );
+                // document.querySelectorAll("#status-time").forEach(
+                //     time => time.textContent = `${executionTime}ms`
+                // );
 
-                document.querySelectorAll("#status-steps").forEach(step => {
-                    if (result.includes("[MACRO ERROR]")) {
-                        step.classList.add("error");
-                        step.textContent = "Error";
-                    } else {
-                        step.classList.remove("error");
-                        step.textContent = steps[0]?.toLocaleString("en-US") ?? "0";
-                    }
-                });
+                window.dispatchEvent(
+                    new CustomEvent("macro-status-details", {
+                        detail: {
+                            steps:
+                                result.includes("[MACRO ERROR]")
+                                ? "Error"
+                                : steps[0]?.toLocaleString("en-US") ?? "0",
+                            time: `${executionTime}ms`
+                        }
+                    })
+                )
+
+                // document.querySelectorAll("#status-steps").forEach(step => {
+                //     if (result.includes("[MACRO ERROR]")) {
+                //         step.classList.add("error");
+                //         step.textContent = "Error";
+                //     } else {
+                //         step.classList.remove("error");
+                //         step.textContent = steps[0]?.toLocaleString("en-US") ?? "0";
+                //     }
+                // });
 
                 output.classList.remove("error");
 

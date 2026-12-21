@@ -1,7 +1,6 @@
 import { useRef, useState, useEffect, useMemo } from "react";
 import { updateMacroStaticHighlight } from "@/components/highlight/macro-highlight-static";
 import Slider from "@/components/md3/slider";
-import { debug } from "console";
 
 function clamp(val: number, min: number, max: number) {
     return Math.min(max, Math.max(val, min));
@@ -16,11 +15,8 @@ export default function Body({
     const playbackContainerRef = useRef<HTMLDivElement>(null);
     const [stepSlider, setStepSlider] = useState(1);
     const [autoPlay, setAutoPlay] = useState(false);
-    const [isLoaded, setIsLoaded] = useState(false);
     const [stepSpeed, setStepSpeed] = useState(1);
     const [playbackLayout, setPlaybackLayout] = useState<"wide" | "medium" | "narrow">("wide");
-
-    useEffect(() => setIsLoaded(true), []);
 
     useEffect(() => {
         const container = playbackContainerRef.current;
@@ -92,11 +88,11 @@ export default function Body({
             if (pos >= end) break;
         }
 
-        // wrap each piece separately, since the target can span several highlight spans
         for (const { node, from, to } of hits) {
             const range = document.createRange();
             range.setStart(node, from);
             range.setEnd(node, to);
+
             const span = document.createElement("span");
             span.className = "target";
             range.surroundContents(span);
