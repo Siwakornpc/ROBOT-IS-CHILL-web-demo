@@ -22,9 +22,97 @@ export type RemotePlugin = {
     }
 };
 
+type CachedRegistry = {
+    savedAt: number;
+    plugins: RemotePlugin[];
+};
+
+const REGISTRY_CACHE_KEY = "ric.pluginRegistry.v1";
+const REGISTRY_CACHE_MAX_AGE = 5 * 60 * 1000;
+const REGISTRY_CACHE_STALE_AGE = 24 * 60 * 60 * 1000;
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+    return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+function isRemotePlugin(value: unknown): value is RemotePlugin {
+    if (!isRecord(value) || !isRecord(value.publisher)) return false;
+
+    return typeof value.id === "string" &&
+        typeof value.name === "string" &&
+        typeof value.version === "string" &&
+        typeof value.plugin_format === "number" &&
+        Number.isFinite(value.plugin_format) &&
+        (value.supported_formats === undefined ||
+            (Array.isArray(value.supported_formats) &&
+                value.supported_formats.length === 2 &&
+                value.supported_formats.every(format =>
+                    typeof format === "number" && Number.isFinite(format)
+                ))) &&
+        typeof value.iconUrl === "string" &&
+        typeof value.description === "string" &&
+        typeof value.folder === "string" &&
+        Array.isArray(value.paths) &&
+        value.paths.every(path => typeof path === "string") &&
+        (value.settings === undefined || typeof value.settings === "string") &&
+        typeof value.publisher.id === "string" &&
+        typeof value.publisher.username === "string";
+}
+
+function readCachedRegistry(): CachedRegistry | null {
+    if (typeof window === "undefined") return null;
+
+    try {
+        const stored = window.localStorage.getItem(REGISTRY_CACHE_KEY);
+        if (!stored) return null;
+
+        const value: unknown = JSON.parse(stored);
+        if (
+            !isRecord(value) ||
+            typeof value.savedAt !== "number" ||
+            !Number.isFinite(value.savedAt) ||
+            !Array.isArray(value.plugins) ||
+            !value.plugins.every(isRemotePlugin)
+        ) {
+            console.warn("Ignoring an invalid cached plugin registry.");
+            return null;
+        }
+
+        return { savedAt: value.savedAt, plugins: value.plugins };
+    } catch (error) {
+        console.warn("Could not read the cached plugin registry.", error);
+        return null;
+    }
+}
+
+function writeCachedRegistry(plugins: RemotePlugin[]) {
+    if (typeof window === "undefined") return;
+
+    try {
+        window.localStorage.setItem(
+            REGISTRY_CACHE_KEY,
+            JSON.stringify({ savedAt: Date.now(), plugins })
+        );
+    } catch (error) {
+        console.warn("Could not cache the plugin registry.", error);
+    }
+}
+
 async function request(url: string) {
     const response = await fetch(url);
-    if (!response.ok) throw new Error(`Request failed (${response.status}): ${url}`);
+    if (!response.ok) {
+        if (
+            response.status === 403 &&
+            response.headers.get("X-RateLimit-Remaining") === "0"
+        ) {
+            const resetAt = Number(response.headers.get("X-RateLimit-Reset"));
+            const retryTime = Number.isFinite(resetAt) && resetAt > 0
+                ? new Date(resetAt * 1000).toLocaleTimeString()
+                : "later";
+            throw new Error(`GitHub API rate limit exceeded. Try again after ${retryTime}.`);
+        }
+        throw new Error(`Request failed (${response.status}): ${url}`);
+    }
     return response;
 }
 
@@ -72,7 +160,26 @@ async function load(): Promise<RemotePlugin[]> {
 let cache: Promise<RemotePlugin[]> | null = null;
 
 export function loadRemotePlugins() {
-    cache ??= load().catch(error => {
+    cache ??= (async () => {
+        const cached = readCachedRegistry();
+        const cacheAge = cached ? Date.now() - cached.savedAt : Number.POSITIVE_INFINITY;
+
+        if (cached && cacheAge >= 0 && cacheAge <= REGISTRY_CACHE_MAX_AGE) {
+            return cached.plugins;
+        }
+
+        try {
+            const plugins = await load();
+            writeCachedRegistry(plugins);
+            return plugins;
+        } catch (error) {
+            if (cached && cacheAge >= 0 && cacheAge <= REGISTRY_CACHE_STALE_AGE) {
+                console.warn("Plugin registry refresh failed; using the last successful catalog.", error);
+                return cached.plugins;
+            }
+            throw error;
+        }
+    })().catch(error => {
         cache = null; // allow retrying
         throw error;
     });

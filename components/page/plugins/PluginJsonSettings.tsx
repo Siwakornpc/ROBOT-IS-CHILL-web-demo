@@ -21,6 +21,19 @@ type SettingCondition = {
     falsy?: boolean;
 };
 type ControlSize = "xsmall" | "small" | "medium" | "large" | "xlarge";
+type TextInputType =
+    | "text"
+    | "search"
+    | "url"
+    | "tel"
+    | "email"
+    | "password"
+    | "number"
+    | "date"
+    | "datetime-local"
+    | "month"
+    | "week"
+    | "time";
 type ButtonVariant = "primary" | "secondary-container" | "outlined" | "plain";
 type SettingIcon = string | { src: string } | { markup: string };
 type SettingControl = Record<string, unknown> & {
@@ -49,12 +62,20 @@ type SettingOption = {
     disabled?: boolean;
     children?: SettingOption[];
 };
-type SettingGroup = { title?: string; rows: SettingRow[] };
+type SettingGroup = {
+    title?: string;
+    rows: SettingRow[];
+    actions?: SettingControl[];
+};
 type SettingsDefinition = { title?: string; groups: SettingGroup[] };
 
 const CONTROL_TYPES = new Set(["color", "slider", "badge", "button", "buttonGroup", "segmented", "switch", "toggleButton", "text", "select", "file"]);
 const CONTROL_SIZES = new Set<ControlSize>(["xsmall", "small", "medium", "large", "xlarge"]);
 const BUTTON_VARIANTS = new Set<ButtonVariant>(["primary", "secondary-container", "outlined", "plain"]);
+const TEXT_INPUT_TYPES: ReadonlySet<unknown> = new Set<TextInputType>([
+    "text", "search", "url", "tel", "email", "password", "number",
+    "date", "datetime-local", "month", "week", "time",
+]);
 
 function isControlSize(value: unknown): value is ControlSize {
     return typeof value === "string" && CONTROL_SIZES.has(value as ControlSize);
@@ -62,6 +83,10 @@ function isControlSize(value: unknown): value is ControlSize {
 
 function isButtonVariant(value: unknown): value is ButtonVariant {
     return typeof value === "string" && BUTTON_VARIANTS.has(value as ButtonVariant);
+}
+
+function isTextInputType(value: unknown): value is TextInputType {
+    return TEXT_INPUT_TYPES.has(value);
 }
 
 function validateCondition(value: unknown, where: string): SettingCondition {
@@ -156,6 +181,9 @@ function validateButtonControl(button: Record<string, unknown>, where: string) {
     if (button.iconOnly !== undefined && typeof button.iconOnly !== "boolean") {
         throw new Error(`${where}.iconOnly must be a boolean`);
     }
+    if (button.square !== undefined && typeof button.square !== "boolean") {
+        throw new Error(`${where}.square must be a boolean`);
+    }
     if (button.width !== undefined) validateButtonWidth(button.width, `${where}.width`);
     const iconOnly = button.iconOnly === true;
     if (iconOnly && button.icon === undefined) {
@@ -173,6 +201,25 @@ function validateButtonControl(button: Record<string, unknown>, where: string) {
     if (typeof button.action !== "string" || !button.action) {
         throw new Error(`${where}.action must be a non-empty action name`);
     }
+}
+
+function validateGroupActions(value: unknown, where: string): SettingControl[] {
+    if (!Array.isArray(value) || value.length === 0) {
+        throw new Error(`${where} must contain at least one action button`);
+    }
+
+    return value.map((entry, index) => {
+        const path = `${where}[${index}]`;
+        const button = asObject(entry, path);
+        if (button.type !== undefined && button.type !== "button") {
+            throw new Error(`${path}.type must be "button" when specified`);
+        }
+        if (button.visibleWhen !== undefined) {
+            button.visibleWhen = validateCondition(button.visibleWhen, `${path}.visibleWhen`);
+        }
+        validateButtonControl(button, path);
+        return { ...button, type: "button" } as SettingControl;
+    });
 }
 
 function isVisible(condition: SettingCondition | undefined, values: PluginSettingsValues) {
@@ -328,10 +375,13 @@ function validateRows(value: unknown, where: string, keys: Set<string>): Setting
                     }
                 }
                 if (item.type === "text") {
-                    for (const property of ["placeholder", "ariaLabel"]) {
+                    for (const property of ["label", "placeholder", "ariaLabel"]) {
                         if (item[property] !== undefined && typeof item[property] !== "string") {
                             throw new Error(`${controlPath}.${property} must be a string`);
                         }
+                    }
+                    if (item.inputType !== undefined && !isTextInputType(item.inputType)) {
+                        throw new Error(`${controlPath}.inputType is not a supported text input type`);
                     }
                     if (item.default !== undefined && typeof item.default !== "string") {
                         throw new Error(`${controlPath}.default must be a string`);
@@ -464,9 +514,13 @@ export function parsePluginSettingsDefinition(text: string): SettingsDefinition 
         if (group.title !== undefined && typeof group.title !== "string") {
             throw new Error(`${where}.title must be a string`);
         }
+        const rows = validateRows(group.rows, `${where}.rows`, keys);
         return {
             title: group.title as string | undefined,
-            rows: validateRows(group.rows, `${where}.rows`, keys),
+            rows,
+            actions: group.actions === undefined
+                ? undefined
+                : validateGroupActions(group.actions, `${where}.actions`),
         };
     });
 
@@ -478,7 +532,14 @@ export function parsePluginSettingsDefinition(text: string): SettingsDefinition 
         }
     };
     groups.forEach(group => collectKeys(group.rows));
-    groups.forEach(group => validateConditionReferences(group.rows, declaredKeys));
+    groups.forEach(group => {
+        validateConditionReferences(group.rows, declaredKeys);
+        for (const action of group.actions ?? []) {
+            if (action.visibleWhen && !declaredKeys.has(action.visibleWhen.key)) {
+                throw new Error(`Unknown setting key "${action.visibleWhen.key}" in visibleWhen`);
+            }
+        }
+    });
 
     if (root.title !== undefined && typeof root.title !== "string") {
         throw new Error("Settings file.title must be a string");
@@ -626,18 +687,40 @@ function PluginSettingsForm({
             {definition.groups.map((group, index) => (
                 <div key={`${group.title ?? "group"}-${index}`}>
                     {group.title && <h4 className="text-label font-bold">{group.title}</h4>}
-                    <div className="box-hole my-[8px]">
-                        {group.rows.map((row, rowIndex) => (
-                            <SettingsRow
-                                key={row.key ?? row.renderer ?? rowIndex}
-                                row={row}
-                                pluginId={pluginId}
-                                values={values}
-                                setValue={setValue}
-                                files={files}
-                            />
-                        ))}
-                    </div>
+                    {group.rows.length > 0 && (
+                        <div className="box-hole my-[8px]">
+                            {group.rows.map((row, rowIndex) => (
+                                <SettingsRow
+                                    key={row.key ?? row.renderer ?? rowIndex}
+                                    row={row}
+                                    pluginId={pluginId}
+                                    values={values}
+                                    setValue={setValue}
+                                    files={files}
+                                />
+                            ))}
+                        </div>
+                    )}
+                    {group.actions?.some(action => isVisible(action.visibleWhen, values)) && (
+                        <div
+                            className="btn-group justify-end"
+                            role="group"
+                            aria-label={group.title ? `${group.title} actions` : "Settings actions"}
+                        >
+                            {group.actions
+                                .filter(action => isVisible(action.visibleWhen, values))
+                                .map((action, actionIndex) => (
+                                    <SettingsActionButton
+                                        key={`${String(action.action)}-${actionIndex}`}
+                                        control={action}
+                                        value={undefined}
+                                        values={values}
+                                        pluginId={pluginId}
+                                        files={files}
+                                    />
+                                ))}
+                        </div>
+                    )}
                 </div>
             ))}
         </section>
@@ -1090,19 +1173,30 @@ function SettingControlView({
                     </span>
                 </label>
             );
-        case "text":
+        case "text": {
+            const fieldLabel = typeof control.label === "string" && control.label
+                ? control.label
+                : undefined;
+            const placeholder = typeof control.placeholder === "string"
+                ? control.placeholder
+                : undefined;
+            const className = `text-field${fieldLabel ? "" : " small"}${placeholder !== undefined ? " has-placeholder" : ""}`;
             return (
-                <label className="text-field small">
+                <label className={className}>
+                    {fieldLabel && <span className="text-field-label">{fieldLabel}</span>}
                     <input
-                        type="text"
+                        type={isTextInputType(control.inputType) ? control.inputType : "text"}
                         value={stringValue}
-                        placeholder={typeof control.placeholder === "string" ? control.placeholder : undefined}
-                        aria-label={typeof control.ariaLabel === "string" ? control.ariaLabel : "Text setting"}
+                        placeholder={fieldLabel && placeholder === undefined ? " " : placeholder}
+                        aria-label={typeof control.ariaLabel === "string"
+                            ? control.ariaLabel
+                            : fieldLabel ?? placeholder ?? "Text setting"}
                         autoComplete="off"
                         onChange={event => onChange(event.currentTarget.value)}
                     />
                 </label>
             );
+        }
         case "file":
             return (
                 <input
@@ -1131,6 +1225,7 @@ function SettingsActionButton({
 }) {
     const [error, setError] = useState<string | null>(null);
     const iconOnly = control.iconOnly === true;
+    const square = control.square === true;
     const size = isControlSize(control.size) ? control.size : "small";
     const variant = isButtonVariant(control.variant) ? control.variant : "secondary-container";
     const width = typeof control.width === "number" || typeof control.width === "string"
@@ -1146,7 +1241,7 @@ function SettingsActionButton({
         <>
             <button
                 type="button"
-                className={`btn${iconOnly ? " ibtn" : ""} ${size} ${variant}`}
+                className={`btn${iconOnly ? " ibtn" : ""}${square ? " square" : ""} ${size} ${variant}`}
                 aria-label={ariaLabel}
                 style={width !== undefined ? { width, flex: "none" } : undefined}
                 onClick={() => {

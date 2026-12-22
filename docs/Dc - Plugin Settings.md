@@ -59,7 +59,19 @@ A settings file contains a title and groups of rows. A row has a unique `key`, a
 }
 ```
 
-Supported controls are `color`, `slider`, `badge`, `button`, `buttonGroup`, `select`, `segmented`, `switch`, and `file`. Rows can combine controls. `children` are shown when their parent is expanded; when a collapsible row contains a switch, the switch gates its children. A collapsible row without a switch uses `defaultExpanded` for its initial state. Use a child row with `"type": "control"` and the same `"key"` as its parent to put controls in a separate full-width row while showing a bound badge in the collapsible header.
+Supported controls are `color`, `slider`, `badge`, `button`, `buttonGroup`, `select`, `segmented`, `switch`, `toggleButton`, `text`, and `file`. Rows can combine controls. `children` are shown when their parent is expanded; when a collapsible row contains a switch, the switch gates its children. A collapsible row without a switch uses `defaultExpanded` for its initial state. Use a child row with `"type": "control"` and the same `"key"` as its parent to put controls in a separate full-width row while showing a bound badge in the collapsible header.
+
+A group can include an `actions` array to render a button group below its row container. These buttons use the same options and action handlers as row buttons; their action receives `undefined` as its value and the full settings snapshot.
+
+```json
+{
+    "title": "Appearance",
+    "rows": [],
+    "actions": [
+        { "label": "Reset all", "action": "reset", "variant": "primary" }
+    ]
+}
+```
 
 # Control presentation and conditions
 
@@ -75,7 +87,17 @@ Sliders accept `size` (`xsmall`, `small`, `medium`, `large`, or `xlarge`), an op
 }
 ```
 
-Buttons accept `size`, `variant` (`primary`, `secondary`, `tertiary`, their `*-container` variants, `outlined`, or `plain`), optional `icon` and `width`, and `iconOnly`. Text buttons require `label`; icon-only buttons require `icon` and an accessible `ariaLabel` (or `label`). Button `width` can be a positive pixel number, supported CSS length, or `auto`/`fit-content`/`max-content`/`min-content`.
+Text controls accept an optional `inputType` (`text`, `search`, `url`, `tel`, `email`, `password`, `number`, `date`, `datetime-local`, `month`, `week`, or `time`), `label`, `placeholder`, and `ariaLabel`. A visible `label` and a placeholder are optional; without either, the field has no visible label or hint. The default input type is `text`.
+
+```json
+{
+    "type": "text",
+    "inputType": "url",
+    "placeholder": "Paste an image URL"
+}
+```
+
+Buttons accept `size`, `variant` (`primary`, `secondary`, `tertiary`, their `*-container` variants, `outlined`, or `plain`), optional `icon`, `width`, `iconOnly`, and `square`. Set `"square": true` to apply the `.square` button style. Text buttons require `label`; icon-only buttons require `icon` and an accessible `ariaLabel` (or `label`). Button `width` can be a positive pixel number, supported CSS length, or `auto`/`fit-content`/`max-content`/`min-content`.
 
 Row, slider, and button icons, plus `select` and `segmented` option icons, can be a Material Symbols name or an SVG object with either a plugin-relative `src` path or inline `markup` (up to 128 KB):
 
@@ -130,7 +152,7 @@ Select options can nest using `children`, matching `MenuSelect` submenus. Only l
 }
 ```
 
-Use `buttonGroup` for a row of normal action buttons styled with the app's `btn-group` class. Each button has its own `label` (or `icon` with `iconOnly: true`), `action`, and optional `size`, `variant`, `icon`, `width`, and `visibleWhen`:
+Use `buttonGroup` for a row of normal action buttons styled with the app's `btn-group` class. Each button has its own `label` (or `icon` with `iconOnly: true`), `action`, and optional `size`, `variant`, `icon`, `width`, `square`, and `visibleWhen`:
 
 ```json
 {

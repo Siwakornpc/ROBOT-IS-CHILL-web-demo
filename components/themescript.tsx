@@ -10,6 +10,12 @@ export interface ThemeState {
     brightness: number ,
 }
 
+type BackgroundThemePalette = {
+    primary: string;
+    secondary: string;
+    tertiary: string;
+};
+
 export const DEFAULT_THEME: ThemeState = {
     color: '#3024db',
     scheme: 'system',
@@ -201,21 +207,43 @@ export default function ThemeScript() {
             sourceColor: string,
             scheme = 'light',
             contrast = 'normal',
-            brightness = 0
+            brightness = 0,
+            backgroundPalette?: BackgroundThemePalette | null,
         ) {
             document.documentElement.setAttribute('data-theme-variant', scheme);
             
+            const palette = backgroundPalette &&
+                [backgroundPalette.primary, backgroundPalette.secondary, backgroundPalette.tertiary]
+                    .every(isValidHex)
+                ? backgroundPalette
+                : null;
+
             // Fall back to default color if sourceColor is empty or invalid hex
-            const validColor = isValidHex(sourceColor) ? sourceColor : DEFAULT_THEME.color;
+            const palettePrimary = palette?.primary;
+            const validColor = palettePrimary && isValidHex(palettePrimary)
+                ? palettePrimary
+                : isValidHex(sourceColor) ? sourceColor : DEFAULT_THEME.color;
             
+            const enhanceImageColor = (argb: number) => {
+                const color = MCU.Hct.fromInt(argb);
+                return MCU.Hct.from(
+                    color.hue,
+                    color.chroma * 1.2,
+                    color.tone,
+                ).toInt();
+            };
             let sourceArgb: number;
             try {
-                sourceArgb = MCU.argbFromHex(validColor.startsWith('#') ? validColor : `#${validColor}`);
+                const argb = MCU.argbFromHex(validColor.startsWith('#') ? validColor : `#${validColor}`);
+                sourceArgb = palette ? enhanceImageColor(argb) : argb;
             } catch {
                 sourceArgb = MCU.argbFromHex(DEFAULT_THEME.color);
             }
 
             const hct = MCU.Hct.fromInt(sourceArgb);
+            const paletteColorArgb = (color: string) => enhanceImageColor(
+                MCU.argbFromHex(color.startsWith('#') ? color : `#${color}`)
+            );
             const target = document.documentElement;
 
             let isDark = false;
@@ -242,19 +270,24 @@ export default function ThemeScript() {
                 isDark: isDark,
                 contrastLevel: contrastLevel,
 
-                primaryPalette: MCU.TonalPalette.fromHueAndChroma(
+                primaryPalette: palette
+                    ? MCU.TonalPalette.fromInt(sourceArgb)
+                    : MCU.TonalPalette.fromHueAndChroma(
                     hct.hue,
                     hct.chroma * 0.8
                 ),
-                secondaryPalette: MCU.TonalPalette.fromHueAndChroma(
+                secondaryPalette: palette
+                    ? MCU.TonalPalette.fromInt(paletteColorArgb(palette.secondary))
+                    : MCU.TonalPalette.fromHueAndChroma(
                     hct.hue + 20,
                     hct.chroma * 0.4
                 ),
-                tertiaryPalette: MCU.TonalPalette.fromHueAndChroma(
+                tertiaryPalette: palette
+                    ? MCU.TonalPalette.fromInt(paletteColorArgb(palette.tertiary))
+                    : MCU.TonalPalette.fromHueAndChroma(
                     hct.hue + 60,
                     hct.chroma * 0.6
                 ),
-
                 neutralPalette: MCU.TonalPalette.fromHueAndChroma(
                     hct.hue,
                     Math.min(hct.chroma / 6, 16)
@@ -419,6 +452,24 @@ export default function ThemeScript() {
             : DEFAULT_THEME.color;
 
         (window as any).setTheme = setTheme;
+        window.setBackgroundThemeColors = (
+            palette: BackgroundThemePalette | null,
+        ) => {
+            let currentTheme: Partial<ThemeState> = {};
+            try {
+                currentTheme = JSON.parse(localStorage.getItem('theme') || '{}');
+            } catch {
+                currentTheme = {};
+            }
+
+            setTheme(
+                currentTheme.color || DEFAULT_THEME.color,
+                currentTheme.scheme || DEFAULT_THEME.scheme,
+                currentTheme.contrast || DEFAULT_THEME.contrast,
+                currentTheme.brightness ?? DEFAULT_THEME.brightness,
+                palette,
+            );
+        };
         (window as any).setSyntaxHighlightColors = (
             colors: Partial<SyntaxHighlightState>,
             blend?: Partial<SyntaxBlendState>,

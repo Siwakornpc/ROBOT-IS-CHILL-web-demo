@@ -1448,7 +1448,21 @@ hr {
     background: rgb(var(--md-color-error-container));
 }
 
-.text-field > :is(input[type=text], input[type=number], textarea) {
+.text-field > :is(
+    input[type=text],
+    input[type=search],
+    input[type=url],
+    input[type=tel],
+    input[type=email],
+    input[type=password],
+    input[type=number],
+    input[type=date],
+    input[type=datetime-local],
+    input[type=month],
+    input[type=week],
+    input[type=time],
+    textarea
+) {
     display: block;
     width: 100%;
     font-size: 16px;
@@ -1468,7 +1482,21 @@ hr {
     color: var(--variant);
     transition: all 200ms var(--easing-standard);
 }
-.text-field:not(.has-placeholder):has(> :is(input[type=text], input[type=number], textarea):placeholder-shown:not(:focus)) > .text-field-label {
+.text-field:not(.has-placeholder):has(> :is(
+    input[type=text],
+    input[type=search],
+    input[type=url],
+    input[type=tel],
+    input[type=email],
+    input[type=password],
+    input[type=number],
+    input[type=date],
+    input[type=datetime-local],
+    input[type=month],
+    input[type=week],
+    input[type=time],
+    textarea
+):placeholder-shown:not(:focus)) > .text-field-label {
     top: 4px;
     font-size: 16px;
     line-height: 24px;

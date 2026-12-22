@@ -39,7 +39,9 @@ export default function FindPlugins({
     }
 
     if (!remote) {
-        return <LoadingIndicator className="absolute! h-full!" size="max(min(10dvw, 240px), 48px)" />;
+        return error
+            ? <p role="alert" className="text-sm text-[rgb(var(--md-color-error))]">{error}</p>
+            : <LoadingIndicator className="absolute! h-full!" size="max(min(10dvw, 240px), 48px)" />;
     }
 
     const results = remote.filter(plugin =>
@@ -47,6 +49,12 @@ export default function FindPlugins({
     );
 
     return (<>
+        {error && installing === null && (
+            <p role="alert" className="text-sm text-[rgb(var(--md-color-error))]">
+                {error}
+            </p>
+        )}
+
         {results.length === 0 &&
             <p>No plugins found</p>
         }
@@ -151,14 +159,6 @@ export default function FindPlugins({
                             </div>
                         ) : ""
                     }
-
-
-
-                    {error && installing === null && (
-                        <p role="alert" className="text-sm text-[rgb(var(--md-color-error))]">
-                            {error}
-                        </p>
-                    )}
                 </div>
             );
         })}

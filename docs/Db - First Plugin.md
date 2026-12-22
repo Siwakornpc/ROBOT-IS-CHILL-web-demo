@@ -53,7 +53,7 @@ For example, your `pack.json` could look like this:
     "id": "rottiki.myplugin",
     "name": "My First Plugin",
     "version": "1.0.0",
-    "plugin_format": 3,
+    "plugin_format": 4,
     "icon": "plugin-icon.svg",
     "main": "runner.js",
     "description": "This is my first plugin"
