@@ -108,7 +108,12 @@ Error:
 ${err}`;
     }
 
-    window.getTiles = () => tiles;
+    window.getTiles = () => {
+        for (const tile of Object.values(tiles)) {
+            tile.inactive_color = tile.inactive_color.map(x => x ?? 0);
+        }
+        return tiles;
+    };
 
     /*
         Load macros
