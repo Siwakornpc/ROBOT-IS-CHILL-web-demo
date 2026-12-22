@@ -41,7 +41,7 @@ export async function initMacro() {
 
     // lesson learned: always include the version
     const mod = await dynamicImport(
-        "https://cdn.jsdelivr.net/gh/Siwakornpc/macrosia_changes@a4376187d0ca497912ee191d55691bd781c8d415/wasm-demo/crate/pkg/glue.js"
+        "https://cdn.jsdelivr.net/gh/Siwakornpc/macrosia_changes@40f6cbf35109ce25d9e87cce6e505e9f42c9f7b5/wasm-demo/crate/pkg/glue.js"
     );
 
     const {
