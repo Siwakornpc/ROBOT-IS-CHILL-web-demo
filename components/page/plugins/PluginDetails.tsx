@@ -83,9 +83,12 @@ export default function PluginDetails({ selected, onClose }: DetailsProps) {
     const files = Object.keys(installedPlugin?.files ?? {}).sort();
     const readmePath = files.find(path => path.toLowerCase() === "readme.md");
     const readme = readmePath ? installedPlugin?.files?.[readmePath] : undefined;
-    const pluginStatus = getPluginFormatStatus(plugin.plugin_format);
+    const pluginStatus = getPluginFormatStatus(
+        plugin.plugin_format,
+        plugin.supported_formats ?? null
+    );
     const hasSettings = Boolean(installedPlugin?.settings ?? plugin.settings);
-
+    
     async function installRemotePlugin() {
         if (!remotePlugin) return;
 

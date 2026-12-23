@@ -793,6 +793,51 @@ export function Details({ selected, allResults }: DetailsProps) {
 
     // Details for Palettes
 
+    if ("level" in selected) {
+        return (<>
+            <p className="text-label search-details-name">
+                {selected.level.name}
+                <span className="search-details-subname">{` (${selected.level.source})`}</span>
+            </p>
+            
+            <div className="search-details-level-wrapper">
+                <div className="search-details-level-asize">
+                    <img
+                        alt={selected.name}
+                        className="search-details-level"
+                        src={selected.level.render}
+                    />
+                </div>
+            </div>
+            <table>
+                <tbody>
+                    <tr>
+                        <th className="table-description">Description</th>
+                        <th>Label</th>
+                    </tr>
+                    <tr>
+                        <td>Source</td>
+                        <td>
+                            <span className="discord-markdown">
+                                <code className="discord-inline-code">{selected.level.source}</code>
+                            </span>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>Level ID</td>
+                        <td>
+                            <span className="discord-markdown">
+                                <code className="discord-inline-code">{selected.level.levelid}</code>
+                            </span>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </>)
+    }
+
+    // Details for Palettes
+
     if ("palette" in selected) {
         const normalizedName = selected.name.replace(/^[^:]+:/, "");
         const isMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);

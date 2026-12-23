@@ -209,7 +209,23 @@ const buildMacroTokens = (text, storedVariables = new Set()) => {
             }
         }
         else {
-            appendText(ch, "", i);
+            const defineMatch = text.slice(i).match(/^(#define)( +)([^ \n]+)( +)/);
+
+            if (defineMatch && (i === 0 || text[i - 1] === "\n")) {
+                const directive = defineMatch[1];
+                const whitespace = defineMatch[2];
+                const name = defineMatch[3];
+                const trailingSpace = defineMatch[4];
+
+                appendText(directive, "define-directive", i);
+                appendText(whitespace, "", i + directive.length);
+                appendText(name, "define-name", i + directive.length + whitespace.length);
+                appendText(trailingSpace, "", i + directive.length + whitespace.length + name.length);
+
+                i += defineMatch[0].length - 1;
+            } else {
+                appendText(ch, "", i);
+            }
         }
     }
 
@@ -254,7 +270,7 @@ export const updateHighlightState = (editorArea, start, end) => {
         .forEach(el => el.classList.remove("selection"));
 
     const syntaxTokens = Array.from(editorArea.querySelectorAll(
-        ".macro-name, .macro-value, .macro-empty, .escape, .macro-value-escape, .macro-variable, .error"
+        ".macro-name, .macro-value, .macro-empty, .escape, .macro-value-escape, .macro-variable, .error, .define-directive, .define-name"
     ));
 
     if (start !== end) {

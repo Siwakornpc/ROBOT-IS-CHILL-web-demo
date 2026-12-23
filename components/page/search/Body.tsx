@@ -36,9 +36,7 @@ const tilesSourcePromise: Promise<{
         return { sources: [], tags: [] };
     });
 
-const paletteSourcePromise: Promise<{ value: string; label: string }[]> = fetch(
-    "/api/palettes"
-)
+const paletteSourcePromise: Promise<{ value: string; label: string }[]> = fetch("/api/palettes")
     .then((res) => (res.ok ? res.json() : {}))
     .then((data: Record<string, { source?: string; colors?: (string | null)[][] }>) => {
         const uniqueSources = new Set<string>();
@@ -58,6 +56,29 @@ const paletteSourcePromise: Promise<{ value: string; label: string }[]> = fetch(
     })
     .catch((err) => {
         console.error("Failed to load palette sources from API:", err);
+        return [];
+    });
+
+const levelsSourcePromise: Promise<{ value: string; label: string}[]> = fetch("api/levels")
+    .then((res) => (res.ok ? res.json() : {}))
+    .then((data: Record<string, { name?: string; source?: string; render?: string }>) => {
+        const uniqueSources = new Set<string>();
+
+        Object.values(data).forEach((level) => {
+            if (level.source) {
+                uniqueSources.add(level.source);
+            }
+        });
+
+        return Array.from(uniqueSources)
+            .sort()
+            .map((source) => ({
+                value: source,
+                label: source,
+            }))
+    })
+    .catch((err) => {
+        console.error("Failed to load level sources from API:", err);
         return [];
     });
 
@@ -81,11 +102,15 @@ export function FilterPanel({
     const [tileSourceOptions, setTileSourceOptions] = useState<{ value: string; label: string }[]>([]);
     const [tileTagOptions, setTileTagOptions] = useState<{ value: string; label: string }[]>([]);
     const [paletteSourceOptions, setPaletteSourceOptions] = useState<{ value: string; label: string }[]>([]);
+    const [levelSourceOptions, setLevelsSourceOptions] = useState<{ value: string; label: string }[]>([]);
     const [sourceSearchQuery, setSourceSearchQuery] = useState("");
     const filteredTileSourceOptions = tileSourceOptions.filter((option) =>
         option.label.toLowerCase().includes(sourceSearchQuery.toLowerCase())
     );
     const filteredPaletteSourceOptions = paletteSourceOptions.filter((option) =>
+        option.label.toLowerCase().includes(sourceSearchQuery.toLowerCase())
+    );
+    const filteredLevelSourceOptions = levelSourceOptions.filter((option) =>
         option.label.toLowerCase().includes(sourceSearchQuery.toLowerCase())
     );
     const filteredTagsOptions = tileTagOptions.length > 0
@@ -100,6 +125,7 @@ export function FilterPanel({
             setTileTagOptions([{value:"none",label:"none"}, ...tags]);
         });
         paletteSourcePromise.then(setPaletteSourceOptions);
+        levelsSourcePromise.then(setLevelsSourceOptions);
     }, []);
     
     const filterOptions = {
@@ -130,7 +156,9 @@ export function FilterPanel({
             { value: "mode", label: "Mode" },
             { value: "date", label: "Upload Date" },
         ],
-        levels: [],
+        levels: [
+            { value: "level:source", label: "Source" },
+        ],
         palettes: [
             { value: "palette:source", label: "Source" },
             { value: "hascolor", label: "Has Color" },
@@ -304,77 +332,102 @@ export function FilterPanel({
                     />
                 );
             
-                case "tags": {
-                    const selectedTags = value
-                        ? value.split(";").filter(Boolean)
-                        : [];
+            case "tags": {
+                const selectedTags = value
+                    ? value.split(";").filter(Boolean)
+                    : [];
 
-                    const addTag = (tag: string) => {
-                        if (!tag || selectedTags.includes(tag)) return;
+                const addTag = (tag: string) => {
+                    if (!tag || selectedTags.includes(tag)) return;
 
-                        handleValueChange(
-                            type,
-                            index,
-                            [...selectedTags, tag].join(";")
-                        );
-
-                        setSourceSearchQuery("");
-                    };
-
-                    const removeTag = (tag: string) => {
-                        handleValueChange(
-                            type,
-                            index,
-                            selectedTags.filter(t => t !== tag).join(";")
-                        );
-                    };
-
-                    return (
-                        <div className="flex flex-col gap-[8px]">
-                            <MenuSelect
-                                id={`tag-select-${index}`}
-                                value=""
-                                options={filteredTagsOptions.filter(
-                                    option => !selectedTags.includes(option.value)
-                                )}
-                                onChange={addTag}
-                                trigger={({ getInputProps }) => (
-                                    <div className="flex w-full gap-[8px]">
-                                        <label className="text-field min-w-0 flex-1">
-                                            <span className="text-field-label">Search tags...</span>
-                                            <input
-                                                {...getInputProps({
-                                                    type: "text",
-                                                    placeholder: "",
-                                                    value: sourceSearchQuery,
-                                                    onChange: (e: React.ChangeEvent<HTMLInputElement>) => {
-                                                        setSourceSearchQuery(e.target.value);
-                                                    },
-                                                    autoComplete: "off",
-                                                })}
-                                            />
-                                        </label>
-                                    </div>
-                                )}
-                            />
-                            {selectedTags.length !== 0 && 
-                                <div className="chip-group ascroll-x">
-                                    {selectedTags.map(tag => (
-                                        <div key={tag} className="chip input-chip">
-                                            <span>{tag}</span>
-                                            <button
-                                                type="button"
-                                                onClick={() => removeTag(tag)}
-                                                className="flex chip-remove"
-                                            ><i className="icon">close</i>
-                                            </button>
-                                        </div>
-                                    ))}
-                                </div>
-                            }
-                        </div>
+                    handleValueChange(
+                        type,
+                        index,
+                        [...selectedTags, tag].join(";")
                     );
-                }
+
+                    setSourceSearchQuery("");
+                };
+
+                const removeTag = (tag: string) => {
+                    handleValueChange(
+                        type,
+                        index,
+                        selectedTags.filter(t => t !== tag).join(";")
+                    );
+                };
+
+                return (
+                    <div className="flex flex-col gap-[8px]">
+                        <MenuSelect
+                            id={`tag-select-${index}`}
+                            value=""
+                            options={filteredTagsOptions.filter(
+                                option => !selectedTags.includes(option.value)
+                            )}
+                            onChange={addTag}
+                            trigger={({ getInputProps }) => (
+                                <div className="flex w-full gap-[8px]">
+                                    <label className="text-field min-w-0 flex-1">
+                                        <span className="text-field-label">Search tags...</span>
+                                        <input
+                                            {...getInputProps({
+                                                type: "text",
+                                                placeholder: "",
+                                                value: sourceSearchQuery,
+                                                onChange: (e: React.ChangeEvent<HTMLInputElement>) => {
+                                                    setSourceSearchQuery(e.target.value);
+                                                },
+                                                autoComplete: "off",
+                                            })}
+                                        />
+                                    </label>
+                                </div>
+                            )}
+                        />
+                        {selectedTags.length !== 0 && 
+                            <div className="chip-group ascroll-x">
+                                {selectedTags.map(tag => (
+                                    <div key={tag} className="chip input-chip">
+                                        <span>{tag}</span>
+                                        <button
+                                            type="button"
+                                            onClick={() => removeTag(tag)}
+                                            className="flex chip-remove"
+                                        ><i className="icon">close</i>
+                                        </button>
+                                    </div>
+                                ))}
+                            </div>
+                        }
+                    </div>
+                );
+            }
+            
+            case "level:source":
+                return (<MenuSelect
+                        id={`level-source-select-${index}`}
+                        value={value}
+                        options={filteredLevelSourceOptions}
+                        onChange={(newValue) => handleValueChange(type, index, newValue)}
+                        trigger={({ getInputProps }) => (
+                            <label className="text-field small has-placeholder">
+                                <input
+                                    {...getInputProps({
+                                        type: "text",
+                                        placeholder: "Search source...",
+                                        value: value,
+                                        onChange: (e: React.ChangeEvent<HTMLInputElement>) => {
+                                            setSourceSearchQuery(e.target.value);
+                                            handleValueChange(type, index, e.target.value);
+                                        },
+                                        autoComplete: "off",
+                                    })}
+                                />
+                            </label>
+                        )}
+                    />
+                );
 
             case "palette:source":
                 return (
