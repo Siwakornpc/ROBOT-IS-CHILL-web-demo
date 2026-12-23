@@ -130,7 +130,9 @@ export function FilterPanel({
             { value: "mode", label: "Mode" },
             { value: "date", label: "Upload Date" },
         ],
-        levels: [],
+        levels: [
+            { value: "world:id", label: "Source" },
+        ],
         palettes: [
             { value: "palette:source", label: "Source" },
             { value: "hascolor", label: "Has Color" },

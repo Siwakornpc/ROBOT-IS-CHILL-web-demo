@@ -10,6 +10,7 @@ import { type Palette } from "@/data/palette_colors";
 import { fetchDiscordUser } from "@/components/DiscordUser";
 import { type DiscordUser as DiscordUserData } from "@/lib/discord-client";
 import LoadingIndicator from "@/components/md3/LoadingIndicator";
+import { LevelRecord } from "@/data/levels";
 
 const BATCH_SIZE = 32;
 const IMAGE_SUCCESS_DELAY = 150;
@@ -82,6 +83,12 @@ export type SelectedOverlay = {
     overlay: Overlay;
 }
 
+export type SelectedLevel = {
+    name: string;
+    source: string;
+    render: string;
+}
+
 export type SelectedSearchResult =
     SelectedTile
     | SelectedMacro
@@ -89,7 +96,8 @@ export type SelectedSearchResult =
     | SelectedVariant
     | SelectedFlag
     | SelectedPalette
-    | SelectedOverlay;
+    | SelectedOverlay
+    | SelectedLevel;
 
 const variantEntries: SearchEntry[] = Object.entries(variants);
 const flagEntries: SearchEntry[] = Object.entries(flags);
@@ -104,6 +112,7 @@ type LoadedResults = {
 
 const cachedResults = new Map<string, SearchResults>();
 const cachedPalettes = new Map<string, SearchResults>();
+const cachedLevels = new Map<string, SearchResults>();
 
 function isTileRecord(value: unknown): value is TileRecord {
     return typeof value === "object"
@@ -175,6 +184,14 @@ function isOverlayRecord(value: unknown): value is Overlay {
         && "url" in value;
 }
 
+function isLevelRecord(value: unknown): value is LevelRecord {
+    return typeof value === "object"
+        && value !== null
+        && "name" in value
+        && "source" in value
+        && "render" in value
+}
+
 export default function SearchResults({
     mode,
     onSelect,
@@ -206,6 +223,8 @@ export default function SearchResults({
         ? flagEntries
         : mode === "palettes"
         ? cachedPalettes.get("palettes") ?? null
+        : mode === "levels"
+        ? cachedLevels.get("levels") ?? null
         : mode === "overlays"
         ? overlayEntries
         : null;

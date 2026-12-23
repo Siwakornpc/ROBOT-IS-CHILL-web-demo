@@ -139,7 +139,7 @@ export function parsePluginPack(value: unknown): PluginPack {
     }
 
     if (!isPluginPack(pack)) {
-        throw new Error("pack.json does not match the supported plugin format");
+        throw new Error("Cannot parse pack.json");
     }
 
     return pack as PluginPack;
@@ -207,8 +207,11 @@ function runPlugin(pack: PluginPack) {
         !pack.script
         || pack.enabled === false
         || ran.has(pack.id)
-        || getPluginFormatStatus(pack.plugin_format, pack.supported_formats ?? null) !== "supported"
     ) return;
+
+    if (getPluginFormatStatus(pack.plugin_format, pack.supported_formats ?? null) !== "supported") {
+        console.warn(`Plugin "${pack.name}" (${pack.id}) has a plugin format of ${pack.plugin_format}, but the current plugin format is ${plugin_format}. If you are still using the old version, the plugin will might break or will not load properly.`);
+    }
 
     const settingsText = pack.settings
         ? pack.files?.[pack.settings.replace(/^\.\//, "")]
@@ -264,7 +267,7 @@ function runPlugin(pack: PluginPack) {
 
             if (code === undefined) throw new Error(`File not found: ${path}`);
 
-            if (/\.jsx$/.test(path)) {
+            if (/\.(js|jsx|ts|tsx)$/.test(path)) {
                 const result = await transformAsync(code, {
                     filename: path,
                     sourceType: "module",
@@ -323,7 +326,7 @@ function runPlugin(pack: PluginPack) {
     };
 
     new AsyncFunction("plugin", pack.script)(api)
-        .catch((error: unknown) => console.error(`Plugin "${pack.name}" failed`, error));
+        .catch((error: unknown) => console.error(`Plugin "${pack.name}" (${pack.id}) failed to load.`, error));
 }
 
 type PluginContextValue = {
