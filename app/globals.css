@@ -3428,6 +3428,9 @@ main.ascroll-y .main-body.main-body {
 .search-results.palettes {
     grid-template-columns: repeat(auto-fit, minmax(136px, 1fr));
 }
+.search-results.levels {
+    grid-template-columns: repeat(auto-fit, minmax(136px, 1fr));
+}
 .search-results.plugins {
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 360px), 1fr));
 }
@@ -3473,6 +3476,17 @@ main.ascroll-y .main-body.main-body {
     image-rendering: pixelated;
     object-fit: contain;
     filter: var(--f-elevation-5);
+}
+
+.search-item-tile,
+.search-item-filter,
+.search-item-overlay,
+.search-item-level {
+    -webkit-user-drag: none;
+    user-select: none;
+    -moz-user-select: none;
+    -webkit-user-select: none;
+    -ms-user-select: none;
 }
 
 .search-results.filters .search-item-tile {
@@ -3553,6 +3567,78 @@ main.ascroll-y .main-body.main-body {
     white-space: pre-wrap;
 
     overflow: hidden;
+}
+
+.search-item-level {
+    width: 100%;
+    max-width: 112px;
+    height: 112px;
+    object-fit: contain;
+    image-rendering: pixelated;
+    filter: var(--f-elevation-5);
+}
+.search-item-level.pending {
+    border-radius: 4px;
+    animation: sit-pending 1s ease-in-out alternate infinite;
+}
+.search-item-level-broken {
+    display: grid;
+    grid-template-areas: "stack";
+    place-items: center;
+    width: 112px;
+    filter: none;
+}
+.search-item-level-broken > * {
+    grid-area: stack;
+    width: inherit;
+    height: inherit;
+    mask-size: contain;
+    mask-repeat: no-repeat;
+    opacity: .38;
+}
+.search-item-level-broken > :first-child {
+    mask-image: url("@/public/error0.png");
+    background: rgb(var(--md-color-outline-variant));
+}
+.search-item-level-broken > :nth-child(2) {
+    mask-image: url("@/public/error1.png");
+    background: rgb(var(--md-color-outline));
+}
+.search-item-level-broken:after {
+    content: "not found";
+    grid-area: stack;
+    position: absolute;
+    color: var(--error);
+    font-family: var(--font-family-mono);
+    font-variant-ligatures: none;
+    font-feature-settings:
+        "liga" 0,
+        "clig" 0,
+        "calt" 0;
+    font-size: 14px;
+    font-weight: bold;
+}
+.search-details-level-wrapper {
+    position: relative;
+
+    width: 100%;
+    height: 258px;
+    margin: 12px auto;
+    border-radius: calc(24 / 16 * var(--font-size) / 2 + 20px);
+    border: 1px solid var(--editor-outline);
+}
+.search-details-level-asize {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100%;
+    padding: 1rem;
+}
+.search-details-level {
+    max-width: 100%;
+    height: 100%;
+    object-fit: contain;
+    image-rendering: pixelated;
 }
 
 .search-item-palette {

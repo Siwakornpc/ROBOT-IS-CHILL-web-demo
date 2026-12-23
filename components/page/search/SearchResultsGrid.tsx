@@ -10,7 +10,6 @@ import { type Palette } from "@/data/palette_colors";
 import { fetchDiscordUser } from "@/components/DiscordUser";
 import { type DiscordUser as DiscordUserData } from "@/lib/discord-client";
 import LoadingIndicator from "@/components/md3/LoadingIndicator";
-import { LevelRecord } from "@/data/levels";
 
 const BATCH_SIZE = 32;
 const IMAGE_SUCCESS_DELAY = 150;
@@ -53,6 +52,12 @@ export type FlagRecord = {
     syntax: string;
     description: string;
 }
+export type LevelRecord = {
+    name: string;
+    source: string;
+    levelid: string;
+    render: string;
+}
 
 export type SelectedTile = {
     name: string;
@@ -85,8 +90,7 @@ export type SelectedOverlay = {
 
 export type SelectedLevel = {
     name: string;
-    source: string;
-    render: string;
+    level: LevelRecord;
 }
 
 export type SelectedSearchResult =
@@ -189,6 +193,7 @@ function isLevelRecord(value: unknown): value is LevelRecord {
         && value !== null
         && "name" in value
         && "source" in value
+        && "levelid" in value
         && "render" in value
 }
 
@@ -221,10 +226,10 @@ export default function SearchResults({
         ? variantEntries
         : mode === "flags"
         ? flagEntries
-        : mode === "palettes"
-        ? cachedPalettes.get("palettes") ?? null
         : mode === "levels"
         ? cachedLevels.get("levels") ?? null
+        : mode === "palettes"
+        ? cachedPalettes.get("palettes") ?? null
         : mode === "overlays"
         ? overlayEntries
         : null;
@@ -380,6 +385,45 @@ export default function SearchResults({
         return () => {cancelled = true};
     }, [mode, isVisible]);
 
+    useEffect(() => {
+        if (!isVisible || mode !== "levels") return;
+
+        const cacheKey = "levels";
+        const cached = cachedLevels.get(cacheKey);
+
+        if (cached) {
+            setLoadedResults({
+                endpoint: cacheKey,
+                data: cached,
+            });
+            return;
+        }
+
+        let cancelled = false;
+
+        async function load() {
+            try {
+                const response = await fetch("/api/levels");
+                if (!response.ok) throw new Error(`Levels API returned ${response.status}`);
+
+                const levels: LevelRecord = await response.json();
+                if (cancelled) return;
+
+                cachedLevels.set(cacheKey, levels);
+                setLoadedResults({
+                    endpoint: cacheKey,
+                    data: levels,
+                });
+            } catch (error) {
+                if (!cancelled) console.error("Could not load level search results.", error);
+            }
+        }
+
+        load();
+        return () => {cancelled = true};
+
+    }, [mode, isVisible]);
+
     const allEntries: SearchEntry[] = useMemo(() => {
         return results
             ? Array.isArray(results)
@@ -436,6 +480,8 @@ export default function SearchResults({
                 return [{ name: safeName, variant: data }];
             if (mode === "flags" && isFlagRecord(data))
                 return [{ name: safeName, flag: data }];
+            if (mode === "levels" && isLevelRecord(data))
+                return [{ name: safeName, level: data }];
             if (mode === "palettes" && isPaletteRecord(data))
                 return [{ name: safeName, palette: data }];
             if (mode === "overlays" && isOverlayRecord(data))
@@ -458,6 +504,7 @@ export default function SearchResults({
                 : isEmptyBuiltinMacro
                 ? "[]"
                 : normalizedName;
+                
 
             if (searchQuery) {
                 const searchTerms = (mode === "tiles" && isTileRecord(data))
@@ -476,6 +523,8 @@ export default function SearchResults({
                         ?.split("|")
                         .map(term => term.trim().replace(/^--?/, ""))
                         .filter(Boolean) ?? []
+                    : (mode === "levels" && isLevelRecord(data))
+                    ? [searchName, data.name]
                     : [searchName];
 
                 if (useRegex) {
@@ -607,6 +656,12 @@ export default function SearchResults({
                         if (!validValues.some((val) => colors.some((color) => color.toLowerCase() === val.toLowerCase()))) return false;
                     }
                 }
+
+                if (mode === "levels" && isLevelRecord(data)) {
+                    if (filterKey === "level:source") {
+                        if (!validValues.some((val) => data.source.toLowerCase() === val.toLowerCase())) return false;
+                    }
+                }
             }
 
             return true;
@@ -614,7 +669,7 @@ export default function SearchResults({
     }, [allEntries, searchQuery, filters, useRegex, mode, resolvedUsers]);
 
     useEffect(() => {
-        if (!detailsName || !["tiles", "macros", "filters", "variants", "flags", "palettes"].includes(mode)) {
+        if (!detailsName || !["tiles", "macros", "filters", "variants", "flags", "levels", "palettes"].includes(mode)) {
             restoredDetailsRef.current = null;
             return;
         }
@@ -642,6 +697,9 @@ export default function SearchResults({
         } else if (mode === "flags" && isFlagRecord(data)) {
             onSelect({ name: safeName, flag: data });
             restoredDetailsRef.current = detailsKey;
+        } else if (mode === "levels" && isLevelRecord(data)) {
+            onSelect({ name: safeName, level: data });
+            restoredDetailsRef.current = detailsKey;
         } else if (mode === "palettes" && isPaletteRecord(data)) {
             onSelect({ name: safeName, palette: data });
             restoredDetailsRef.current = detailsKey;
@@ -665,45 +723,21 @@ export default function SearchResults({
     }
 
     function handleImageLoad(name: string) {
-        setImageRetries((current) => {
-            if (!current.has(name)) return current;
-
-            const next = new Map(current);
-            next.delete(name);
-            return next;
-        });
-
         settleImage(name);
-        scheduleNextImage(IMAGE_SUCCESS_DELAY);
     }
 
     function handleImageError(name: string) {
-        setImageRetries((current) => {
-            const retries = current.get(name) ?? 0;
+        const retries = imageRetries.get(name) ?? 0;
 
-            if (retries >= MAX_IMAGE_RETRIES) {
-                const next = new Map(current);
-                next.delete(name);
+        if (retries >= MAX_IMAGE_RETRIES) {
+            setBrokenImages(broken => new Set(broken).add(name));
+            return;
+        }
 
-                setBrokenImages((broken) => {
-                    if (broken.has(name)) return broken;
-
-                    const nextBroken = new Set(broken);
-                    nextBroken.add(name);
-                    return nextBroken;
-                });
-
-                return next;
-            }
-
-            const next = new Map(current);
-            next.set(name, retries + 1);
-            return next;
-        });
-
-        // Do NOT settle the image here.
-        // It may have failed because of a 429.
-        scheduleNextImage(IMAGE_ERROR_DELAY);
+        // retry only this image, after a delay
+        setTimeout(() => {
+            setImageRetries(current => new Map(current).set(name, retries + 1));
+        }, IMAGE_ERROR_DELAY);
     }
 
     const totalEntries = filteredEntries.length;
@@ -978,6 +1012,53 @@ export default function SearchResults({
                                     ref={(el) => applyOverflowFade(el, "y")}
                                     className="search-item-flag flag-name"
                                 >--<span>{name}</span>
+                                </span>
+                            </button>
+                        );
+                    })
+                }
+
+                {
+                    // Levels
+                }
+
+                {mode === "levels" &&
+                    entries.map(([name, level]) => {
+                        const safeName = String(name ?? "").trim();
+                        
+                        if (!isLevelRecord(level)) return null;
+
+                        const normalizedSource = safeName.replace(/:[^:]+$/, "");
+
+                        const isBroken = brokenImages.has(safeName);
+                        const canLoad = settledImages.has(safeName) || safeName === nextImageName;
+
+                        return (
+                            <button
+                                type="button"
+                                className="kill-styling search-item"
+                                key={`${safeName}-${imageRetries.get(safeName) ?? 0}`}
+                                onClick={() => onSelect({ name: safeName, level })}
+                            >
+                                {isBroken
+                                    ? <div className="search-item-level search-item-level-broken"><div/><div/></div>
+                                    : canLoad
+                                    ? <img
+                                        key={`${safeName}-${imageRetries.get(safeName) ?? 0}`}
+                                        className="search-item-level"
+                                        src={level.render}
+                                        alt=""
+                                        onLoad={() => settleImage(safeName)}
+                                        onError={() => {
+                                            handleImageError(safeName);
+                                            settleImage(safeName);
+                                        }}
+                                    />
+                                    : <span className="search-item-level pending" aria-hidden="true" />
+                                }
+                                <span className="search-item-grouped-name">
+                                    <span className="search-item-name">{level.name}</span>
+                                    <span className="search-item-subname">{`(${normalizedSource})`}</span>
                                 </span>
                             </button>
                         );

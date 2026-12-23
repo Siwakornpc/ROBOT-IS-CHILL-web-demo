@@ -4,89 +4,94 @@ Search uses [ric-api.sno.mba](https://ric-api.sno.mba) for metadata that is read
 
 # Tiles
 -# `/tiles.json`
-```text
+```json
 NAME: {
-    "active_color": [ACTIVE_COLOR_X <integer>, ACTIVE_COLOR_Y <integer>],
-    "inactive_color": [INACTIVE_COLOR_X <integer>, INACTIVE_COLOR_Y <integer>],
+	"active_color": [ACTIVE_COLOR_X <int>, ACTIVE_COLOR_Y <int>],
+    "inactive_color": [INACTIVE_COLOR_X <int>, INACTIVE_COLOR_Y <int>],
     "sprite": [SOURCE <string>, SPRITE <string>],
     "tiling": TILING_MODE <string>,
-    "tags": TAGS <list of strings>
+    "tags": TAGS <list[string]>
 }
 ```
 Search for tiles by their display name or original filename.
 
-- **Active Color:** Select colors in the palette picker to find tiles with matching active colors.
-- **Inactive Color:** Works like Active Color, but matches inactive colors.
-- **Sprite Source:** Filter tiles by the source of their sprite.
-- **Tiling:** Choose a tiling mode from the text dropdown.
-- **Tags:** Enter one or more tags to filter the results.
+- `active_color`: Select colors in the palette picker to find tiles with matching active colors.
+- `inactive_color`: Works like Active Color, but matches inactive colors.
+- `sprite`: Filter tiles by the source of their sprite.
+- `tiling`: Filter tilings from a dropdown-text input, containing all tilings
+- `tags`: Filter for a list of tags using a text type input.
 
 # Macros
 -# `/macros.json`
-```text
+```json
 NAME: {
-    "creator": CREATOR_ID <integer>,
+    "creator": AUTHOR_ID <int>,
     "value": VALUE <string>,
-    "description": DESCRIPTION <string>
+    "description" DESCRIPTION <string>,
+    "builtin" BUILTIN  <string>,
 }
 ```
-
-- **Creator:** Find macros by the creator's user ID, username, or display name.
-- **Value:** Find macros whose value contains the entered text.
-- **Description:** Find macros whose description contains the entered text.
-- **Built-in:** Use the checkbox to show built-in macros or user-created macros.
+- `creator`: Find macros by the creator's user ID, username, or display name.
+- `value`: Find macros whose value contains the entered text.
+- `description`: Find macros whose description contains the entered text.
+- `builtin`: Use the checkbox to show built-in macros or user-created macros.
 
 # Filters
 -# `/filters.json`
-```text
+```json
 NAME: {
     "author": AUTHOR_ID <integer>,
     "absolute": IS_ABSOLUTE <boolean>,
     "upload_time": UPLOAD_TIME <integer>
 }
 ```
-
-- **Author:** Find filters by the creator's user ID, username, or display name.
-- **Mode:** Choose between absolute and relative filters.
-- **Upload Date:** Find filters uploaded before, on, or after the selected local date and time.
+- `author`; Find filters by the creator's user ID, username, or display name.
+- `absolute` [Mode]: Choose between absolute and relative filters.
+- `upload_time` [Upload Date]: Find filters uploaded before, on, or after the selected local date and time.
 
 # Variants & Flags
-```text
+```json
 MAIN_VARIANT_NAME: {
     "description": <string>,
     "syntax": <string>,
     "applied": <string>
 }
 ```
-
 Variants and flags can be searched by display name or native name.
 
-- **Description:** Find variants whose description contains the entered text.
-- **Syntax:** Filter variants by their syntax.
-- **Applied:** Filter variants by their applied form.
+- `description`: Find variants whose description contains the entered text.
+- `syntax`: Filter variants by their syntax.
+- `applied`: Filter variants by their applied form.
 
-```text
+```json
 MAIN_FLAG_NAME: {
     "syntax": <string>,
     "description": <string>
 }
 ```
-
-- **Syntax:** Filter flags by their syntax.
-- **Description:** Find flags whose description contains the entered text.
+- `syntax`: Filter flags by their syntax.
+- `description`: Find flags whose description contains the entered text.
 
 You can also search for variants and flags using native variant syntax.
 
 # Levels
-The Levels search category is not yet implemented.
-
-# Palettes
-```text
-NAME: {
+```json
+LEVEL_I: {
+    "name": SOURCE <string>,
     "source": SOURCE <string>,
-    "colors": COLORS <two-dimensional list of strings or null>
+    "levelid": LEVELID <string>,
 }
 ```
+- `name`: Searches for the name of the level.
+- `source`: Choose a level source from the text dropdown.
+- `levelid`: Searches for the ID of the level.
 
-- **Source:** Choose a palette source from the text dropdown.
-- **Has Color:** Use the color picker to search by hex color, RGB values, or `None` for transparent pixels.
+# Palettes
+```json
+NAME: {
+    "source": SOURCE <string>,
+    "colors": COLORS <list[[string || null]]>
+}
+```
+- `source`: Choose a palette source from the text dropdown.
+- `colors` [Has Colors]: Use the color picker to search by hex color, RGB values, or `None` for transparent pixels.

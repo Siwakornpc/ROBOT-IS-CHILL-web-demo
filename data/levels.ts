@@ -1,8 +1,39 @@
-const LEVELS_PAGE = "https://github.com/Siwakornpc/robot-is-chill-browser-compatible/tree/main/world";
+import { execFile } from "node:child_process";
+import { mkdtemp, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { promisify } from "node:util";
 
-const GIFS_PAGE = "https://github.com/Siwakornpc/robot-is-chill-browser-compatible/tree/main/target/renders";
+const run = promisify(execFile);
 
-const LEVELS_RAW = "https://raw.githubusercontent.com/Siwakornpc/robot-is-chill-browser-compatible/main/world";
+async function listLevelFiles(): Promise<Map<string, string[]>> {
+    const dir = await mkdtemp(join(tmpdir(), "levels-"));
+
+    try {
+        await run("git", ["clone", "--depth=1", "--filter=blob:none", "--no-checkout",
+            "https://github.com/Siwakornpc/robot-is-chill-browser-compatible.git", dir]);
+
+        const { stdout } = await run(
+            "git", ["-C", dir, "ls-tree", "-r", "-z", "--name-only", "HEAD", "data/levels"],
+            { maxBuffer: 10 * 1024 * 1024 }
+        );
+
+        const worlds = new Map<string, string[]>();
+
+        for (const path of stdout.split("\0")) {
+            const [, , world, filename] = path.split("/");
+            if (!filename?.endsWith(".ld")) continue;
+
+            worlds.set(world, [...(worlds.get(world) ?? []), filename]);
+        }
+
+        return worlds;
+    } finally {
+        await rm(dir, { recursive: true, force: true });
+    }
+}
+
+const LEVELS_RAW = "https://raw.githubusercontent.com/Siwakornpc/robot-is-chill-browser-compatible/main/data/levels";
 
 const GIFS_RAW = "https://raw.githubusercontent.com/Siwakornpc/robot-is-chill-browser-compatible/main/target/renders";
 
@@ -16,22 +47,11 @@ type LevelFile = {
 export type Level = {
     name: string;
     source: string;
+    levelid: string;
     render: string;
 };
 
 export type LevelRecord = Record<string, Level>;
-
-async function loadWorldNames(): Promise<string[]> {
-    const response = await fetch(LEVELS_PAGE);
-    
-    if (!response.ok) throw new Error(`Failed to load worlds: ${response.status}`);
-
-    const html = await response.text();
-
-    const folders = [...html.matchAll(/href="\/Siwakornpc\/robot-is-chill-browser-compatible\/tree\/main\/world\/([^"]+)"/gi)];
-
-    return [...new Set(folders.map(match => decodeURIComponent(match[1])))];
-}
 
 function extractLevelName(content: string): string {
     const general = content.match(/\[general\]([\s\S]*?)(?=\n\[|$)/i);
@@ -43,31 +63,9 @@ function extractLevelName(content: string): string {
     return name?.[1].trim() || "Unknown";
 }
 
-export async function loadWorldLevels(
-    world: string
-): Promise<LevelFile[]> {
-    const url = `${LEVELS_PAGE}/${encodeURIComponent(world)}`;
-
-    const response = await fetch(url);
-
-    if (!response.ok) {
-        throw new Error(`Failed to load world "${world}": ${response.status}`);
-    }
-
-    const html = await response.text();
-
-    const files = [
-        ...html.matchAll(
-            /href="\/Siwakornpc\/robot-is-chill-browser-compatible\/blob\/main\/world\/[^"]+\/([^"]+\.ld)"/gi
-        ),
-    ];
-
-    const uniqueNames = new Set(
-        files.map(match => match[1])
-    );
-
+export async function loadWorldLevels(world: string, filenames: string[]): Promise<LevelFile[]> {
     const results = await Promise.all(
-        [...uniqueNames].map(async filename => {
+        filenames.map(async filename => {
             try {
                 const id = filename.replace(/\.ld$/i, "");
                 const ld_url = `${LEVELS_RAW}/${encodeURIComponent(world)}/${encodeURIComponent(filename)}`;
@@ -82,7 +80,7 @@ export async function loadWorldLevels(
                 return {
                     id,
                     name: extractLevelName(content),
-                    source: `${world}/${id}`,
+                    source: `${world}`,
                     render: render_url,
                 };
             } catch (error) {
@@ -97,12 +95,12 @@ export async function loadWorldLevels(
     );
 }
 
-export async function loadLevels(): Promise<LevelRecord> {
-    const worlds = await loadWorldNames();
+async function fetchLevels(): Promise<LevelRecord> {
+    const worlds = await listLevelFiles();
     const levels: LevelRecord = {};
 
-    for (const world of worlds) {
-        const files = await loadWorldLevels(world);
+    for (const [world, filenames] of worlds) {
+        const files = await loadWorldLevels(world, filenames);
 
         for (const file of files) {
             const key = `${world}:${file.id}`;
@@ -110,10 +108,24 @@ export async function loadLevels(): Promise<LevelRecord> {
             levels[key] = {
                 name: file.name,
                 source: file.source,
+                levelid: file.id,
                 render: file.render,
             };
         }
     }
 
     return levels;
+}
+
+const globalCache = globalThis as typeof globalThis & {
+    levelsPromise?: Promise<LevelRecord>;
+};
+
+export function loadLevels(): Promise<LevelRecord> {
+    globalCache.levelsPromise ??= fetchLevels().catch((error) => {
+        globalCache.levelsPromise = undefined; // allow a retry
+        throw error;
+    });
+
+    return globalCache.levelsPromise;
 }
