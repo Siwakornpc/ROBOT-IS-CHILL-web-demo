@@ -1,6 +1,15 @@
 "use client";
 
-import { createElement, useCallback, useState, useSyncExternalStore } from "react";
+import {
+    createContext,
+    createElement,
+    useCallback,
+    useContext,
+    useId,
+    useState,
+    useSyncExternalStore,
+    type ReactNode,
+} from "react";
 import ColorPicker from "@/components/md3/ColorPicker";
 import MenuSelect, { type MenuOption } from "@/components/md3/MenuSelect";
 import Slider from "@/components/md3/slider";
@@ -47,8 +56,15 @@ type SettingRow = {
     label?: string;
     description?: string;
     icon?: SettingIcon;
+    suffixIcon?: SettingIcon;
+    inputType?: TextInputType;
+    placeholder?: string;
+    ariaLabel?: string;
+    prefix?: string;
+    suffix?: string;
     visibleWhen?: SettingCondition;
     controls?: SettingControl[];
+    buttons?: SettingControl[];
     children?: SettingRow[];
     collapsible?: boolean;
     defaultExpanded?: boolean;
@@ -68,10 +84,16 @@ type SettingGroup = {
     actions?: SettingControl[];
 };
 type SettingsDefinition = { title?: string; groups: SettingGroup[] };
+type SettingsActionErrorReporter = (buttonId: string, error: string | null) => void;
+type SettingsActionErrorContextValue = {
+    report: SettingsActionErrorReporter;
+    clear: () => void;
+};
 
 const CONTROL_TYPES = new Set(["color", "slider", "badge", "button", "buttonGroup", "segmented", "switch", "toggleButton", "text", "select", "file"]);
 const CONTROL_SIZES = new Set<ControlSize>(["xsmall", "small", "medium", "large", "xlarge"]);
 const BUTTON_VARIANTS = new Set<ButtonVariant>(["primary", "secondary-container", "outlined", "plain"]);
+const SETTINGS_ACTION_ERROR_CONTEXT = createContext<SettingsActionErrorContextValue | null>(null);
 const TEXT_INPUT_TYPES: ReadonlySet<unknown> = new Set<TextInputType>([
     "text", "search", "url", "tel", "email", "password", "number",
     "date", "datetime-local", "month", "week", "time",
@@ -319,6 +341,50 @@ function validateRows(value: unknown, where: string, keys: Set<string>): Setting
         if (row.icon !== undefined) {
             row.icon = validateSettingIcon(row.icon, `${path}.icon`);
         }
+        if (row.type === "textField") {
+            for (const [property, value] of [
+                ["label", row.label],
+                ["placeholder", row.placeholder],
+                ["ariaLabel", row.ariaLabel],
+                ["prefix", row.prefix],
+                ["suffix", row.suffix],
+            ] as const) {
+                if (value !== undefined && typeof value !== "string") {
+                    throw new Error(`${path}.${property} must be a string`);
+                }
+            }
+            if (row.inputType !== undefined && !isTextInputType(row.inputType)) {
+                throw new Error(`${path}.inputType is not a supported text input type`);
+            }
+            if (row.default !== undefined && typeof row.default !== "string") {
+                throw new Error(`${path}.default must be a string for text field rows`);
+            }
+            if (row.controls !== undefined) {
+                throw new Error(`${path}.controls are not supported for text field rows`);
+            }
+            if (row.suffixIcon !== undefined) {
+                row.suffixIcon = validateSettingIcon(row.suffixIcon, `${path}.suffixIcon`);
+            }
+            if (row.buttons !== undefined) {
+                if (!Array.isArray(row.buttons)) {
+                    throw new Error(`${path}.buttons must be an array`);
+                }
+                row.buttons.forEach((button, buttonIndex) => {
+                    const buttonPath = `${path}.buttons[${buttonIndex}]`;
+                    const parsedButton = asObject(button, buttonPath);
+                    if (parsedButton.type !== undefined && parsedButton.type !== "button") {
+                        throw new Error(`${buttonPath}.type must be "button" when specified`);
+                    }
+                    if (parsedButton.visibleWhen !== undefined) {
+                        parsedButton.visibleWhen = validateCondition(
+                            parsedButton.visibleWhen,
+                            `${buttonPath}.visibleWhen`
+                        );
+                    }
+                    validateButtonControl(parsedButton, buttonPath);
+                });
+            }
+        }
         if (row.visibleWhen !== undefined) {
             row.visibleWhen = validateCondition(row.visibleWhen, `${path}.visibleWhen`);
         }
@@ -489,6 +555,11 @@ function validateConditionReferences(rows: SettingRow[], keys: Set<string>) {
                 }
             }
         }
+        for (const button of row.buttons ?? []) {
+            if (button.visibleWhen && !keys.has(button.visibleWhen.key)) {
+                throw new Error(`Unknown setting key "${button.visibleWhen.key}" in visibleWhen`);
+            }
+        }
         if (row.children) validateConditionReferences(row.children, keys);
     }
 }
@@ -549,6 +620,7 @@ export function parsePluginSettingsDefinition(text: string): SettingsDefinition 
 
 function defaultForRow(row: SettingRow): unknown {
     if (row.default !== undefined) return row.default;
+    if (row.type === "textField") return "";
     const control = row.controls?.find(item => item.default !== undefined);
     if (control) return control.default;
 
@@ -702,28 +774,95 @@ function PluginSettingsForm({
                         </div>
                     )}
                     {group.actions?.some(action => isVisible(action.visibleWhen, values)) && (
-                        <div
-                            className="btn-group justify-end"
-                            role="group"
-                            aria-label={group.title ? `${group.title} actions` : "Settings actions"}
-                        >
-                            {group.actions
-                                .filter(action => isVisible(action.visibleWhen, values))
-                                .map((action, actionIndex) => (
-                                    <SettingsActionButton
-                                        key={`${String(action.action)}-${actionIndex}`}
-                                        control={action}
-                                        value={undefined}
-                                        values={values}
-                                        pluginId={pluginId}
-                                        files={files}
-                                    />
-                                ))}
-                        </div>
+                        <SettingsActionErrorRegion className="plugin-settings-action-errors plugin-group-action-errors">
+                            <div
+                                className="btn-group justify-end"
+                                role="group"
+                                aria-label={group.title ? `${group.title} actions` : "Settings actions"}
+                            >
+                                {group.actions
+                                    .filter(action => isVisible(action.visibleWhen, values))
+                                    .map((action, actionIndex) => (
+                                        <SettingsActionButton
+                                            key={`${String(action.action)}-${actionIndex}`}
+                                            control={action}
+                                            value={undefined}
+                                            values={values}
+                                            pluginId={pluginId}
+                                            files={files}
+                                        />
+                                    ))}
+                            </div>
+                        </SettingsActionErrorRegion>
                     )}
                 </div>
             ))}
         </section>
+    );
+}
+
+function SettingsActionErrorRegion({
+    children,
+    className = "plugin-settings-action-errors",
+}: {
+    children: ReactNode;
+    className?: string;
+}) {
+    const [errors, setErrors] = useState<Record<string, string>>({});
+    const reportError = useCallback<SettingsActionErrorReporter>((buttonId, error) => {
+        setErrors(current => {
+            if (error === null) {
+                if (!Object.hasOwn(current, buttonId)) return current;
+                const next = { ...current };
+                delete next[buttonId];
+                return next;
+            }
+            if (current[buttonId] === error) return current;
+            return { ...current, [buttonId]: error };
+        });
+    }, []);
+    const clearErrors = useCallback(() => setErrors({}), []);
+
+    return (
+        <SETTINGS_ACTION_ERROR_CONTEXT.Provider value={{ report: reportError, clear: clearErrors }}>
+            {children}
+            {Object.entries(errors).length > 0 && (
+                <div className={className}>
+                    {Object.entries(errors).map(([buttonId, error]) => (
+                        <p key={buttonId} role="alert">{error}</p>
+                    ))}
+                </div>
+            )}
+        </SETTINGS_ACTION_ERROR_CONTEXT.Provider>
+    );
+}
+
+function SettingsTextInput({
+    inputType,
+    value,
+    placeholder,
+    ariaLabel,
+    onChange,
+}: {
+    inputType?: TextInputType;
+    value: string;
+    placeholder?: string;
+    ariaLabel: string;
+    onChange: (value: string) => void;
+}) {
+    const actionErrors = useContext(SETTINGS_ACTION_ERROR_CONTEXT);
+    return (
+        <input
+            type={isTextInputType(inputType) ? inputType : "text"}
+            value={value}
+            placeholder={placeholder}
+            aria-label={ariaLabel}
+            autoComplete="off"
+            onChange={event => {
+                actionErrors?.clear();
+                onChange(event.currentTarget.value);
+            }}
+        />
     );
 }
 
@@ -768,27 +907,86 @@ function SettingsRow({
 
     if (row.type === "control") {
         return (
-            <div className="row-group btn-group">
-                {row.controls?.map((control, index) => (
-                    <SettingControlView
-                        key={`${control.type}-${index}`}
-                        control={control}
-                        value={value}
-                        values={values}
-                        pluginId={pluginId}
-                        files={files}
-                        onChange={setRowValue}
-                        sliderFill={control.type === "slider"}
-                    />
-                ))}
-            </div>
+            <SettingsActionErrorRegion>
+                <div className="row-group btn-group">
+                    {row.controls?.map((control, index) => (
+                        <SettingControlView
+                            key={`${control.type}-${index}`}
+                            control={control}
+                            value={value}
+                            values={values}
+                            pluginId={pluginId}
+                            files={files}
+                            onChange={setRowValue}
+                            sliderFill={control.type === "slider"}
+                        />
+                    ))}
+                </div>
+            </SettingsActionErrorRegion>
+        );
+    }
+
+    if (row.type === "textField") {
+        const buttons = row.buttons ?? [];
+        const fieldLabel = typeof row.label === "string" && row.label
+            ? row.label
+            : undefined;
+        return (
+            <SettingsActionErrorRegion>
+                <div className={`row-group text-field plugin-text-field-row${fieldLabel ? " has-label" : " small"}`}>
+                    {row.icon && <SettingsIconView icon={row.icon} files={files} />}
+                    {typeof row.prefix === "string" && <span className="plugin-text-field-adornment">{row.prefix}</span>}
+                    {fieldLabel ? (
+                        <span className="plugin-text-field-input">
+                            <span className="text-field-label">{fieldLabel}</span>
+                            <SettingsTextInput
+                                inputType={row.inputType}
+                                value={typeof value === "string" ? value : ""}
+                                placeholder={row.placeholder ?? " "}
+                                ariaLabel={row.ariaLabel ?? fieldLabel}
+                                onChange={setRowValue}
+                            />
+                        </span>
+                    ) : (
+                        <SettingsTextInput
+                            inputType={row.inputType}
+                            value={typeof value === "string" ? value : ""}
+                            placeholder={row.placeholder}
+                            ariaLabel={row.ariaLabel ?? key ?? "Text setting"}
+                            onChange={setRowValue}
+                        />
+                    )}
+                    {row.suffixIcon && (
+                        <span className="plugin-text-field-trailing-icon">
+                            <SettingsIconView icon={row.suffixIcon} files={files} />
+                        </span>
+                    )}
+                    {typeof row.suffix === "string" && <span className="plugin-text-field-adornment">{row.suffix}</span>}
+                    {buttons.some(button => isVisible(button.visibleWhen, values)) && (
+                        <span className="plugin-text-field-trailing-buttons">
+                            {buttons.filter(button => isVisible(button.visibleWhen, values)).map((button, index) => (
+                                <SettingsActionButton
+                                    key={`${String(button.action)}-${index}`}
+                                    control={{ ...button, type: "button" }}
+                                    value={value}
+                                    values={values}
+                                    pluginId={pluginId}
+                                    files={files}
+                                />
+                            ))}
+                        </span>
+                    )}
+                    <span className="icon plugin-text-field-error-icon" aria-hidden="true">error</span>
+                </div>
+            </SettingsActionErrorRegion>
         );
     }
 
     return (
         <>
-            {simpleSwitch ? (
-                <label className="row-group section-toggle">
+            <SettingsActionErrorRegion>
+                {simpleSwitch ? (
+                    <label className="row-group section-toggle">
                     <span className="text-main-name">
                         {row.icon && <SettingsIconView icon={row.icon} files={files} />}
                         <span className="flex flex-col">
@@ -802,14 +1000,14 @@ function SettingsRow({
                         checked={value === true}
                         onChange={event => setRowValue(event.currentTarget.checked)}
                     />
-                </label>
-            ) : isRowDisclosure ? (
-                <button
-                    type="button"
-                    className="row-group section-collapsable"
-                    aria-expanded={isOpen}
-                    onClick={() => setExpanded(open => !open)}
-                >
+                    </label>
+                ) : isRowDisclosure ? (
+                    <button
+                        type="button"
+                        className="row-group section-collapsable"
+                        aria-expanded={isOpen}
+                        onClick={() => setExpanded(open => !open)}
+                    >
                     <span className="text-main-name">
                         {row.icon && <SettingsIconView icon={row.icon} files={files} />}
                         <span className="flex flex-col text-left">
@@ -829,9 +1027,12 @@ function SettingsRow({
                                 onChange={setRowValue}
                             />
                         ))}
+                        <i className="icon" aria-hidden="true">
+                            {isOpen ? "expand_less" : "expand_more"}
+                        </i>
                     </span>
-                </button>
-            ) : <div className={`row-group long${row.collapsible ? " section-collapsable" : ""}`}>
+                    </button>
+                ) : <div className={`row-group long${row.collapsible ? " section-collapsable" : ""}`}>
                 <span className="text-main-name">
                     {row.icon && <SettingsIconView icon={row.icon} files={files} />}
                     <span className="flex flex-col">
@@ -862,7 +1063,8 @@ function SettingsRow({
                         />
                     ))}
                 </div>
-            </div>}
+                    </div>}
+            </SettingsActionErrorRegion>
             {row.children && (
                 <div
                     className={`section-collapsable-content syntax-collapsible-panel ${isOpen ? "open" : ""}`}
@@ -1224,6 +1426,8 @@ function SettingsActionButton({
     files: Record<string, string>;
 }) {
     const [error, setError] = useState<string | null>(null);
+    const reportError = useContext(SETTINGS_ACTION_ERROR_CONTEXT);
+    const buttonId = useId();
     const iconOnly = control.iconOnly === true;
     const square = control.square === true;
     const size = isControlSize(control.size) ? control.size : "small";
@@ -1236,6 +1440,10 @@ function SettingsActionButton({
     const ariaLabel = typeof control.ariaLabel === "string"
         ? control.ariaLabel
         : iconOnly ? label : undefined;
+    const updateError = (nextError: string | null) => {
+        setError(nextError);
+        reportError?.report(buttonId, nextError);
+    };
 
     return (
         <>
@@ -1247,13 +1455,14 @@ function SettingsActionButton({
                 onClick={() => {
                     const action = control.action;
                     if (typeof action !== "string") {
-                        setError("Button settings control has no action name");
+                        updateError("Button settings control has no action name");
                         return;
                     }
+                    updateError(null);
                     Promise.resolve()
                         .then(() => runSettingsAction(pluginId, action, value, values))
-                        .then(() => setError(null))
-                        .catch(actionError => setError(
+                        .then(() => updateError(null))
+                        .catch(actionError => updateError(
                             actionError instanceof Error ? actionError.message : String(actionError)
                         ));
                 }}
@@ -1261,7 +1470,7 @@ function SettingsActionButton({
                 {icon && <SettingsIconView icon={icon} files={files} />}
                 {!iconOnly && label}
             </button>
-            {error && <span role="alert" className="text-[rgb(var(--md-color-error))]">{error}</span>}
+            {!reportError && error && <span role="alert" className="text-[rgb(var(--md-color-error))]">{error}</span>}
         </>
     );
 }
