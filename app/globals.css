@@ -2800,6 +2800,15 @@ main.ascroll-y .main-body.main-body {
     color: var(--variant-value)
 }
 
+/* #define */
+
+.define-directive {
+    color: var(--flag-name);
+}
+.define-name {
+    color: var(--flag-value);
+}
+
 /* typescript-alike syntax */
 
 .type-encapsulated {
