@@ -1672,7 +1672,7 @@ hr {
     height: 4px;
     margin: -2px 4px;
     border-radius: 2px;
-    background: currentColor;
+    background: rgb(var(--md-color-on-secondary-container));
 }
 .slider-end-track:after {
     inset-inline-end: 0;
