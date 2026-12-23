@@ -1,6 +1,8 @@
 import { NextResponse } from "next/server";
 import { loadLevels } from "@/data/levels";
 
+export const dynamic = "force-static";
+
 export async function GET() {
     try {
         const levels = await loadLevels();
