@@ -375,6 +375,8 @@ export function Details({ selected, allResults }: DetailsProps) {
             getImageSize(
                 `https://raw.githubusercontent.com/ROBOT-IS-CHILL/robot-is-chill/main/data/overlays/${selected.name}.png`
             ).then(setDisplaySize);
+        } else if ("level" in selected) {
+            getImageSize(selected.level.render).then(setDisplaySize);
         } else {
             setDisplaySize("Loading...");
         }
@@ -791,9 +793,13 @@ export function Details({ selected, allResults }: DetailsProps) {
         </>);
     }
 
-    // Details for Palettes
+    // Details for Levels
 
     if ("level" in selected) {
+        const levelSize = {
+            width: Number(displaySize.split(" × ")[0]) / 24,
+            height: Number(displaySize.split(" × ")[1]) / 24,
+        }
         return (<>
             <p className="text-label search-details-name">
                 {selected.level.name}
@@ -830,6 +836,10 @@ export function Details({ selected, allResults }: DetailsProps) {
                                 <code className="discord-inline-code">{selected.level.levelid}</code>
                             </span>
                         </td>
+                    </tr>
+                    <tr>
+                        <td>Size</td>
+                        <td>{`${levelSize.width} × ${levelSize.height}`}</td>
                     </tr>
                 </tbody>
             </table>
