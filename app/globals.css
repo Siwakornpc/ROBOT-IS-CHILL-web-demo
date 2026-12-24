@@ -1452,7 +1452,6 @@ hr {
 .plugin-text-field-row.has-label {
     padding-block: 8px;
 }
-.plugin-text-field-row:has(.plugin-text-field-trailing-buttons:last-child)
 .plugin-text-field-row:not(:has(+ .plugin-settings-action-errors)):has(.plugin-text-field-trailing-buttons > *) {
     padding-inline-end: 8px;
 }
@@ -1471,14 +1470,15 @@ hr {
     display: block;
     width: 100%;
     min-width: 0;
-    font-size: 16px;
-    line-height: 24px;
+    font-size: var(--font-size);
+    line-height: calc(24 / 16 * var(--font-size));
     background: none;
     border: none;
     outline: none;
 }
 .plugin-text-field-row > .icon {
     flex: none;
+    --icon-opsz: calc(24 / 16px * var(--font-size));
     color: var(--variant);
 }
 .plugin-text-field-trailing-icon,
