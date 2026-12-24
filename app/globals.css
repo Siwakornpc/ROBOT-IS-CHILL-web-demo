@@ -1513,9 +1513,11 @@ hr {
     display: flex;
     flex-direction: column;
     gap: 2px;
-    margin: 0 16px 8px;
+    margin: 0 16px;
     color: rgb(var(--md-color-error));
-    font-size: 14px;
+    font-size: calc(11 / 16 * var(--font-size));
+    font-weight: 500;
+    line-height: var(--font-size);
 }
 .plugin-settings-action-errors > p {
     margin: 0;
