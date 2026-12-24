@@ -1452,7 +1452,8 @@ hr {
 .plugin-text-field-row.has-label {
     padding-block: 8px;
 }
-.plugin-text-field-row:has(.plugin-text-field-trailing-buttons) {
+.plugin-text-field-row:has(.plugin-text-field-trailing-buttons:last-child)
+.plugin-text-field-row:not(:has(+ .plugin-settings-action-errors)):has(.plugin-text-field-trailing-buttons > *) {
     padding-inline-end: 8px;
 }
 .plugin-text-field-input {
