@@ -524,7 +524,7 @@ export default function SearchResults({
                         .map(term => term.trim().replace(/^--?/, ""))
                         .filter(Boolean) ?? []
                     : (mode === "levels" && isLevelRecord(data))
-                    ? [searchName, data.name]
+                    ? [data.levelid, data.name]
                     : [searchName];
 
                 if (useRegex) {
