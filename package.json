@@ -19,6 +19,7 @@
         "discord.js": "^14.27.0",
         "dotenv": "^17.4.2",
         "fflate": "^0.8.4",
+        "image-size": "^2.4.0",
         "json-bigint": "^1.0.0",
         "marked": "^18.0.9",
         "material-symbols": "^0.47.6",

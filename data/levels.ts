@@ -3,8 +3,31 @@ import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { promisify } from "node:util";
+import { imageSize } from "image-size";
 
 const run = promisify(execFile);
+
+const getImageSize = async (url: string): Promise<string> => {
+    try {
+        const response = await fetch(url);
+
+        if (!response.ok) {
+            throw new Error(`HTTP ${response.status}`);
+        }
+
+        const buffer = Buffer.from(await response.arrayBuffer());
+        const { width, height } = imageSize(buffer);
+
+        if (!width || !height) {
+            return "Unknown size";
+        }
+
+        return `${Math.round(width / 24)} × ${Math.round(height / 24)}`;
+    } catch (error) {
+        console.error(`Failed to get image size: ${url}`, error);
+        return "Error loading size";
+    }
+};
 
 async function listLevelFiles(): Promise<Map<string, string[]>> {
     const dir = await mkdtemp(join(tmpdir(), "levels-"));
@@ -42,6 +65,7 @@ type LevelFile = {
     name: string;
     source: string;
     render: string;
+    size: string;
 };
 
 export type Level = {
@@ -49,6 +73,7 @@ export type Level = {
     source: string;
     levelid: string;
     render: string;
+    size: string;
 };
 
 export type LevelRecord = Record<string, Level>;
@@ -77,11 +102,14 @@ export async function loadWorldLevels(world: string, filenames: string[]): Promi
 
                 const content = await ldResponse.text();
 
+                const displaySize = await getImageSize(render_url);
+
                 return {
                     id,
                     name: extractLevelName(content),
                     source: `${world}`,
                     render: render_url,
+                    size: displaySize,
                 };
             } catch (error) {
                 console.error(`Failed to load level: ${world}/${filename}`, error);
@@ -110,6 +138,7 @@ async function fetchLevels(): Promise<LevelRecord> {
                 source: file.source,
                 levelid: file.id,
                 render: file.render,
+                size: file.size,
             };
         }
     }

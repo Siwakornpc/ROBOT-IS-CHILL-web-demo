@@ -57,6 +57,7 @@ export type LevelRecord = {
     source: string;
     levelid: string;
     render: string;
+    size: string;
 }
 
 export type SelectedTile = {
@@ -660,6 +661,19 @@ export default function SearchResults({
                 if (mode === "levels" && isLevelRecord(data)) {
                     if (filterKey === "level:source") {
                         if (!validValues.some((val) => data.source.toLowerCase() === val.toLowerCase())) return false;
+                    }
+                    
+                    if (filterKey === "level:size") {
+                        const [width, height] = data.size.split(" × ").map(Number);
+
+                        if (!validValues.some((val) => {
+                            const [filterWidth, filterHeight] = val.split(" × ").map(Number);
+
+                            return (
+                                (!filterWidth || width === filterWidth) &&
+                                (!filterHeight || height === filterHeight)
+                            );
+                        })) return false;
                     }
                 }
             }

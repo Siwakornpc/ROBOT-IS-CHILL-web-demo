@@ -796,10 +796,6 @@ export function Details({ selected, allResults }: DetailsProps) {
     // Details for Levels
 
     if ("level" in selected) {
-        const levelSize = {
-            width: Number(displaySize.split(" × ")[0]) / 24,
-            height: Number(displaySize.split(" × ")[1]) / 24,
-        }
         return (<>
             <p className="text-label search-details-name">
                 {selected.level.name}
@@ -839,7 +835,7 @@ export function Details({ selected, allResults }: DetailsProps) {
                     </tr>
                     <tr>
                         <td>Size</td>
-                        <td>{`${levelSize.width} × ${levelSize.height}`}</td>
+                        <td>{selected.level.size}</td>
                     </tr>
                 </tbody>
             </table>

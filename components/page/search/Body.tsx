@@ -158,6 +158,7 @@ export function FilterPanel({
         ],
         levels: [
             { value: "level:source", label: "Source" },
+            { value: "level:size", label: "Size" },
         ],
         palettes: [
             { value: "palette:source", label: "Source" },
@@ -428,6 +429,44 @@ export function FilterPanel({
                         )}
                     />
                 );
+
+            case "level:size": {
+                const [width = "", height = ""] = value.split(" × ", 2);
+
+                return (
+                    <div className="flex gap-[8px]">
+                        <label className="text-field small flex-1 min-w-0 has-placeholder">
+                            <input
+                                type="number"
+                                placeholder="Width"
+                                value={width}
+                                onChange={(e) =>
+                                    handleValueChange(
+                                        type,
+                                        index,
+                                        `${e.target.value} × ${height}`
+                                    )
+                                }
+                            />
+                        </label>
+
+                        <label className="text-field small flex-1 min-w-0 has-placeholder">
+                            <input
+                                type="number"
+                                placeholder="Height"
+                                value={height}
+                                onChange={(e) =>
+                                    handleValueChange(
+                                        type,
+                                        index,
+                                        `${width} × ${e.target.value}`
+                                    )
+                                }
+                            />
+                        </label>
+                    </div>
+                );
+            }
 
             case "palette:source":
                 return (
