@@ -10,7 +10,7 @@ export interface ThemeState {
     brightness: number ,
 }
 
-type BackgroundThemePalette = {
+export type BackgroundThemePalette = {
     primary: string;
     secondary: string;
     tertiary: string;
@@ -184,6 +184,167 @@ function isValidHex(hex: string): boolean {
     return /^#?([0-9A-F]{3}|[0-9A-F]{6}|[0-9A-F]{8})$/i.test(hex);
 }
 
+export function getThemeContrastLevel(
+    contrast: ThemeState["contrast"],
+    scheme: ThemeState["scheme"],
+): number {
+    let resolvedContrast = contrast;
+    if (
+        scheme === "system" &&
+        contrast === "normal" &&
+        typeof window !== "undefined" &&
+        window.matchMedia("(prefers-contrast: more)").matches
+    ) {
+        resolvedContrast = "hc";
+    }
+
+    if (resolvedContrast === "mc") return 0.5;
+    if (resolvedContrast === "hc") return 1;
+    return 0;
+}
+
+export function createThemeScheme(
+    sourceColor: string,
+    isDark: boolean,
+    contrastLevel: number,
+    backgroundPalette?: BackgroundThemePalette | null,
+): { dynamicScheme: MCU.DynamicScheme; sourceArgb: number } {
+    const palette = backgroundPalette &&
+        [backgroundPalette.primary, backgroundPalette.secondary, backgroundPalette.tertiary]
+            .every(isValidHex)
+        ? backgroundPalette
+        : null;
+
+    const palettePrimary = palette?.primary;
+    const validColor = palettePrimary && isValidHex(palettePrimary)
+        ? palettePrimary
+        : isValidHex(sourceColor) ? sourceColor : DEFAULT_THEME.color;
+
+    const enhanceImageColor = (argb: number) => {
+        const color = MCU.Hct.fromInt(argb);
+        return MCU.Hct.from(
+            color.hue,
+            color.chroma * 1.2,
+            color.tone,
+        ).toInt();
+    };
+    let sourceArgb: number;
+    try {
+        const argb = MCU.argbFromHex(validColor.startsWith("#") ? validColor : `#${validColor}`);
+        sourceArgb = palette ? enhanceImageColor(argb) : argb;
+    } catch {
+        sourceArgb = MCU.argbFromHex(DEFAULT_THEME.color);
+    }
+
+    const hct = MCU.Hct.fromInt(sourceArgb);
+    const paletteColorArgb = (color: string) => enhanceImageColor(
+        MCU.argbFromHex(color.startsWith("#") ? color : `#${color}`)
+    );
+    const dynamicScheme = new MCU.DynamicScheme({
+        sourceColorHct: hct,
+        variant: MCU.Variant.VIBRANT,
+        isDark,
+        contrastLevel,
+        primaryPalette: palette
+            ? MCU.TonalPalette.fromInt(sourceArgb)
+            : MCU.TonalPalette.fromHueAndChroma(hct.hue, hct.chroma * 0.8),
+        secondaryPalette: palette
+            ? MCU.TonalPalette.fromInt(paletteColorArgb(palette.secondary))
+            : MCU.TonalPalette.fromHueAndChroma(hct.hue + 20, hct.chroma * 0.4),
+        tertiaryPalette: palette
+            ? MCU.TonalPalette.fromInt(paletteColorArgb(palette.tertiary))
+            : MCU.TonalPalette.fromHueAndChroma(hct.hue + 60, hct.chroma * 0.6),
+        neutralPalette: MCU.TonalPalette.fromHueAndChroma(
+            hct.hue,
+            Math.min(hct.chroma / 6, 16),
+        ),
+        neutralVariantPalette: MCU.TonalPalette.fromHueAndChroma(
+            hct.hue,
+            Math.min(hct.chroma / 3, 32),
+        ),
+    });
+
+    return { dynamicScheme, sourceArgb };
+}
+
+export const THEME_COLOR_TOKENS = [
+    "primary",
+    "on-primary",
+    "primary-container",
+    "on-primary-container",
+    "primary-fixed",
+    "on-primary-fixed",
+    "primary-fixed-dim",
+    "on-primary-fixed-variant",
+    "secondary",
+    "on-secondary",
+    "secondary-container",
+    "on-secondary-container",
+    "secondary-fixed",
+    "on-secondary-fixed",
+    "secondary-fixed-dim",
+    "on-secondary-fixed-variant",
+    "tertiary",
+    "on-tertiary",
+    "tertiary-container",
+    "on-tertiary-container",
+    "tertiary-fixed",
+    "on-tertiary-fixed",
+    "tertiary-fixed-dim",
+    "on-tertiary-fixed-variant",
+    "error",
+    "on-error",
+    "error-container",
+    "on-error-container",
+    "background",
+    "on-background",
+    "surface",
+    "on-surface",
+    "surface-variant",
+    "on-surface-variant",
+    "surface-dim",
+    "surface-bright",
+    "outline",
+    "outline-variant",
+    "shadow",
+    "scrim",
+    "inverse-surface",
+    "inverse-on-surface",
+    "inverse-primary",
+    "surface-container-lowest",
+    "surface-container-low",
+    "surface-container",
+    "surface-container-high",
+    "surface-container-highest",
+] as const;
+
+export function getThemeColorArgb(
+    token: string,
+    dynamicScheme: MCU.DynamicScheme,
+    brightnessDelta = 0,
+): number | null {
+    const camelToken = token.replace(/-([a-z])/g, (_, letter: string) => letter.toUpperCase());
+    const dynamicColor = MCU.MaterialDynamicColors[
+        camelToken as keyof typeof MCU.MaterialDynamicColors
+    ];
+    if (
+        typeof dynamicColor !== "object" ||
+        dynamicColor === null ||
+        !("getArgb" in dynamicColor) ||
+        typeof dynamicColor.getArgb !== "function"
+    ) {
+        return null;
+    }
+
+    let argb = dynamicColor.getArgb(dynamicScheme);
+    if (brightnessDelta !== 0) {
+        const tokenHct = MCU.Hct.fromInt(argb);
+        tokenHct.tone = Math.max(0, Math.min(100, tokenHct.tone + brightnessDelta));
+        argb = tokenHct.toInt();
+    }
+    return argb;
+}
+
 export function applySyntaxHighlightColors(
     colors: Partial<SyntaxHighlightState>,
     blend?: Partial<SyntaxBlendState>,
@@ -205,45 +366,12 @@ export default function ThemeScript() {
 
         function setTheme(
             sourceColor: string,
-            scheme = 'light',
-            contrast = 'normal',
+            scheme: ThemeState["scheme"] = 'light',
+            contrast: ThemeState["contrast"] = 'normal',
             brightness = 0,
             backgroundPalette?: BackgroundThemePalette | null,
         ) {
             document.documentElement.setAttribute('data-theme-variant', scheme);
-            
-            const palette = backgroundPalette &&
-                [backgroundPalette.primary, backgroundPalette.secondary, backgroundPalette.tertiary]
-                    .every(isValidHex)
-                ? backgroundPalette
-                : null;
-
-            // Fall back to default color if sourceColor is empty or invalid hex
-            const palettePrimary = palette?.primary;
-            const validColor = palettePrimary && isValidHex(palettePrimary)
-                ? palettePrimary
-                : isValidHex(sourceColor) ? sourceColor : DEFAULT_THEME.color;
-            
-            const enhanceImageColor = (argb: number) => {
-                const color = MCU.Hct.fromInt(argb);
-                return MCU.Hct.from(
-                    color.hue,
-                    color.chroma * 1.2,
-                    color.tone,
-                ).toInt();
-            };
-            let sourceArgb: number;
-            try {
-                const argb = MCU.argbFromHex(validColor.startsWith('#') ? validColor : `#${validColor}`);
-                sourceArgb = palette ? enhanceImageColor(argb) : argb;
-            } catch {
-                sourceArgb = MCU.argbFromHex(DEFAULT_THEME.color);
-            }
-
-            const hct = MCU.Hct.fromInt(sourceArgb);
-            const paletteColorArgb = (color: string) => enhanceImageColor(
-                MCU.argbFromHex(color.startsWith('#') ? color : `#${color}`)
-            );
             const target = document.documentElement;
 
             let isDark = false;
@@ -252,124 +380,21 @@ export default function ThemeScript() {
             } else {
                 isDark = scheme === 'dark';
             }
-            let contrastLevel = 0.0;
-            let resolvedContrast = contrast;
-            if (scheme === 'system' && contrast === 'normal') {
-                const wantsMoreContrast = typeof window !== 'undefined' && window.matchMedia('(prefers-contrast: more)').matches;
-                if (wantsMoreContrast) resolvedContrast = 'hc';
-            }
-            if (resolvedContrast === 'mc') contrastLevel = 0.5;
-            if (resolvedContrast === 'hc') contrastLevel = 1.0;
+            const contrastLevel = getThemeContrastLevel(contrast, scheme);
 
             // Positive = brighter, negative = darker. Clamped per-token below.
             const brightnessDelta = brightness;
 
-            const dynamicScheme = new MCU.DynamicScheme({
-                sourceColorHct: hct,
-                variant: MCU.Variant.VIBRANT,
-                isDark: isDark,
-                contrastLevel: contrastLevel,
+            const { dynamicScheme, sourceArgb } = createThemeScheme(
+                sourceColor,
+                isDark,
+                contrastLevel,
+                backgroundPalette,
+            );
 
-                primaryPalette: palette
-                    ? MCU.TonalPalette.fromInt(sourceArgb)
-                    : MCU.TonalPalette.fromHueAndChroma(
-                    hct.hue,
-                    hct.chroma * 0.8
-                ),
-                secondaryPalette: palette
-                    ? MCU.TonalPalette.fromInt(paletteColorArgb(palette.secondary))
-                    : MCU.TonalPalette.fromHueAndChroma(
-                    hct.hue + 20,
-                    hct.chroma * 0.4
-                ),
-                tertiaryPalette: palette
-                    ? MCU.TonalPalette.fromInt(paletteColorArgb(palette.tertiary))
-                    : MCU.TonalPalette.fromHueAndChroma(
-                    hct.hue + 60,
-                    hct.chroma * 0.6
-                ),
-                neutralPalette: MCU.TonalPalette.fromHueAndChroma(
-                    hct.hue,
-                    Math.min(hct.chroma / 6, 16)
-                ),
-                neutralVariantPalette: MCU.TonalPalette.fromHueAndChroma(
-                    hct.hue,
-                    Math.min(hct.chroma / 3, 32)
-                ),
-            });
-
-            const tokens = [
-                'primary',
-                'on-primary',
-                'primary-container',
-                'on-primary-container',
-                'primary-fixed',
-                'on-primary-fixed',
-                'primary-fixed-dim',
-                'on-primary-fixed-variant',
-                'secondary',
-                'on-secondary',
-                'secondary-container',
-                'on-secondary-container',
-                'secondary-fixed',
-                'on-secondary-fixed',
-                'secondary-fixed-dim',
-                'on-secondary-fixed-variant',
-                'tertiary',
-                'on-tertiary',
-                'tertiary-container',
-                'on-tertiary-container',
-                'tertiary-fixed',
-                'on-tertiary-fixed',
-                'tertiary-fixed-dim',
-                'on-tertiary-fixed-variant',
-                'error',
-                'on-error',
-                'error-container',
-                'on-error-container',
-                'background',
-                'on-background',
-                'surface',
-                'on-surface',
-                'surface-variant',
-                'on-surface-variant',
-                'surface-dim',
-                'surface-bright',
-                'outline',
-                'outline-variant',
-                'shadow',
-                'scrim',
-                'inverse-surface',
-                'inverse-on-surface',
-                'inverse-primary',
-                'surface-dim',
-                'surface-bright',
-                'surface-container-lowest',
-                'surface-container-low',
-                'surface-container',
-                'surface-container-high',
-                'surface-container-highest',
-            ];
-
-            tokens.forEach((token) => {
-                const camelToken = token.replace(/-([a-z])/g, (_, letter) => letter.toUpperCase());
-
-                const dynamicColors = MCU.MaterialDynamicColors as Record<string, any>;
-                const dynamicColor = dynamicColors[camelToken];
-
-                if (!dynamicColor) return;
-
-                let argb = dynamicColor.getArgb(dynamicScheme);
-
-                if (brightnessDelta !== 0) {
-                    const tokenHct = MCU.Hct.fromInt(argb);
-                    tokenHct.tone = Math.max(
-                        0,
-                        Math.min(100, tokenHct.tone + brightnessDelta)
-                    );
-                    argb = tokenHct.toInt();
-                }
-
+            THEME_COLOR_TOKENS.forEach((token) => {
+                const argb = getThemeColorArgb(token, dynamicScheme, brightnessDelta);
+                if (argb === null) return;
                 target.style.setProperty(
                     `--md-color-${token}`,
                     rgbStr(argb)
@@ -455,6 +480,7 @@ export default function ThemeScript() {
         window.setBackgroundThemeColors = (
             palette: BackgroundThemePalette | null,
         ) => {
+            window.backgroundThemePalette = palette;
             let currentTheme: Partial<ThemeState> = {};
             try {
                 currentTheme = JSON.parse(localStorage.getItem('theme') || '{}');
@@ -469,6 +495,7 @@ export default function ThemeScript() {
                 currentTheme.brightness ?? DEFAULT_THEME.brightness,
                 palette,
             );
+            window.dispatchEvent(new Event("background-theme-palette-change"));
         };
         (window as any).setSyntaxHighlightColors = (
             colors: Partial<SyntaxHighlightState>,

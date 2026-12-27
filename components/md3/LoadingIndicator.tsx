@@ -11,6 +11,7 @@ interface LoadingIndicatorProps extends React.HTMLAttributes<HTMLDivElement> {
 }
 
 const defaultShapes = ["soft_burst", "9-sided_cookie", "pentagon", "pill", "sunny", "4-sided_cookie", "oval"];
+const SHAPE_CHANGE_INTERVAL = 700;
 
 export default function LoadingIndicator({
     shapes = defaultShapes,
@@ -22,24 +23,29 @@ export default function LoadingIndicator({
     ...props
 }: LoadingIndicatorProps) {
     const [shapeIndex, setShapeIndex] = useState(0);
+    const shapeIndexRef = useRef(0);
     const shapeAnimationRef = useRef<HTMLDivElement>(null);
-
-    // Handle shape swapping every 800ms
-    useEffect(() => {
-        if (shapes.length < 2) return;
-
-        const intervalId = window.setInterval(() => {
-            setShapeIndex((currentIndex) => (currentIndex + 1) % shapes.length);
-        }, 700);
-
-        return () => window.clearInterval(intervalId);
-    }, [shapes.length]);
 
     useEffect(() => {
         const element = shapeAnimationRef.current;
-        if (!element || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+        if (!element) return;
 
-        const totalSteps = 7;
+        if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+            if (shapes.length < 2) return;
+
+            const intervalId = window.setInterval(() => {
+                setShapeIndex((currentIndex) => {
+                    const nextIndex = (currentIndex + 1) % shapes.length;
+                    shapeIndexRef.current = nextIndex;
+                    return nextIndex;
+                });
+            }, SHAPE_CHANGE_INTERVAL);
+
+            return () => window.clearInterval(intervalId);
+        }
+
+        const totalSteps = shapes.length > 1 ? shapes.length : 7;
+        const duration = SHAPE_CHANGE_INTERVAL * totalSteps;
         const stepAngle = 720 / totalSteps;
         const keyframes = [];
 
@@ -76,12 +82,37 @@ export default function LoadingIndicator({
         }
 
         const animation = element.animate(keyframes, {
-            duration: 4900,
+            duration,
             iterations: Infinity,
         });
 
-        return () => animation.cancel();
-    }, []);
+        const startingShapeIndex = shapes.length > 1
+            ? shapeIndexRef.current % shapes.length
+            : 0;
+        animation.currentTime = startingShapeIndex * SHAPE_CHANGE_INTERVAL;
+        let currentShapeIndex = startingShapeIndex;
+        let frameId: number | null = null;
+        const syncShapeToAnimation = () => {
+            const currentTime = Number(animation.currentTime ?? 0);
+            const nextShapeIndex = Math.floor(
+                (currentTime % duration) / SHAPE_CHANGE_INTERVAL
+            );
+            if (nextShapeIndex !== currentShapeIndex) {
+                currentShapeIndex = nextShapeIndex;
+                shapeIndexRef.current = nextShapeIndex;
+                setShapeIndex(nextShapeIndex);
+            }
+            frameId = requestAnimationFrame(syncShapeToAnimation);
+        };
+        if (shapes.length > 1) {
+            frameId = requestAnimationFrame(syncShapeToAnimation);
+        }
+
+        return () => {
+            if (frameId !== null) cancelAnimationFrame(frameId);
+            animation.cancel();
+        };
+    }, [shapes.length]);
 
     const shape = shapes.length > 0
         ? shapes[shapeIndex % shapes.length]
@@ -99,7 +130,7 @@ export default function LoadingIndicator({
             }}
         >
             <div className="loading-indicator-clip">
-                <div className="loading-indicator-shape">
+                <div>
                     <div ref={shapeAnimationRef}>
                         <MaterialShape
                             shape={shape}

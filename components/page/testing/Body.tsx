@@ -10,6 +10,7 @@ import MaterialShape from "@/components/md3/MaterialShape";
 import LoadingIndicator from "@/components/md3/LoadingIndicator";
 
 import { Window } from "@/components/window/Window";
+import ThemeColors from "./ThemeColors";
 
 const materialShapeNames = [
     "4-leaf_clover",
@@ -267,6 +268,8 @@ export default function Body() {
                 <hr />
                 
                 <div className="box-hole">
+                    <ThemeColors />
+                    
                     <div className="row-group flex-col">
                         <Slider
                             value={sliderValue}

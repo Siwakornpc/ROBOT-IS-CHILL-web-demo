@@ -10,6 +10,11 @@ declare global {
             secondary: string;
             tertiary: string;
         } | null) => void;
+        backgroundThemePalette?: {
+            primary: string;
+            secondary: string;
+            tertiary: string;
+        } | null;
     }
 }
 

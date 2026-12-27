@@ -2311,7 +2311,7 @@ hr {
     align-items: center;
     overflow: clip;
 }
-.loading-indicator-shape {
+.loading-indicator-clip > div {
     animation: loading-indicator-rotate 5s linear infinite;
 }
 .logs-loading {
@@ -2394,6 +2394,130 @@ hr {
 
 .main-body:not(.is-o) {
     gap: 8px;
+}
+
+.theme-colors-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: start;
+    gap: 16px;
+}
+
+.theme-colors-header p {
+    margin: 4px 0 0;
+    color: rgb(var(--md-color-on-surface-variant));
+    font-size: .875rem;
+}
+
+.theme-palette-section,
+.theme-scheme {
+    display: grid;
+    gap: 8px;
+    min-width: 0;
+}
+
+.theme-palette-list {
+    display: grid;
+    gap: 8px;
+    overflow-x: auto;
+    padding-bottom: 4px;
+}
+
+.theme-palette-row {
+    display: grid;
+    grid-template-columns: 120px minmax(650px, 1fr);
+    align-items: center;
+    gap: 12px;
+}
+
+.theme-palette-label {
+    color: rgb(var(--md-color-on-surface-variant));
+    font-size: .8125rem;
+}
+
+.theme-tone-strip {
+    display: grid;
+    grid-template-columns: repeat(13, minmax(38px, 1fr));
+    overflow: hidden;
+    border-radius: 6px;
+}
+
+.theme-tone-swatch {
+    display: grid;
+    min-height: 52px;
+    place-items: start center;
+    padding-top: 8px;
+    font-size: .7rem;
+    font-weight: 500;
+}
+
+.theme-scheme-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 2px;
+}
+
+.theme-scheme {
+    align-content: start;
+    padding: 16px;
+    border-radius: 12px;
+    background: rgb(var(--md-color-surface));
+}
+
+.theme-role-groups {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 12px;
+}
+
+.theme-role-group {
+    display: grid;
+    align-content: start;
+    gap: 6px;
+}
+
+.theme-role-group h4 {
+    margin: 0;
+    color: rgb(var(--md-color-on-surface-variant));
+    font-size: .75rem;
+    font-weight: 600;
+}
+
+.theme-role-swatches {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    overflow: hidden;
+    border-radius: 8px;
+}
+
+.theme-color-swatch {
+    display: flex;
+    min-width: 0;
+    min-height: 48px;
+    flex-direction: column;
+    justify-content: center;
+    gap: 3px;
+    padding: 6px 8px;
+    overflow: hidden;
+    font-size: .7rem;
+}
+
+.theme-color-swatch span,
+.theme-color-swatch code {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.theme-color-swatch code {
+    font-size: .625rem;
+    opacity: .8;
+}
+
+@media (max-width: 900px) {
+    .theme-scheme-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
 }
 
 .split-handle-hitbox {
