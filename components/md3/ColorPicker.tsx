@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import Slider from "./slider";
 
 function hsvToHex(h: number, s: number, v: number): string {
     const c = v * s;
@@ -12,23 +13,17 @@ function hsvToHex(h: number, s: number, v: number): string {
     let b = 0;
 
     if (h < 60) {
-        r = c;
-        g = x;
+        r = c; g = x;
     } else if (h < 120) {
-        r = x;
-        g = c;
+        r = x; g = c;
     } else if (h < 180) {
-        g = c;
-        b = x;
+        g = c; b = x;
     } else if (h < 240) {
-        g = x;
-        b = c;
+        g = x; b = c;
     } else if (h < 300) {
-        r = x;
-        b = c;
+        r = x; b = c;
     } else {
-        r = c;
-        b = x;
+        r = c; b = x;
     }
 
     return (
@@ -100,10 +95,8 @@ export default function ColorPicker({
     const [position, setPosition] = useState<[number, number]>([1, 0]);
     const [thumbPosition, setThumbPosition] = useState<[number, number]>([1, 0]);
     const [hue, setHue] = useState(0);
-    const [hueThumbPosition, setHueThumbPosition] = useState(0);
 
     const containerRef = useRef<HTMLDivElement>(null);
-    const hueSliderRef = useRef<HTMLDivElement>(null);
     const hexInputRef = useRef<HTMLInputElement>(null);
     const hexValueRef = useRef(value === null ? "None" : color);
     const dragRef = useRef(false);
@@ -179,8 +172,6 @@ export default function ColorPicker({
 
         hueRef.current = nextHue;
         setHue(nextHue);
-
-        if (saturation !== 0) setHueThumbPosition(nextHue / 360);
     }, [value]);
 
     const commitColor = () => {
@@ -218,8 +209,6 @@ export default function ColorPicker({
         setHue(nextHue);
 
         onChange(newColor);
-
-        if (saturation !== 0) setHueThumbPosition(nextHue / 360);
     };
 
     const updateColorFromRgb = (
@@ -258,7 +247,6 @@ export default function ColorPicker({
 
         if (hexInputRef.current) hexInputRef.current.value = newColor;
         onChange(newColor);
-        if (saturation !== 0) setHueThumbPosition(nextHue / 360);
     };
 
     const updateColorFromPosition = (
@@ -270,8 +258,8 @@ export default function ColorPicker({
 
         const rect = container.getBoundingClientRect();
 
-        const x = Math.min(1, Math.max(0, (clientX - rect.left) / rect.width));
-        const y = Math.min(1, Math.max(0, (clientY - rect.top) / rect.height));
+        const x = Math.min(1, Math.max(0, (clientX - rect.left - 6) / (rect.width - 12)));
+        const y = Math.min(1, Math.max(0, (clientY - rect.top - 6) / (rect.height - 12)));
         pendingPointRef.current = [x, y];
 
         if (frameRef.current !== null) return;
@@ -302,16 +290,7 @@ export default function ColorPicker({
         });
     };
 
-    const updateHueFromPosition = (clientX: number, clientY: number) => {
-        const slider = hueSliderRef.current;
-        if (!slider) return;
-
-        const rect = slider.getBoundingClientRect();
-
-        let pos = Math.min(1, Math.max(0, (clientX - rect.left) / rect.width));
-        if (orientation === "horizontal")
-            pos = Math.min(1, Math.max(0, (clientY - rect.top) / rect.height));
-        const newHue = pos * 360;
+    const updateHue = (newHue: number) => {
         const [saturation, y] = positionRef.current;
         const brightness = 1 - y;
         const newColor = hsvToHex(newHue, saturation, brightness);
@@ -320,7 +299,6 @@ export default function ColorPicker({
         colorRef.current = newColor;
         hexValueRef.current = newColor;
 
-        setHueThumbPosition(pos);
         setHue(newHue);
         setColor(newColor);
 
@@ -330,14 +308,6 @@ export default function ColorPicker({
 
     const handleColorPointerUp = (e: React.PointerEvent<HTMLDivElement>) => {
         dragRef.current = false;
-
-        if (e.currentTarget.hasPointerCapture(e.pointerId))
-            e.currentTarget.releasePointerCapture(e.pointerId);
-        commitColor();
-    };
-
-    const handleHuePointerUp = (e: React.PointerEvent<HTMLDivElement>) => {
-        hueDragRef.current = false;
 
         if (e.currentTarget.hasPointerCapture(e.pointerId))
             e.currentTarget.releasePointerCapture(e.pointerId);
@@ -389,33 +359,20 @@ export default function ColorPicker({
                 />
             </div>
 
-            <div
-                ref={hueSliderRef}
+            <Slider
+                value={hue}
+                min={0}
+                max={360}
+                size="small"
+                orientation={orientation === "horizontal" ? "vertical" : "horizontal"}
                 className="color-picker-hue-slider"
-                onPointerDown={(e) => {
-                    if (e.button !== 0) return;
-                    e.currentTarget.setPointerCapture(e.pointerId);
-                    hueDragRef.current = true;
-                    updateHueFromPosition(e.clientX, e.clientY);
+                thumbLabel=""
+                onChange={updateHue}
+                onDragStateChange={(isDragging) => {
+                    hueDragRef.current = isDragging;
+                    if (!isDragging) commitColor();
                 }}
-                onPointerMove={(e) => {
-                    if (!hueDragRef.current) return;
-                    updateHueFromPosition(e.clientX, e.clientY);
-                }}
-                onPointerUp={handleHuePointerUp}
-                onPointerCancel={() => {
-                    hueDragRef.current = false;
-                    pendingColorRef.current = null;
-                }}
-            >
-                <div
-                    className="color-picker-hue-slider-handle"
-                    style={{
-                        top: (orientation === "horizontal" ? `${hueThumbPosition * 100}%` : "auto"),
-                        left: (orientation === "vertical" ? `${hueThumbPosition * 100}%` : "auto")
-                    }}
-                />
-            </div>
+            />
 
             <div className="color-picker-panel">
                 <label className="text-field small has-placeholder">
@@ -458,7 +415,7 @@ export default function ColorPicker({
                     />
                 </label>
 
-                <div className="color-picker-rgb">
+                <div className="text-field-group horizontal">
                     <label className="text-field small has-placeholder">
                         <input
                             type="number"
@@ -495,7 +452,7 @@ export default function ColorPicker({
                 {hasNone &&
                     <button
                         type="button"
-                        className={`btn small primary !w-full !justify-center${
+                        className={`btn medium secondary-container w-full! justify-center!${
                             value === null ? " active" : ""
                         }`}
                         onClick={handleNone}

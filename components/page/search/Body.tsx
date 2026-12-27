@@ -315,11 +315,12 @@ export function FilterPanel({
                         options={filteredTileSourceOptions}
                         onChange={(newValue) => handleValueChange(type, index, newValue)}
                         trigger={({ getInputProps }) => (
-                            <label className="text-field small has-placeholder">
+                            <label className="text-field">
+                                <span className="text-field-label">Source</span>
                                 <input
                                     {...getInputProps({
                                         type: "text",
-                                        placeholder: "Search source...",
+                                        placeholder: "",
                                         value: value,
                                         onChange: (e: React.ChangeEvent<HTMLInputElement>) => {
                                             setSourceSearchQuery(e.target.value);
@@ -370,7 +371,8 @@ export function FilterPanel({
                             trigger={({ getInputProps }) => (
                                 <div className="flex w-full gap-[8px]">
                                     <label className="text-field min-w-0 flex-1">
-                                        <span className="text-field-label">Search tags...</span>
+                                        <i className="icon">label</i>
+                                        <span className="text-field-label">Tags</span>
                                         <input
                                             {...getInputProps({
                                                 type: "text",
@@ -412,11 +414,12 @@ export function FilterPanel({
                         options={filteredLevelSourceOptions}
                         onChange={(newValue) => handleValueChange(type, index, newValue)}
                         trigger={({ getInputProps }) => (
-                            <label className="text-field small has-placeholder">
+                            <label className="text-field">
+                                <span className="text-field-label">Source</span>
                                 <input
                                     {...getInputProps({
                                         type: "text",
-                                        placeholder: "Search source...",
+                                        placeholder: "",
                                         value: value,
                                         onChange: (e: React.ChangeEvent<HTMLInputElement>) => {
                                             setSourceSearchQuery(e.target.value);
@@ -434,11 +437,12 @@ export function FilterPanel({
                 const [width = "", height = ""] = value.split(" × ", 2);
 
                 return (
-                    <div className="flex gap-[8px]">
-                        <label className="text-field small flex-1 min-w-0 has-placeholder">
+                    <div className="text-field-group horizontal">
+                        <label className="text-field">
+                            <span className="text-field-label">Width</span>
                             <input
                                 type="number"
-                                placeholder="Width"
+                                placeholder=""
                                 value={width}
                                 onChange={(e) =>
                                     handleValueChange(
@@ -449,11 +453,11 @@ export function FilterPanel({
                                 }
                             />
                         </label>
-
-                        <label className="text-field small flex-1 min-w-0 has-placeholder">
+                        <label className="text-field">
+                            <span className="text-field-label">Height</span>
                             <input
                                 type="number"
-                                placeholder="Height"
+                                placeholder=""
                                 value={height}
                                 onChange={(e) =>
                                     handleValueChange(
@@ -476,11 +480,12 @@ export function FilterPanel({
                         options={filteredPaletteSourceOptions}
                         onChange={(newValue) => handleValueChange(type, index, newValue)}
                         trigger={({ getInputProps }) => (
-                            <label className="text-field small has-placeholder">
+                            <label className="text-field">
+                                <span className="text-field-label">Source</span>
                                 <input
                                     {...getInputProps({
                                         type: "text",
-                                        placeholder: "Search source...",
+                                        placeholder: "",
                                         value: value,
                                         onChange: (e: React.ChangeEvent<HTMLInputElement>) => {
                                             setSourceSearchQuery(e.target.value);

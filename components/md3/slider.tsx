@@ -46,6 +46,8 @@ interface SliderProps {
     thumbLabel?: string | number;
     precision?: PrecisionFormat;
     icon?: React.ReactNode;
+    orientation?: "horizontal" | "vertical";
+    onDragStateChange?: (isDragging: boolean) => void;
 }
 
 export default function Slider({
@@ -61,12 +63,14 @@ export default function Slider({
     precision = "<2d",
     thumbLabel = formatPrecision(value, precision),
     icon,
+    orientation = "horizontal",
+    onDragStateChange,
 }: SliderProps) {
     const containerRef = useRef<HTMLDivElement>(null);
     const handleRef = useRef<HTMLDivElement>(null);
     const thumbLabelRef = useRef<HTMLSpanElement>(null);
     const dragRef = useRef(false);
-    const [containerWidth, setContainerWidth] = useState(0);
+    const [containerLength, setContainerLength] = useState(0);
     const [isPressed, setIsPressed] = useState(false);
     const [hoveredValue, setHoveredValue] = useState<number | null>(null);
 
@@ -75,23 +79,24 @@ export default function Slider({
         if (!container) return;
 
         const observer = new ResizeObserver(([entry]) => {
-            setContainerWidth(entry.target.getBoundingClientRect().width);
+            const rect = entry.target.getBoundingClientRect();
+            setContainerLength(orientation === "vertical" ? rect.height : rect.width);
         });
         observer.observe(container);
 
         return () => observer.disconnect();
-    }, []);
+    }, [orientation]);
 
     const clampedValue = Math.min(Math.max(value, min), max);
     const range = max - min;
     const ratio = range === 0 ? 0 : (clampedValue - min) / range;
-    const sliderWidth = Math.max(0, containerWidth - 12);
-    const position = sliderWidth * ratio;
-    const zeroPosition = range === 0 ? 0 : -sliderWidth * min / range;
+    const sliderLength = Math.max(0, containerLength - 12);
+    const position = sliderLength * ratio;
+    const zeroPosition = range === 0 ? 0 : -sliderLength * min / range;
     const thumbGapOffset = isPressed ? 7 : 8;
     const hasZero = min < 0 && max > 0;
     const zeroAtStart = zeroPosition <= 0;
-    const zeroAtEnd = zeroPosition >= sliderWidth;
+    const zeroAtEnd = zeroPosition >= sliderLength;
 
     useEffect(() => {
         const container = containerRef.current;
@@ -120,7 +125,7 @@ export default function Slider({
         observer.observe(label);
 
         return () => observer.disconnect();
-    }, [containerWidth, position, thumbLabel, hoveredValue, isPressed]);
+    }, [containerLength, position, thumbLabel, hoveredValue, isPressed]);
 
     const leftTrackEnd = Math.max(-6, Math.min(zeroPosition - 2, position - thumbGapOffset));
     const leftFillStart = Math.max(-6, position - thumbGapOffset);
@@ -129,12 +134,12 @@ export default function Slider({
         Math.min(zeroPosition + 2, position - thumbGapOffset)
     );
     const rightFillStart = Math.min(
-        6 + sliderWidth,
+        6 + sliderLength,
         Math.max(zeroPosition - 2, position + thumbGapOffset)
     );
-    const rightFillEnd = Math.min(6 + sliderWidth, position + thumbGapOffset);
+    const rightFillEnd = Math.min(6 + sliderLength, position + thumbGapOffset);
     const rightTrackEnd = Math.min(
-        6 + sliderWidth,
+        6 + sliderLength,
         Math.max(zeroPosition + 2, position + thumbGapOffset)
     );
 
@@ -161,39 +166,52 @@ export default function Slider({
             start: zeroAtEnd
                 ? Math.min(rightFillStart + 6, rightFillEnd + 6)
                 : rightFillStart + 6,
-            end: zeroAtEnd ? containerWidth : rightFillEnd + 6,
+            end: zeroAtEnd ? containerLength : rightFillEnd + 6,
         },
         ...(zeroAtEnd
             ? []
             : [{
                 key: "end",
                 className: "slider-track slider-end-track secondary-container",
-                start: containerWidth,
+                start: containerLength,
                 end: rightTrackEnd + 6,
             }]),
     ];
 
-    const trackSegmentStyle = (start: number, end: number): CSSProperties => ({
+    const trackSegmentStyle = (
+        start: number,
+        end: number
+    ): CSSProperties & {
+        "--slider-track-offset": string;
+        "--slider-track-length": string;
+    } => ({
         position: "absolute",
         insetInlineStart: start,
         insetBlockStart: "50%",
-        transform: "translateY(-50%)",
+        transform: orientation === "vertical" ? "translateX(-50%)" : "translateY(-50%)",
         flex: "none",
-        width: Math.abs(end - start),
+        ...(orientation === "vertical"
+            ? { height: Math.abs(end - start) }
+            : { width: Math.abs(end - start) }),
         marginInlineStart: Math.min(0, end - start),
+        "--slider-track-offset": `${Math.min(start, end) - 6}px`,
+        "--slider-track-length": `${sliderLength}px`,
     });
 
     const getValueFromPosition = useCallback(
-        (clientX: number) => {
+        (clientX: number, clientY: number) => {
             const container = containerRef.current;
             if (!container) return null;
 
             const rect = container.getBoundingClientRect();
             const isRtl = window.getComputedStyle(container).direction === "rtl";
+            const length = orientation === "vertical" ? rect.height : rect.width;
+            const pointerPosition = orientation === "vertical" ? clientY : clientX;
+            const rectStart = orientation === "vertical" ? rect.top : rect.left;
 
-            let rawRatio = rect.width <= 12
+            let rawRatio = length <= 12
                 ? 0
-                : (clientX - rect.left - 6) / (rect.width - 12);
+                : (pointerPosition - rectStart - 6) / (length - 12);
             if (isRtl) rawRatio = 1 - rawRatio;
 
             rawRatio = Math.min(1, Math.max(0, rawRatio));
@@ -205,12 +223,12 @@ export default function Slider({
             }
             return rawValue;
         },
-        [min, max, step]
+        [min, max, step, orientation]
     );
 
     const updateValueFromPosition = useCallback(
-        (clientX: number) => {
-            const nextValue = getValueFromPosition(clientX);
+        (clientX: number, clientY: number) => {
+            const nextValue = getValueFromPosition(clientX, clientY);
             if (nextValue !== null) onChange(nextValue);
         },
         [getValueFromPosition, onChange]
@@ -222,17 +240,18 @@ export default function Slider({
         dragRef.current = true;
         setHoveredValue(null);
         setIsPressed(true);
-        updateValueFromPosition(e.clientX);
+        onDragStateChange?.(true);
+        updateValueFromPosition(e.clientX, e.clientY);
     };
 
     const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
         if (dragRef.current) {
-            updateValueFromPosition(e.clientX);
+            updateValueFromPosition(e.clientX, e.clientY);
             return;
         }
 
         if (e.pointerType === "touch" || !window.matchMedia("(hover: hover)").matches) return;
-        const nextValue = getValueFromPosition(e.clientX);
+        const nextValue = getValueFromPosition(e.clientX, e.clientY);
         setHoveredValue((currentValue) => currentValue === nextValue ? currentValue : nextValue);
     };
 
@@ -240,14 +259,17 @@ export default function Slider({
         dragRef.current = false;
         setHoveredValue(null);
         setIsPressed(false);
+        onDragStateChange?.(false);
         if (e.currentTarget.hasPointerCapture(e.pointerId))
             e.currentTarget.releasePointerCapture(e.pointerId);
     };
 
     const handlePointerCancel = () => {
+        const wasDragging = dragRef.current;
         dragRef.current = false;
         setHoveredValue(null);
         setIsPressed(false);
+        if (wasDragging) onDragStateChange?.(false);
     };
 
     const ticks: number[] = [];
@@ -279,7 +301,7 @@ export default function Slider({
     return (
         <div
             ref={containerRef}
-            className={`slider-container ${size} ${isPressed ? "is-pressed" : ""} ${className}`}
+            className={`slider-container ${size} ${orientation === "vertical" ? "vertical" : ""} ${isPressed ? "is-pressed" : ""} ${className}`}
             style={style as CSSProperties}
             onPointerDown={handlePointerDown}
             onPointerMove={handlePointerMove}
@@ -319,7 +341,7 @@ export default function Slider({
 
             {showTicks && ticks.map((tickVal) => {
                 const tickRatio = range === 0 ? 0 : (tickVal - min) / range;
-                const tickPosition = sliderWidth * tickRatio;
+                const tickPosition = sliderLength * tickRatio;
                 if (
                     Math.abs(tickPosition - position) < 10 ||
                     Math.abs(tickPosition - zeroPosition) < 4
