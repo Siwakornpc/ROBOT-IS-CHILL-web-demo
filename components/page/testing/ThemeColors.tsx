@@ -132,14 +132,7 @@ export default function ThemeColors() {
     return (
         <div className="row-group grid! justify-stretch!" aria-labelledby="theme-colors-title">
             <header className="theme-colors-header">
-                <div>
-                    <h2 id="theme-colors-title">Theme colors</h2>
-                    <p>
-                        {backgroundPalette
-                            ? "Using the palette extracted from the selected background image."
-                            : "Generated from the current theme color and contrast settings."}
-                    </p>
-                </div>
+                <h2>Theme colors</h2>
                 <span className="value-label primary-container">{backgroundPalette?.primary ?? theme.color}</span>
             </header>
 
