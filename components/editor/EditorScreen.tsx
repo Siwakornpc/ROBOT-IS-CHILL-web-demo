@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState, useLayoutEffect } from "react";
+import { useRef, useState, useLayoutEffect, useEffect } from "react";
 import { useEditorEngine, type HoverState, type HoverControls } from "./useEditorEngine";
 import { useEditorSettings } from "./editorSettings";
 import { AutocompleteDropdown, SuggestionItem } from "./autocompleteDropdown";
@@ -8,6 +8,7 @@ import { updateMacroStaticHighlight } from "@/components/highlight/macro-highlig
 import { useDiscordUser } from "../DiscordUser";
 import { DiscordMarkdown } from "../DiscordMarkdown";
 import "./editorReady";
+import { createPortal } from "react-dom";
 
 function MacroCreator({ id }: { id: string }) {
     const { user, loading } = useDiscordUser(id);
@@ -40,6 +41,9 @@ function MacroHoverTooltip({
     const ref = useRef<HTMLDivElement | null>(null);
     const [pos, setPos] = useState<{ top: number; left: number } | null>(null);
     const valueRef = useRef<HTMLDivElement | null>(null);
+    const [isMounted, setIsMounted] = useState(false);
+
+    useEffect(() => setIsMounted(true), []);
 
     useLayoutEffect(() => {
         if (valueRef.current && value) updateMacroStaticHighlight(valueRef.current, value);
@@ -56,40 +60,41 @@ function MacroHoverTooltip({
             top: above >= gap ? above : anchor.bottom + gap,
             left: Math.max(gap, Math.min(anchor.left, window.innerWidth - width - gap)),
         });
-    }, [isOpen, anchor, description]);
+    }, [isOpen, isMounted, anchor, description]);
 
     if (!isOpen || !description) return null;
 
-    return (
-        <div
-            ref={ref}
-            className="macro-hover-tooltip inset-scrollbar flex flex-col gap-[8px]"
-            style={{
-                position: "fixed",
-                top: pos?.top ?? 0,
-                left: pos?.left ?? 0,
-                visibility: pos ? "visible" : "hidden", // hidden until measured, avoids a flash at 0,0
-            }}
-            onMouseEnter={onMouseEnter}
-            onMouseLeave={onMouseLeave}
-        >
-            <div className="flex text-label select-none">
-                {!builtin
-                    ? <>
-                        <i className="icon">person</i>
-                        {creator && <MacroCreator id={creator} />}
-                    </>
-                    : <>
-                        <i className="icon">build</i>
-                        <span className="pl-[4px]">Builtin Macro</span>
-                    </>
-                }
+    return (isMounted && createPortal(
+            <div
+                ref={ref}
+                className="macro-hover-tooltip inset-scrollbar flex flex-col gap-[8px]"
+                style={{
+                    position: "fixed",
+                    top: pos?.top ?? 0,
+                    left: pos?.left ?? 0,
+                    visibility: pos ? "visible" : "hidden", // hidden until measured, avoids a flash at 0,0
+                }}
+                onMouseEnter={onMouseEnter}
+                onMouseLeave={onMouseLeave}
+            >
+                <div className="flex text-label select-none">
+                    {!builtin
+                        ? <>
+                            <i className="icon">person</i>
+                            {creator && <MacroCreator id={creator} />}
+                        </>
+                        : <>
+                            <i className="icon">build</i>
+                            <span className="pl-[4px]">Builtin Macro</span>
+                        </>
+                    }
+                </div>
+                <hr/>
+                <DiscordMarkdown>{description}</DiscordMarkdown>
+                {!builtin && value && <div ref={valueRef} className="macro macro-hover-tooltip-value" />}
             </div>
-            <hr/>
-            <DiscordMarkdown>{description}</DiscordMarkdown>
-            {!builtin && value && <div ref={valueRef} className="macro macro-hover-tooltip-value" />}
-        </div>
-    );
+        , document.body
+    ));
 }
 
 export function EditorScreen({
