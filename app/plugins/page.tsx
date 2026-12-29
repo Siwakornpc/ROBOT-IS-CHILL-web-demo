@@ -2,7 +2,7 @@
 
 import Body from "@/components/page/plugins/Body";
 import PluginUploadPanel from "@/components/page/plugins/PluginUploadPanel";
-import { LeftBar, RightBarSearch } from "@/components/page/SideBars";
+import { RightBarSearch } from "@/components/page/SideBars";
 import { useEffect, useState } from "react";
 import { nav_btn_select } from "@/components/nav_select";
 import PluginDetails from "@/components/page/plugins/PluginDetails";
@@ -17,7 +17,6 @@ export default function Home() {
     }, []);
     return (
         <main className="align-layout">
-            <LeftBar />
             <Body
                 onAddPlugin={() => {
                     setSelectedId(null);

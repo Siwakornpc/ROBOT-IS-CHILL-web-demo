@@ -18,6 +18,7 @@ import {
     Geist_Mono,
 } from "next/font/google";
 import "./globals.css";
+import { LeftBar } from "@/components/page/SideBars";
 import ThemeScript, { ThemeProvider } from '@/components/themescript';
 import { MenuProvider } from '@/components/md3/MenuContext';
 import FontScript, { FontProvider } from '@/components/fontscript';
@@ -136,7 +137,10 @@ export default function RootLayout({children}: Readonly<{children: React.ReactNo
                 <MenuProvider><ThemeProvider><FontProvider>
                     <Header />
                     <PluginProvider>
-                        {children}
+                        <div className="flex">
+                            <LeftBar />
+                            {children}
+                        </div>
                     </PluginProvider>
                 </FontProvider></ThemeProvider></MenuProvider>
             </body>

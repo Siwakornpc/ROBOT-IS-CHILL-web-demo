@@ -3170,8 +3170,8 @@ main.ascroll-y .main-body.main-body {
 .display-text {
     position: absolute;
     display: flex;
-    width: 100%;
-    height: 100%;
+    width: -webkit-fill-available;
+    height: -webkit-fill-available;
     justify-content: center;
     align-items: center;
 
