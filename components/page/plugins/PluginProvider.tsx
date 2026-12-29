@@ -210,7 +210,7 @@ function runPlugin(pack: PluginPack) {
     ) return;
 
     if (getPluginFormatStatus(pack.plugin_format, pack.supported_formats ?? null) !== "supported") {
-        console.warn(`Plugin "${pack.name}" (${pack.id}) has a plugin format of ${pack.plugin_format}, but the current plugin format is ${plugin_format}. If you are still using the old version, the plugin will might break or will not load properly.`);
+        console.warn(`Plugin "${pack.name}" (${pack.id}) has a plugin format of ${pack.plugin_format ? pack.plugin_format : pack.supported_formats}, but the current plugin format is ${plugin_format}. If you are still using the old version, the plugin will might break or will not load properly.`);
     }
 
     const settingsText = pack.settings

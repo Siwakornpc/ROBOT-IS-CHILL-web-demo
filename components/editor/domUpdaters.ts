@@ -22,6 +22,7 @@ export function updateCurrentLineClass(lineEls: HTMLElement[], activeLine: numbe
 export function syncGutterScroll(gutterWrap: HTMLElement | null, editorArea: HTMLElement | null) {
     if (!gutterWrap || !editorArea) return;
 
-    const contentHeight = editorArea.offsetHeight;
+    const editorAreaRef = editorArea.getBoundingClientRect();
+    const contentHeight = editorAreaRef.height;
     gutterWrap.style.height = `${contentHeight}px`;
 }
