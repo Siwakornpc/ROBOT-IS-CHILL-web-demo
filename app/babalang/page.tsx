@@ -12,8 +12,8 @@ export default function Home() {
     
     return (
         <main className="align-layout">
-            {/* <Body /> */}
-            <UnderConstructionPage />
+            <Body />
+            {/* <UnderConstructionPage /> */}
         </main>
     )
 }
