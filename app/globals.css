@@ -719,7 +719,7 @@ hr {
     cursor: default;
 }
 .btn-full {
-    width: stretch;
+    width: 100%;
 }
 .btn.disabled:not(.plain) {
     background: rgb(var(--md-color-on-surface), .1) !important;
@@ -997,7 +997,7 @@ hr {
         align-items: stretch;
     }
     .btn-group.settings-actions > .btn {
-        width: stretch;
+        width: 100%;
         margin: 4px;
     }
 }
@@ -1005,16 +1005,16 @@ hr {
 .cbtn-group {
     display: flex;
     gap: 2px;
-    width: stretch;
+    width: 100%;
     transition: width 400ms var(--easing-standard);
 }
 .cbtn {
     display: flex;
     justify-content: center;
     align-items: center;
-    width: stretch;
+    width: 100%;
     min-width: 48px;
-    height: stretch;
+    height: 100%;
     text-align: center;
     align-content: center;
     color: rgb(var(--md-color-on-secondary-container));
@@ -1203,7 +1203,7 @@ hr {
 
 .grid:has(> .change-page-btn) {
     align-self: center;
-    width: stretch;
+    width: 100%;
     max-width: 1000px;
     margin-block: 64px 12px;
 }
@@ -1641,7 +1641,7 @@ hr {
 }
 .text-field-group.horizontal > .text-field {
     flex: 1;
-    width: stretch;
+    width: 100%;
     min-width: 0;
 }
 
@@ -2120,7 +2120,7 @@ hr {
 .execution-mode-select.execution-mode-select {
     display: block;
     box-sizing: border-box;
-    width: stretch;
+    width: 100%;
     max-width: 64px;
     height: 32px;
     padding-inline: 8px;
@@ -2771,7 +2771,7 @@ main.ascroll-y .main-body.main-body {
     flex-direction: column;
     position: relative;
     width: 100%;
-    height: stretch;
+    height: 100%;
     border-radius: 8px;
     background: var(--editor-body);
     border: 1px solid rgb(var(--md-color-outline-variant));
@@ -2840,7 +2840,7 @@ main.ascroll-y .main-body.main-body {
     flex: 1 1 auto;
     position: relative;
     min-width: 0;
-    width: stretch;
+    width: 100%;
     min-height: 100%;
 }
 
@@ -3098,9 +3098,9 @@ main.ascroll-y .main-body.main-body {
     box-sizing: border-box;
     position: relative;
 
-    width: stretch;
+    width: 100%;
     max-width: calc(100vw - 24px);
-    height: stretch;
+    height: 100%;
     padding: 8px 12px;
 
     background: var(--editor-body);
@@ -3146,8 +3146,8 @@ main.ascroll-y .main-body.main-body {
     box-sizing: border-box;
     position: relative;
 
-    width: stretch;
-    height: stretch;
+    width: 100%;
+    height: 100%;
     padding: 8px 12px;
 
     background: var(--editor-body);
@@ -3170,8 +3170,8 @@ main.ascroll-y .main-body.main-body {
 .display-text {
     position: absolute;
     display: flex;
-    width: stretch;
-    height: stretch;
+    width: 100%;
+    height: 100%;
     justify-content: center;
     align-items: center;
 
@@ -3224,7 +3224,7 @@ main.ascroll-y .main-body.main-body {
     gap: 4px;
     height: -webkit-fill-available;
     height: -moz-available;
-    height: stretch;
+    height: 100%;
     padding: 0 8px;
     margin-right: 0px;
     border-radius: 4px;
@@ -3314,7 +3314,7 @@ main.ascroll-y .main-body.main-body {
 */
 
 .palette-color-picker-container {
-    width: stretch;
+    width: 100%;
 }
 .color-grid {
     display: grid;
@@ -3377,7 +3377,7 @@ main.ascroll-y .main-body.main-body {
     touch-action: none;
     user-select: none;
 
-    width: stretch;
+    width: 100%;
     max-height: 168px;
     aspect-ratio: 7 / 5;
     border-radius: 4px;
@@ -3533,16 +3533,16 @@ main.ascroll-y .main-body.main-body {
 .filter-item-title {
     gap: 8px;
     display: flex;
-    width: stretch;
+    width: 100%;
     justify-content: space-between;
     align-items: center;
 }
 
 .filter-item input:is([type=text], [type=number]) {
-    width: stretch;
+    width: 100%;
 }
 .filter-item .menu-wrapper:has(.text-field) {
-    width: stretch;
+    width: 100%;
 }
 
 .filter-title {
@@ -3560,7 +3560,7 @@ main.ascroll-y .main-body.main-body {
 .search {
     display: grid;
     grid-template-areas: 'stack';
-    width: stretch;
+    width: 100%;
 }
 
 .search > * {
@@ -3571,7 +3571,7 @@ main.ascroll-y .main-body.main-body {
     box-sizing: border-box;
     position: relative;
 
-    width: stretch;
+    width: 100%;
     min-width: 0;
     padding: 12px calc(20 / 16 * var(--font-size) + 32px);
     border-radius: calc(20 / 16 * var(--font-size) / 2 + 18px);
@@ -3636,7 +3636,7 @@ main.ascroll-y .main-body.main-body {
     box-sizing: border-box;
     width: -webkit-fill-available;
     width: -moz-available;
-    width: stretch;
+    width: 100%;
     height: calc(100dvh - 153px);
     padding-block: 8px 64px;
     margin: -12px;
@@ -3676,7 +3676,7 @@ main.ascroll-y .main-body.main-body {
     flex-direction: column;
     align-items: center;
     gap: 8px;
-    width: stretch;
+    width: 100%;
     height: fit-content;
     padding: 12px;
     border-radius: 16px;
@@ -4064,8 +4064,8 @@ main.ascroll-y .main-body.main-body {
 }
 
 .palette-index-label {
-    width: stretch;
-    height: stretch;
+    width: 100%;
+    height: 100%;
 
     display: flex;
     flex-direction: column;
@@ -4174,7 +4174,7 @@ main.ascroll-y .main-body.main-body {
     align-items: center;
     padding: 2rem;
     height: max-content;
-    min-height: stretch;
+    min-height: 100%;
     width: max-content;
     margin: 0 auto;
 }
@@ -4308,7 +4308,7 @@ main.ascroll-y .main-body.main-body {
     flex-direction: column;
     width: -webkit-fill-available;
     width: -moz-available;
-    width: stretch;
+    width: 100%;
     padding: 6px 12px;
     word-wrap: anywhere;
     border-radius: 12px;
@@ -4373,7 +4373,7 @@ td > div:has(.palette-color-display) {
 table {
     width: -webkit-fill-available;
     width: -moz-available;
-    width: stretch;
+    width: 100%;
     margin-top: 12px;
     border-radius: 8px;
     background: rgb(var(--md-color-surface-container-low));
@@ -4422,7 +4422,7 @@ tr:nth-child(odd) td {
     align-items: center;
     justify-content: center;
     position: absolute;
-    height: stretch;
+    height: 100%;
     translate: min(max(-5dvw, -120px), -24px);
 }
 .search-loading-spinner {
