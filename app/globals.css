@@ -66,6 +66,16 @@
     --type-keyword: rgb(var(--md-color-tertiary));
     --type-number: rgb(var(--md-color-type-number));
 
+    --babalang-comment: rgb(var(--md-color-babalang-comment));
+    --babalang-control: rgb(var(--md-color-babalang-control));
+    --babalang-method: rgb(var(--md-color-babalang-method));
+    --babalang-bincon: rgb(var(--md-color-babalang-bincon));
+    --babalang-unacon: rgb(var(--md-color-babalang-unacon));
+    --babalang-not: rgb(var(--md-color-babalang-not));
+    --babalang-and: rgb(var(--md-color-babalang-and));
+    --babalang-nil: rgb(var(--md-color-babalang-nil));
+    --babalang-variables: rgb(var(--md-color-babalang-variables));
+
     --surface-hovered: rgb(var(--md-color-on-surface), .08);
     --surface-pressed: rgb(var(--md-color-on-surface), .1);
     --sb-button-selected: rgb(var(--md-color-secondary-container));
@@ -3088,6 +3098,37 @@ main.ascroll-y .main-body.main-body {
     color: var(--type-number);
 }
 
+/* babalang */
+
+.babalang-comment {
+    color: var(--empty);
+}
+.babalang-control {
+    color: var(--babalang-control);
+}
+.babalang-method {
+    color: var(--babalang-method);
+}
+.babalang-bincon {
+    color: var(--babalang-bincon);
+}
+.babalang-unacon {
+    color: var(--babalang-unacon);
+}
+.babalang-not {
+    color: var(--babalang-not);
+}
+.babalang-and {
+    /* temp (?) */
+    /* color: var(--escape); */
+}
+.babalang-nil {
+    color: var(--escape);
+}
+.babalang-variables {
+    color: var(--babalang-variables);
+}
+
 
 /*
     render screen
@@ -3154,7 +3195,8 @@ main.ascroll-y .main-body.main-body {
     border: 1px solid var(--editor-outline);
     border-radius: 8px;
 }
-#macrosia-output {
+#macrosia-output,
+#babalang-output, #babalang-terminal {
     font-family: var(--font-family-mono);
     font-variant-ligatures: none;
     font-feature-settings:

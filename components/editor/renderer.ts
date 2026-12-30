@@ -7,7 +7,7 @@ import { highlight, updateCaretMatch } from "./highlighting";
 import { getEditorSettings } from "./editorSettings";
 
 type RendererDeps = {
-    win: WindowWithEditor;
+    who: string;
     editorArea: HTMLElement;
     gutterEl: HTMLElement;
     gutterWrap: HTMLElement;
@@ -52,15 +52,15 @@ function addWhitespaceMarkers(highlightedLine: string) {
 // continuous string. The highlighters guarantee no "\n" ever ends up inside a
 // <span>, so splitting the result on "\n" is safe and gives us exactly one
 // HTML chunk per source line, lining up 1:1 with `lines`.
-function highlightLines(win: WindowWithEditor, lines: string[], value: string) {
-    const highlighted = highlight(win, value) ?? escapeHtml(value);
+function highlightLines(who: string, lines: string[], value: string) {
+    const highlighted = highlight(who, value) ?? escapeHtml(value);
     const highlightedLines = highlighted.split("\n");
 
     // Defensive fallback: if a highlighter ever produces a different number of
     // lines than the source (e.g. not yet loaded), fall back per-line so
     // rendering doesn't desync from the model.
     if (highlightedLines.length !== lines.length) {
-        return lines.map((lineText) => (highlight(win, lineText) ?? escapeHtml(lineText)));
+        return lines.map((lineText) => (highlight(who, lineText) ?? escapeHtml(lineText)));
     }
 
     return highlightedLines;
@@ -154,7 +154,7 @@ export function scrollCaretIntoView(scrollEl: HTMLElement) {
 
 export function createRenderer(deps: RendererDeps) {
     const {
-        win,
+        who,
         editorArea,
         gutterEl,
         gutterWrap,
@@ -181,7 +181,7 @@ export function createRenderer(deps: RendererDeps) {
             onCodeChange?.(state.value);
         }
 
-        const highlightedLines = highlightLines(win, lines, state.value);
+        const highlightedLines = highlightLines(who, lines, state.value);
 
         editorArea.innerHTML = highlightedLines
             .map((lineHtml) => `<div class="editor-line">${renderLineHtml(addWhitespaceMarkers(lineHtml))}</div>`)
@@ -202,7 +202,7 @@ export function createRenderer(deps: RendererDeps) {
 
         updateGutter(gutterEl, lineEls, lineIndex);
         updateCurrentLineClass(lineEls, lineIndex);
-        updateCaretMatch(win, editorArea, s, e);
+        updateCaretMatch(who, editorArea, s, e);
         syncGutterScroll(gutterWrap, editorArea);
 
         requestAnimationFrame(() => {

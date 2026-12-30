@@ -275,14 +275,14 @@ export function createKeydownHandler(deps: KeydownDeps) {
 }
 
 type SelectionDeps = {
-    win: WindowWithEditor;
+    who: string;
     editorArea: HTMLElement;
     gutterEl: HTMLElement;
     state: EditorState;
 };
 
 export function createSelectionChangeHandler(deps: SelectionDeps) {
-    const { win, editorArea, gutterEl, state } = deps;
+    const { who, editorArea, gutterEl, state } = deps;
 
     return function handleSelectionChange() {
         if (document.activeElement !== editorArea) return;
@@ -298,6 +298,6 @@ export function createSelectionChangeHandler(deps: SelectionDeps) {
             el.classList.toggle("active", i === lineIndex);
         });
 
-        updateCaretMatch(win, editorArea, start, end);
+        updateCaretMatch(who, editorArea, start, end);
     };
 }

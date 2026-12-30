@@ -11,8 +11,15 @@ const span = (className, textValue, pos = -1, babalangName = "") => {
 
 const collectStoredVariables = (text) => {
     const storedVariables = new Set();
+    let previousToken = "";
 
-    // TODO: find the variables that text defines
+    for (const token of text.split(/\s+/)) {
+        if (!token) continue;
+        if (token.toLowerCase() === "is" && previousToken) {
+            storedVariables.add(previousToken);
+        }
+        previousToken = token;
+    }
 
     return storedVariables;
 };
@@ -74,8 +81,7 @@ const tokenHtml = (token) => {
     return span(token.className, token.text, token.pos, token.className === "babalang-name" ? token.text : "");
 };
 
-export const babalangHighlighter = (text) =>
-    buildBabalangTokens(text).map(tokenHtml).join("");
+export const babalangHighlighter = (text) => buildBabalangTokens(text).map(tokenHtml).join("");
 
 export const getStoredVariables = (text) => [...collectStoredVariables(text)];
 
@@ -91,5 +97,18 @@ export const updateHighlightState = (editorArea, start, end) => {
         .querySelectorAll(".selection")
         .forEach(el => el.classList.remove("selection"));
 
-    // TODO: highlight selected or matching tokens
+    const syntaxTokens = Array.from(editorArea.querySelectorAll(keywords.map(kw => kw.className).join(", ")));
+
+    if (start !== end) {
+        syntaxTokens.forEach(el => {
+            const tokenStart = el.dataset.pos;
+            if (tokenStart === undefined) return;
+
+            const from = Number(tokenStart);
+            const to = from + el.textContent.length;
+            if (from < end && to > start) {
+                el.classList.add("selection");
+            }
+        });
+    }
 };

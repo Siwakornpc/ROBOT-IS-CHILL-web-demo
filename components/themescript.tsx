@@ -31,15 +31,25 @@ export type SyntaxHighlightKey =
     | 'syntaxBracketLayer0'
     | 'syntaxBracketLayer1'
     | 'syntaxBracketLayer2'
+
     | 'renderFlagName'
     | 'renderFlagValue'
     | 'renderVariantName'
     | 'renderVariantValue'
+
     | 'typeArgumentname'
     | 'typeIdentifier'
     | 'typeFunction'
     | 'typeString'
-    | 'typeNumber';
+    | 'typeNumber'
+    
+    | 'babalangControl'
+    | 'babalangMethod'
+    | 'babalangBincon'
+    | 'babalangUnacon'
+    | 'babalangNot'
+    | 'babalangAnd'
+    | 'babalangVariables';
 
 export type SyntaxHighlightState = Record<SyntaxHighlightKey, string>;
 
@@ -51,15 +61,25 @@ export const DEFAULT_SYNTAX_HIGHLIGHT: SyntaxHighlightState = {
     syntaxBracketLayer0: '#f1c43e',
     syntaxBracketLayer1: '#c85acc',
     syntaxBracketLayer2: '#5f94f5',
+
     renderFlagName: '#ecea8b',
     renderFlagValue: '#79f86d',
     renderVariantName: '#be6ed4',
     renderVariantValue: '#ee5552',
+
     typeArgumentname: '#3a7bf5',
     typeIdentifier: '#0fa7a4',
     typeFunction: '#fcff36',
     typeString: '#ffb325',
     typeNumber: '#5aff44',
+    
+    babalangControl: '',
+    babalangMethod: '',
+    babalangBincon: '',
+    babalangUnacon: '',
+    babalangNot: '',
+    babalangAnd: '#aaaaaa',
+    babalangVariables: '',
 };
 
 export type SyntaxBlendState = Record<SyntaxHighlightKey, boolean>;
@@ -72,15 +92,25 @@ export const DEFAULT_SYNTAX_BLEND: SyntaxBlendState = {
     syntaxBracketLayer0: false,
     syntaxBracketLayer1: false,
     syntaxBracketLayer2: false,
+
     renderFlagName: true,
     renderFlagValue: true,
     renderVariantName: true,
     renderVariantValue: true,
+
     typeArgumentname: true,
     typeIdentifier: true,
     typeFunction: true,
     typeString: true,
     typeNumber: true,
+    
+    babalangControl: true,
+    babalangMethod: true,
+    babalangBincon: true,
+    babalangUnacon: true,
+    babalangNot: true,
+    babalangAnd: false,
+    babalangVariables: true,
 };
 
 export type SyntaxRealState = Record<SyntaxHighlightKey, boolean>;
@@ -178,6 +208,14 @@ const customThemeColors: Record<string, string> = {
     typeFunction: DEFAULT_SYNTAX_HIGHLIGHT.typeFunction,
     typeString: DEFAULT_SYNTAX_HIGHLIGHT.typeString,
     typeNumber: DEFAULT_SYNTAX_HIGHLIGHT.typeNumber,
+    
+    babalangControl: DEFAULT_SYNTAX_HIGHLIGHT.renderVariantName,
+    babalangMethod: DEFAULT_SYNTAX_HIGHLIGHT.renderFlagName,
+    babalangBincon: DEFAULT_SYNTAX_HIGHLIGHT.renderVariantValue,
+    babalangUnacon: DEFAULT_SYNTAX_HIGHLIGHT.renderFlagValue,
+    babalangNot: DEFAULT_SYNTAX_HIGHLIGHT.syntaxEscaped,
+    babalangAnd: DEFAULT_SYNTAX_HIGHLIGHT.babalangAnd,
+    babalangVariables: DEFAULT_SYNTAX_HIGHLIGHT.syntaxVariable,
 };
 
 function isValidHex(hex: string): boolean {

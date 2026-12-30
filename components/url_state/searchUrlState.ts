@@ -55,8 +55,6 @@ function parseFilters(value: string | null) {
     }
 }
 
-const URL_CODE_PREFIX = "h1_";
-
 const modeHashes: Record<SearchMode, string> = {
     tiles: "tiles",
     macros: "macros",
@@ -102,7 +100,7 @@ function decodeUrlSafeBase64(input: string): string | null {
 }
 
 export function encodeCodeForUrl(code: string): string {
-    return `${URL_CODE_PREFIX}${encodeUrlSafeBase64(code)}`;
+    return encodeUrlSafeBase64(code);
 }
 
 export function readCodeFromUrlParam(codeParam: string | null): string | null {
@@ -110,13 +108,11 @@ export function readCodeFromUrlParam(codeParam: string | null): string | null {
         return null;
     }
 
-    if (codeParam.startsWith(URL_CODE_PREFIX)) {
-        return decodeUrlSafeBase64(
-            codeParam.slice(URL_CODE_PREFIX.length),
-        );
+    try {
+        return decodeUrlSafeBase64(codeParam);
+    } catch (_) {
+        return codeParam;
     }
-
-    return codeParam;
 }
 
 export function readSearchUrlState(): SearchUrlState {

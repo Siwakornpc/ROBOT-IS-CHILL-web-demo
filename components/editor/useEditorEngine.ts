@@ -1,4 +1,5 @@
 import { useEffect, type RefObject, useRef, useState } from "react";
+import { EditorKind } from "./highlighting";
 import type { EditorApi, EditorState, WindowWithEditor } from "./types";
 import { ensureEditorReady, resolveEditorReady } from "./editorReady";
 import { createHistoryManager } from "./historyManager";
@@ -28,6 +29,7 @@ import { syncGutterScroll } from "./domUpdaters";
 import JSONbig from "json-bigint";
 
 type EditorRefs = {
+    who: EditorKind;
     editorAreaRef: RefObject<HTMLDivElement | null>;
     gutterElRef: RefObject<HTMLDivElement | null>;
     gutterWrapRef: RefObject<HTMLDivElement | null>;
@@ -75,6 +77,7 @@ export type AutocompleteState = {
 };
 
 export function useEditorEngine({
+    who,
     editorAreaRef,
     gutterElRef,
     gutterWrapRef,
@@ -100,8 +103,9 @@ export function useEditorEngine({
 
         if (!editorArea || !gutterEl || !gutterWrap || !scrollEl) return;
 
-        const win = window as WindowWithEditor;
         ensureEditorReady();
+
+        const autocompleteEnabled = who !== "babalang";
 
         const state: EditorState = {
             value: "",
@@ -111,7 +115,7 @@ export function useEditorEngine({
         };
 
         const render = createRenderer({
-            win,
+            who,
             editorArea,
             gutterEl,
             gutterWrap,
@@ -141,7 +145,7 @@ export function useEditorEngine({
         });
         const handleClick = createEditorClickHandler(editorArea);
 
-        const handleSelectionChange = createSelectionChangeHandler({ win, editorArea, gutterEl, state });
+        const handleSelectionChange = createSelectionChangeHandler({ who, editorArea, gutterEl, state });
 
         const handleWhitespaceSelectionChange = () => {
             const selection = window.getSelection();
@@ -284,7 +288,7 @@ export function useEditorEngine({
             const firstMatch = matches[0];
 
             if (!firstMatch || firstMatch.index === undefined) return null;
-            const nameIndex = firstMatch.index + firstMatch[0].indexOf(firstMatch[1]);
+            const nameIndex = firstMatch.index + firstMatch[0].length - firstMatch[1].length;
             return { index: firstMatch.index, match: firstMatch[0], nameIndex };
         };
 
@@ -531,7 +535,7 @@ export function useEditorEngine({
 
         const handleACSelectionChange = () => {
             if (document.activeElement !== editorArea) return;
-            if (!isACLetterTypingRef.current && !isAutocompleteOpenRef.current) {
+            if (!autocompleteEnabled || (!isACLetterTypingRef.current && !isAutocompleteOpenRef.current)) {
                 if (!onAutocompleteChange) return;
                 onAutocompleteChange({
                     isOpen: false,
@@ -548,7 +552,7 @@ export function useEditorEngine({
             const { start } = getCaret(editorArea, lines);
 
             if (onAutocompleteChange) {
-                const isRenderMode = win.executionMode === "=t" || win.executionMode === "=r";
+                const isRenderMode = who === "render";
                 const context = getAutocompleteContext(state.value, start, isRenderMode);
 
                 if (context) {
@@ -648,7 +652,7 @@ export function useEditorEngine({
             state.value = before + insertText + after;
             onCodeChange?.(state.value);
 
-            const newPos = startIndex + insertText.length;
+            const newPos = before.length + insertText.length;
             saveState(newPos, newPos);
             render(newPos, newPos);
             if (focusEditor)

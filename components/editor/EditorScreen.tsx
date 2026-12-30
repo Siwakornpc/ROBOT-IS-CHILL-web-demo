@@ -9,6 +9,7 @@ import { useDiscordUser } from "../DiscordUser";
 import { DiscordMarkdown } from "../DiscordMarkdown";
 import "./editorReady";
 import { createPortal } from "react-dom";
+import { EditorKind } from "./highlighting";
 
 function MacroCreator({ id }: { id: string }) {
     const { user, loading } = useDiscordUser(id);
@@ -98,10 +99,12 @@ function MacroHoverTooltip({
 }
 
 export function EditorScreen({
+    who,
     onCodeChange,
     defaultCode = "",
     className = "",
 }: {
+    who: EditorKind;
     onCodeChange?: (code: string) => void;
     defaultCode?: string;
     className?: string;
@@ -133,6 +136,7 @@ export function EditorScreen({
     };
 
     useEditorEngine({
+        who,
         editorAreaRef,
         gutterElRef,
         gutterWrapRef,

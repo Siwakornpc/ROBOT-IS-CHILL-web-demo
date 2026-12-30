@@ -265,6 +265,13 @@ function getVersionInfo(version: string): VersionInfo {
 - Plugin Format is 2. 
 - `,
         },
+        "v0.150": {
+            description:
+`- Full Babalang Support:
+- - Babalang Worker WASM init
+- - Babalang Highlight Support
+- - Happy early new year!`,
+        },
     };
 
     return info[version] ?? {};

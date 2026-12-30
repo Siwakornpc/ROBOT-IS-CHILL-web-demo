@@ -894,7 +894,7 @@ export default function Body() {
                             <p>Code Preview</p>
                         </span>
                         <div className="flex flex-col gap-[8px] w-full">
-                            <EditorScreen className="min-h-[24em]! max-h-[24em]!"
+                            <EditorScreen who="macrosia" className="min-h-[24em]! max-h-[24em]!"
                                 defaultCode={`[store/x/0][unescape/[repeat/10/\\[store\\/x\\/\\[add\\/\\[load\\/x\\]\\/1\\]\\]\\[load\\/x\\]/ ]]
 
 [store/x/0][/
@@ -1007,7 +1007,7 @@ export default function Body() {
                                 }
 
                                 <div className="emph z-1 text-[2rem] text-[rgb(var(--md-color-on-tertiary-container))]! pointer-events-none">
-                                    v0.141.6_beta
+                                    v0.150
                                 </div>
                             </Link>
                         </div>

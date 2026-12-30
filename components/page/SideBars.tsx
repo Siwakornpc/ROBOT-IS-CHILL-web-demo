@@ -82,7 +82,7 @@ export function LeftBar() {
                 </Link>
 
                 <Link
-                    href="../render"
+                    href="../babalang"
                     className="nav-btn has-tooltip"
                     aria-label="Babalang"
                     onClick={(e) => navigateWithCode(e, "/babalang")}

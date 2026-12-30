@@ -261,7 +261,7 @@ export default function Body({ onCodeChange }: { onCodeChange?: (code: string) =
                             )}
                         </div>
                     </div>
-                    <EditorScreen onCodeChange={onCodeChange} />
+                    <EditorScreen who="macrosia" onCodeChange={onCodeChange} />
                     
                     <MacroInitializer />
                 </div>

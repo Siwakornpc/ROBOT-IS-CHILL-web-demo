@@ -56,6 +56,7 @@ export async function initMacro() {
     const editorArea = document.getElementById("editor-area");
     const output = document.getElementById("render-output") ?? document.getElementById("macrosia-output") ?? document.getElementById("output");
     const run_button = document.getElementById("run-button");
+    const run_button_icon = run_button.querySelector(".icon");
 
     if (!editor.value) {
         hasCodeInEditor = false;
@@ -396,8 +397,6 @@ ${Object.keys(dbMacros).length} macros.`;
     editorArea.addEventListener("input", async () => {
         macroRunner();
     });
-
-    const run_button_icon = run_button.querySelector(".icon")
 
     run_button.addEventListener("click", async () => {
         if (running || delayTimer) {

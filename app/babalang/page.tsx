@@ -1,19 +1,19 @@
 "use client";
 
 import Body from "@/components/page/babalang/Body";
-import { useEffect } from "react";
+import { useState, useEffect } from "react";
 import { nav_btn_select } from "@/components/nav_select";
-import { UnderConstructionPage } from "../under-construction";
+import { readSearchUrlState, writeSearchUrlState, } from "@/components/url_state/searchUrlState";
+import { type SearchMode } from "@/components/page/search/SearchSelect";
 
 export default function Home() {
     useEffect(() => {
-        nav_btn_select("babalang");
+        nav_btn_select("Babalang");
     }, []);
-    
+
     return (
         <main className="align-layout">
             <Body />
-            {/* <UnderConstructionPage /> */}
         </main>
     )
 }

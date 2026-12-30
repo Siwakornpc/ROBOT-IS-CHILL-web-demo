@@ -477,7 +477,7 @@ export default function Body({
                             )}
                         </div>
                     </div>
-                    <EditorScreen onCodeChange={handleCodeChange} />
+                    <EditorScreen who="render" onCodeChange={handleCodeChange} />
                 </div>
 
                 <div
