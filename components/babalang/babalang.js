@@ -1,8 +1,5 @@
-
 const HEADER_BYTES = 8;
 const INPUT_CAPACITY = 64 * 1024;
-
-let hasCodeInEditor = true;
 
 export async function initBabalang(signal, getCode) {
     /*
@@ -10,6 +7,7 @@ export async function initBabalang(signal, getCode) {
     */
 
     const editor = await window.editorReady;
+    await new Promise(resolve => setTimeout(resolve, 0));
     if (signal?.aborted) return;
     
     const editorArea = document.getElementById("editor-area");
@@ -22,10 +20,6 @@ export async function initBabalang(signal, getCode) {
 
     if (!editor || !terminal || !output || !run_button || !stdin) {
         throw new Error("Could not initialize Babalang: missing UI elements.");
-    }
-
-    if (editor.value === undefined || !editor.value) {
-        hasCodeInEditor = false;
     }
 
     /*
@@ -305,7 +299,20 @@ export async function initBabalang(signal, getCode) {
         }
     }, { signal });
 
-    if (hasCodeInEditor) {
-        runBabalang();
+    console.log("[Babalang] Initial editor state:", {
+        editorValue: editor.value,
+        callbackValue: getCode?.(),
+        url: window.location.href,
+    });
+
+    setTimeout(() => {
+        console.log("[Babalang] Editor state after 1 second:", {
+            editorValue: editor.value,
+            callbackValue: getCode?.(),
+        });
+    }, 1000);
+
+    if (getCode?.() || editor.value) {
+        scheduleRun();
     }
 }
