@@ -214,7 +214,7 @@ export default function Body() {
             <div className="main-body">
                 <p className="text-label">hi lol</p>
                 <hr />
-                <EditorScreen />
+                <EditorScreen who="babalang" />
                 <MenuSelect
                     value={textFieldSelected}
                     options={options.filter((option) =>
