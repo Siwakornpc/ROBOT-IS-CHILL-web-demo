@@ -72,16 +72,6 @@ export function LeftBar() {
                 </Link>
 
                 <Link
-                    href="../search"
-                    className="nav-btn has-tooltip"
-                    aria-label="Search"
-                    onClick={(e) => navigateWithCode(e, "/search")}
-                >
-                    <i className="icon">search</i>
-                    <span className="nav-btn-label">Search</span>
-                </Link>
-
-                <Link
                     href="../babalang"
                     className="nav-btn has-tooltip"
                     aria-label="Babalang"
@@ -89,6 +79,16 @@ export function LeftBar() {
                 >
                     <i className="icon custom">render</i>
                     <span className="nav-btn-label">Babalang</span>
+                </Link>
+
+                <Link
+                    href="../search"
+                    className="nav-btn has-tooltip"
+                    aria-label="Search"
+                    onClick={(e) => navigateWithCode(e, "/search")}
+                >
+                    <i className="icon">search</i>
+                    <span className="nav-btn-label">Search</span>
                 </Link>
 
                 <Link

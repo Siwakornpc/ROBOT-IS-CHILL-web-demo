@@ -543,6 +543,21 @@ body {
     color: var(--label);
 }
 
+@property --icon-FILL {
+    syntax: '<number>';
+    inherits: false;
+    initial-value: 0;
+}
+@property --icon-wght {
+    syntax: '<number>';
+    inherits: false;
+    initial-value: 400;
+}
+@property --icon-opsz {
+    syntax: '<length>';
+    inherits: false;
+    initial-value: 24px;
+}
 .icon {
     display: inline-block;
     align-self: center;
@@ -551,7 +566,7 @@ body {
     font-family: Material Symbols Rounded;
     font-weight: normal;
     font-style: normal;
-    font-size: calc(1px * var(--icon-opsz, 24));
+    font-size: var(--icon-opsz);
     line-height: 1;
     letter-spacing: normal;
     text-transform: none;
@@ -561,11 +576,10 @@ body {
     -webkit-font-feature-settings: "liga";
     -webkit-font-smoothing: antialiased;
     font-variation-settings:
-        'FILL' var(--icon-FILL, 0),
-        'wght' var(--icon-wght, 400),
-        'GRAD' var(--icon-GRAD, 0),
-        'opsz' var(--icon-opsz, 24);
-    transition: all 200ms var(--easing-standard);
+        'FILL' var(--icon-FILL),
+        'wght' var(--icon-wght),
+        'opsz' calc(var(--icon-opsz) / 1px);
+    transition: 200ms var(--easing-standard);
 }
 .icon.custom {
     font-family: ricwd-icons;
@@ -759,7 +773,7 @@ hr {
     border-radius: calc(16 / 16 * var(--font-size) / 2 + 4px);
 }
 :is(.btn.xxsmall, .cbtn-group.xxsmall > .cbtn) .icon {
-    --icon-opsz: calc(16 / 16px * var(--font-size));
+    --icon-opsz: calc(16 / 16 * var(--font-size));
 }
 .ibtn.xxsmall {
     padding: 4px;
@@ -790,7 +804,7 @@ hr {
     border-radius: calc(20 / 16 * var(--font-size) / 2 + 6px);
 }
 :is(.btn.xsmall, .cbtn-group.xsmall > .cbtn) .icon {
-    --icon-opsz: calc(20 / 16px * var(--font-size));
+    --icon-opsz: calc(20 / 16 * var(--font-size));
 }
 .ibtn.xsmall {
     padding: 6px;
@@ -821,14 +835,14 @@ hr {
     border-radius: calc(20 / 16 * var(--font-size) / 2 + 10px);
 }
 :is(.btn.small, .cbtn-group.small > .cbtn) .icon {
-    --icon-opsz: calc(20 / 16px * var(--font-size));
+    --icon-opsz: calc(20 / 16 * var(--font-size));
 }
 .ibtn.small {
     padding: 8px;
     border-radius: calc(24 / 16 * var(--font-size) / 2 + 8px);
 }
 .ibtn.small .icon.icon {
-    --icon-opsz: calc(24 / 16px * var(--font-size));
+    --icon-opsz: calc(24 / 16 * var(--font-size));
 }
 .ibtn.small.narrow {
     padding-inline: 6px;
@@ -856,7 +870,7 @@ hr {
     border-radius: calc(24 / 16 * var(--font-size) / 2 + 16px);
 }
 :is(.btn.medium, .cbtn-group.medium > .cbtn) {
-    --icon-opsz: calc(24 / 16px * var(--font-size));
+    --icon-opsz: calc(24 / 16 * var(--font-size));
 }
 .ibtn.medium {
     padding: 16px;
@@ -885,7 +899,7 @@ hr {
     border-radius: calc(32 / 16 * var(--font-size) / 2 + 32px);
 }
 :is(.btn.large, .cbtn-group.large > .cbtn) {
-    --icon-opsz: calc(32 / 16px * var(--font-size));
+    --icon-opsz: calc(32 / 16 * var(--font-size));
 }
 .ibtn.large {
     padding: 32px;
@@ -914,7 +928,7 @@ hr {
     border-radius: calc(40 / 16 * var(--font-size) / 2 + 48px);
 }
 :is(.btn.xlarge, .cbtn-group.xlarge > .cbtn) {
-    --icon-opsz: calc(40 / 16px * var(--font-size));
+    --icon-opsz: calc(40 / 16 * var(--font-size));
 }
 .ibtn.xlarge {
     padding: 48px;
@@ -1260,7 +1274,7 @@ hr {
     letter-spacing: 0.1px;
     text-wrap: nowrap;
     line-height: calc(20 / 16 * var(--font-size));
-    --icon-opsz: calc(18 / 16px * var(--font-size));
+    --icon-opsz: calc(18 / 16 * var(--font-size));
     padding: 5px 11px;
     border-radius: 8px;
     border: 1px solid rgb(var(--md-color-outline-variant));
@@ -1300,7 +1314,7 @@ hr {
 }
 
 .chip-remove {
-    --icon-opsz: calc(20 / 16px * var(--font-size) - 2);
+    --icon-opsz: calc(20 / 16 * var(--font-size) - 2);
     padding: 2px;
     margin: -2px;
     border-radius: 50%;
@@ -1493,7 +1507,7 @@ hr {
 }
 .plugin-text-field-row > .icon {
     flex: none;
-    --icon-opsz: calc(24 / 16px * var(--font-size));
+    --icon-opsz: calc(24 / 16 * var(--font-size));
     color: var(--variant);
 }
 .plugin-text-field-trailing-icon,
@@ -1583,8 +1597,8 @@ hr {
     position: absolute;
     top: 50%;
     inset-inline-start: 16px;
-    --icon-opsz: calc(24 / 16px * var(--font-size));
-    margin-block: calc(-12 / 16 * var(--font-size));;
+    --icon-opsz: calc(24 / 16 * var(--font-size));
+    margin-block: calc(-12 / 16 * var(--font-size));
 }
 .text-field.small .text-field-label {
     display: none;
@@ -1845,7 +1859,7 @@ hr {
     border-end-end-radius: 12px;
 }
 .slider-container.medium .icon {
-    --icon-opsz: 24;
+    --icon-opsz: 24px;
     margin: -12px 5px;
 }
 .slider-container.large, .slider-container.large .slider-handle {
@@ -1863,7 +1877,7 @@ hr {
     border-end-end-radius: 16px;
 }
 .slider-container.large .icon {
-    --icon-opsz: 24;
+    --icon-opsz: 24px;
     margin: -12px 6px;
 }
 .slider-container.xlarge, .slider-container.xlarge .slider-handle {
@@ -1881,7 +1895,7 @@ hr {
     border-end-end-radius: 28px;
 }
 .slider-container.xlarge .icon {
-    --icon-opsz: 32;
+    --icon-opsz: 32px;
     margin: -16px 8px;
 }
 .slider-container.vertical {
@@ -2609,7 +2623,7 @@ main.ascroll-y .main-body.main-body {
 .header-link > .icon {
     width: 24px;
     text-align: center;
-    --icon-opsz: 20;
+    --icon-opsz: 20px;
 }
 
 .header-link-label {
@@ -3288,7 +3302,7 @@ main.ascroll-y .main-body.main-body {
     text-wrap: nowrap;
 }
 .status-label.icon {
-    --icon-opsz: 20;
+    --icon-opsz: 20px;
     font-weight: normal;
     color: rgb(var(--md-color-primary));
 }
@@ -3302,7 +3316,7 @@ main.ascroll-y .main-body.main-body {
     content: none;
 }
 .status-btn > .icon {
-    --icon-opsz: 20;
+    --icon-opsz: 20px;
 }
 .status-btn:hover {
     border-radius: 8px;
@@ -4468,7 +4482,7 @@ tr:nth-child(odd) td {
     translate: min(max(-5dvw, -120px), -24px);
 }
 .search-loading-spinner {
-    --icon-opsz: calc(1rem / 1px);
+    --icon-opsz: 1rem;
     color: rgb(var(--md-color-secondary));
     animation: search-loading-spin 0.7s linear infinite;
 }
@@ -4552,7 +4566,7 @@ a.row-group {
     width: 200px;
 }
 .text-main-name .icon {
-    --icon-opsz: calc(24 / 16px * var(--font-size));
+    --icon-opsz: calc(24 / 16 * var(--font-size));
 }
 .row-group:not(:is(button:is(:hover, :active), a:is(:hover, :active), .section-toggle:is(:hover, :active), .section-toggle:has(.switch:checked))) .text-main-name .icon {
     color: rgb(var(--md-color-primary));
@@ -4899,7 +4913,7 @@ button.section-color-label {
     font-size: calc(14 / 16 * var(--font-size));
     font-weight: 500;
     line-height: calc(20 / 16 * var(--font-size));
-    --icon-opsz: calc(18 / 16px * var(--font-size));
+    --icon-opsz: calc(18 / 16 * var(--font-size));
     padding: 4px 8px 4px 8px;
     border-radius: 4px;
     color: rgb(var(--md-color-primary));
@@ -4930,7 +4944,7 @@ a.committer:hover {
     font-size: calc(14 / 16 * var(--font-size));
     font-weight: 500;
     line-height: calc(20 / 16 * var(--font-size));
-    --icon-opsz: calc(18 / 16px * var(--font-size));
+    --icon-opsz: calc(18 / 16 * var(--font-size));
     padding: 4px;
     border-radius: 8px;
     transition: var(--easing-fast-ex-effect);
