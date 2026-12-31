@@ -24,7 +24,7 @@ export async function initBabalang(signal, getCode) {
         throw new Error("Could not initialize Babalang: missing UI elements.");
     }
 
-    if (editor.value !== undefined || !editor.value) {
+    if (editor.value === undefined || !editor.value) {
         hasCodeInEditor = false;
     }
 
