@@ -8,6 +8,7 @@ export type SearchUrlState = {
     filters: Record<SearchMode, Record<string, string[]>>;
     details: string | null;
     code: string | null;
+    baba: string | null;
     renderMode: RenderMode | null;
 };
 
@@ -124,6 +125,7 @@ export function readSearchUrlState(): SearchUrlState {
             filters: emptyFilters(),
             details: null,
             code: null,
+            baba: null,
             renderMode: null,
         };
     }
@@ -138,6 +140,7 @@ export function readSearchUrlState(): SearchUrlState {
 
     const searchCode = readCodeFromUrlParam(searchParams.get("code"));
     const hashCode = readCodeFromUrlParam(hashParams.get("code"));
+    const babaCode = readCodeFromUrlParam(searchParams.get("baba"));
     const renderModeParam = hashParams.get("mode");
 
     return {
@@ -147,6 +150,7 @@ export function readSearchUrlState(): SearchUrlState {
         filters: parsedFilters?.values ?? emptyFilters(),
         details: hashParams.get("details") ?? searchParams.get("details"),
         code: searchCode ?? hashCode,
+        baba: babaCode,
         renderMode: renderModeParam === "r" || renderModeParam === "t"
             ? renderModeParam
             : null,
@@ -201,6 +205,7 @@ export function writeSearchUrlState(state: WriteSearchUrlState) {
         filters: state.filters ?? current.filters,
         details: state.details === undefined ? current.details : state.details,
         code: state.code === undefined ? current.code : state.code,
+        baba: state.baba === undefined ? current.baba : state.baba,
         renderMode: state.renderMode ?? current.renderMode,
     };
 
@@ -208,6 +213,14 @@ export function writeSearchUrlState(state: WriteSearchUrlState) {
 
     url.searchParams.delete("details");
     url.searchParams.delete("code");
+
+    if (state.baba !== undefined) {
+        if (state.baba) {
+            url.searchParams.set("baba", encodeCodeForUrl(state.baba));
+        } else {
+            url.searchParams.delete("baba");
+        }
+    }
 
     window.history.replaceState(null, "", url);
 }
