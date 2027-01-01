@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { type ReactNode, useEffect, useState, useRef } from "react";
 import { useMenu } from "@/components/md3/MenuContext";
-import { buildSearchUrlHash, readSearchUrlState } from "@/components/url_state/searchUrlState";
+import { buildUrlWithUrlState } from "@/components/url_state/searchUrlState";
 
 function navigateWithCode(
     event: React.MouseEvent<HTMLAnchorElement>,
@@ -20,11 +20,7 @@ function navigateWithCode(
 
     event.preventDefault();
 
-    const target = new URL(path, window.location.href);
-    const state = readSearchUrlState();
-    target.hash = buildSearchUrlHash({ ...state, details: null }, target.pathname, false);
-
-    window.location.href = target.toString();
+    window.location.href = buildUrlWithUrlState(path);
 }
 
 export function LeftBar() {

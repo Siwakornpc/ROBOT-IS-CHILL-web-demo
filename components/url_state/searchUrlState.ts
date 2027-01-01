@@ -184,15 +184,30 @@ export function buildSearchUrlHash(
         hashParams.set("mode", state.renderMode ?? "t");
     }
 
-    if (state.code != null) {
-        hashParams.set("code", encodeCodeForUrl(state.code));
-    }
-
     const paramString = hashParams.toString();
     const modeSegment = modeHashes[state.mode];
     return modeSegment || paramString
         ? `${modeSegment}${paramString ? `?${paramString}` : ""}`
         : "";
+}
+
+export function buildUrlWithUrlState(path: string): string {
+    const url = new URL(path, window.location.href);
+    const state = readSearchUrlState();
+
+    url.searchParams.delete("code");
+    url.searchParams.delete("baba");
+
+    if (state.code) {
+        url.searchParams.set("code", encodeCodeForUrl(state.code));
+    }
+
+    if (state.baba) {
+        url.searchParams.set("baba", encodeCodeForUrl(state.baba));
+    }
+
+    url.hash = buildSearchUrlHash({ ...state, details: null }, url.pathname, false);
+    return url.toString();
 }
 
 export function writeSearchUrlState(state: WriteSearchUrlState) {
@@ -213,13 +228,14 @@ export function writeSearchUrlState(state: WriteSearchUrlState) {
 
     url.searchParams.delete("details");
     url.searchParams.delete("code");
+    url.searchParams.delete("baba");
 
-    if (state.baba !== undefined) {
-        if (state.baba) {
-            url.searchParams.set("baba", encodeCodeForUrl(state.baba));
-        } else {
-            url.searchParams.delete("baba");
-        }
+    if (nextState.code) {
+        url.searchParams.set("code", encodeCodeForUrl(nextState.code));
+    }
+
+    if (nextState.baba) {
+        url.searchParams.set("baba", encodeCodeForUrl(nextState.baba));
     }
 
     window.history.replaceState(null, "", url);

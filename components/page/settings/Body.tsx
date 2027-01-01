@@ -37,6 +37,7 @@ import MaterialShape from "@/components/md3/MaterialShape";
 import { createSettingsOverrides, parseSettingsOverrides } from "./settingsTransfer";
 import type { SettingsOverrides } from "./settingsTransfer";
 import Link from "next/link";
+import { buildUrlWithUrlState } from "@/components/url_state/searchUrlState";
 
 type CollapsibleSectionId = string;
 
@@ -983,6 +984,10 @@ export default function Body() {
                         >
                             <Link
                                 href="/settings/logs"
+                                onClick={(event) => {
+                                    event.preventDefault();
+                                    window.location.href = buildUrlWithUrlState("/settings/logs");
+                                }}
                                 className="stack" style={{
                                     alignItems: "center",
                                     justifyItems: "center",
@@ -1007,7 +1012,7 @@ export default function Body() {
                                 }
 
                                 <div className="emph z-1 text-[2rem] text-[rgb(var(--md-color-on-tertiary-container))]! pointer-events-none">
-                                    v0.150.1
+                                    v0.150.2
                                 </div>
                             </Link>
                         </div>

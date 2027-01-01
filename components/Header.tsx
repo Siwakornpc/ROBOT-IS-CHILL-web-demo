@@ -4,7 +4,7 @@
 import Link from "next/link";
 import { useMenu } from "./md3/MenuContext";
 import { useEffect, useRef, useState } from "react";
-import { buildSearchUrlHash, readSearchUrlState } from "@/components/url_state/searchUrlState";
+import { buildUrlWithUrlState } from "@/components/url_state/searchUrlState";
 
 function navigateWithCode(
     event: React.MouseEvent<HTMLAnchorElement>,
@@ -21,11 +21,7 @@ function navigateWithCode(
 
     event.preventDefault();
 
-    const target = new URL(path, window.location.href);
-    const state = readSearchUrlState();
-    target.hash = buildSearchUrlHash({ ...state, details: null }, target.pathname, false);
-
-    window.location.href = target.toString();
+    window.location.href = buildUrlWithUrlState(path);
 }
 
 export function Header() {
@@ -110,7 +106,7 @@ export function Header() {
                         <span className="icon">menu</span>
                     </button>
 
-                    <Link href="/" className="title-name">
+                    <Link href="/" className="title-name" onClick={(e) => navigateWithCode(e, "/")}>
                         <div ref={titleRef}>
                             <span id="name-1">
                                 {isFirstNameShortened ? "RIC" : "ROBOT IS CHILL"}
